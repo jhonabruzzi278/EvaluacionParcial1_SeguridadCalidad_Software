@@ -26,7 +26,7 @@ jobs:
           docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest \
             detect --source /repo/CodigoFuenteA --no-git --report-format json \
             --report-path /repo/gitleaks.json --exit-code 1
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with: { name: gitleaks, path: gitleaks.json }
 
@@ -40,7 +40,7 @@ jobs:
           docker run --rm -v "$PWD:/src" semgrep/semgrep semgrep \
             --config p/owasp-top-ten --config p/nodejs --config p/jwt \
             --json -o /src/semgrep.json --error --severity ERROR /src/CodigoFuenteA
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with: { name: semgrep, path: semgrep.json }
       # SonarQube requiere un servidor: se ejecuta con 00-Comun/Herramientas/sonarqube (ver README).
@@ -55,7 +55,7 @@ jobs:
           docker run --rm -v "$PWD:/src" aquasec/trivy:latest fs \
             --scanners vuln,misconfig --severity HIGH,CRITICAL \
             --format json -o /src/trivy_fs.json --exit-code 1 /src/CodigoFuenteA
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with: { name: trivy, path: trivy_fs.json }
 
@@ -107,7 +107,7 @@ jobs:
         run: python3 automatizacion/gate.py 02-EP3_Informe/Evidencias/ejecucion/resultados_ejecucion.json
 
       # 6 · Evidencia trazable — Ley 21.719 (responsabilidad), ISO/IEC 27001 A.8.15 (registros)
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: evidencias-ejecucion
