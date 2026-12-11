@@ -190,6 +190,6 @@
         }
     },
     "setup_data": {
-        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c3VhcmlvSWQiOiIxIiwibm9tYnJlVXN1YXJpbyI6ImFkbWluIiwiZW1wcmVzYVVzdWFyaW9JZCI6IjEiLCJlbXByZXNhSWQiOiIxIiwicm9sSWQiOiIxIiwicm9sIjoiYWRtaW5pc3RyYWRvciIsImlhdCI6MTc5Njk5MjA5MCwiZXhwIjoxNzk2OTk5MjkwfQ.yXaeqBpTSZ1LrxfMWLsX9fEglUYUMyF2zjw24lezQlQ"
+        "token": "<JWT redactado>"
     }
 }

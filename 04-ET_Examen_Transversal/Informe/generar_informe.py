@@ -322,7 +322,8 @@ def s5():
     ['k6 — PT-PERF-001 (20 usuarios, 2 min + 30 inicios de sesión)', '2 min 13 s', 'p95 de GET /clientes 4,14 s (umbral 300 ms)'],
     ['k6 — PT-PERF-003 (200 usuarios, 5 min)', '5 min 10 s', '32.602 peticiones, 0 % de fallos'],
     ['Gitleaks, Semgrep y Trivy sobre el código', 'segundos por escáner', '0, 0 y 0 hallazgos'],
-    ['OWASP ZAP baseline (frontend y API)', 'minutos', '1 alerta alta, 5 medias']])}
+    ['OWASP ZAP baseline (frontend y API)', 'minutos', '1 alerta alta, 5 medias'],
+    ['Interfaz: axe-core, Lighthouse y emulación de 4 resoluciones (3 casos)', '3 min 28 s', '3 fallidos']])}
 <p>Durante la ejecución se corrigieron aspectos del arnés de pruebas que no corresponden a defectos del sistema: los scripts se adaptaron para ejecutarse en Windows, y los casos PT-SEG-008 y PT-SEG-009 se ajustaron para medir el ataque real (token firmado con el secreto por defecto publicado) y la fuga real de datos entre empresas. Cada ajuste se versionó en el repositorio.</p>
 <h2>5.3 Registro de resultados</h2>
 <p>Cada caso genera un archivo de evidencia con los pasos, los datos de entrada y los criterios evaluados; el consolidador produce <code>resultados_ejecucion.json</code> y <code>resumen_ejecucion.md</code>. Resultado de la ejecución: <b>{cuenta(N, 'Aprobado')} casos aprobados, {cuenta(N, 'Fallido')} fallidos y {cuenta(N, 'No ejecutado')} no ejecutados</b>, de 30 (en la iteración anterior: {cuenta(O, 'Aprobado')}, {cuenta(O, 'Fallido')} y {cuenta(O, 'No ejecutado')}).</p>
@@ -340,7 +341,7 @@ INC = [
     ('INC-07', 'Grave', 'Retardo artificial de 4 s', 'Abierto', 'PT-PERF-001: p95 de 4,14 s en GET /clientes y 4,28 s en el login.'),
     ('INC-08', 'Grave', 'Credenciales por defecto', 'Cerrado', 'PT-SEG-007: 0 secretos por defecto; Gitleaks y Semgrep sin hallazgos.'),
     ('INC-09', 'Moderado', 'Sin paginación y borrado físico', 'Abierto', 'PT-FUNC-008: el listado devuelve todo; el registro se elimina de la BD.'),
-    ('INC-10', 'Moderado', 'Accesibilidad insuficiente', 'Sin re-evaluar', 'PT-USAB-001 no se re-ejecutó (resultado vigente de la iteración anterior: fallido).'),
+    ('INC-10', 'Moderado', 'Accesibilidad y responsividad insuficientes', 'Abierto', 'PT-USAB-001: Lighthouse 89 en /clientes y /contratos, 4 botones sin nombre y contraste insuficiente; PT-COMP-001: menú de 239 px en móvil y contenido recortado.'),
     ('INC-11', 'Moderado', 'Dependencias vulnerables y bugs de frontend', 'Parcial', 'Trivy: 0 hallazgos (multer 2.x); los bugs de SonarQube no se re-midieron.'),
     ('INC-12', 'Leve', 'Cabecera X-Powered-By: Express', 'Abierto', 'PT-SEG-005 y ZAP (API).'),
     ('NUEVO', 'Alto (ZAP)', 'nginx con vulnerabilidades conocidas', 'Por verificar', 'ZAP en el frontend (nginx/1.31.7); contrastar con el aviso del proveedor.'),
@@ -362,12 +363,13 @@ def s6():
 <h2>6.1 Resultados por caso</h2>
 <p>Resumen: <b>{cuenta(N, 'Aprobado')} aprobados, {cuenta(N, 'Fallido')} fallidos, {cuenta(N, 'No ejecutado')} no ejecutados</b>. El gate de liberación resulta <b>APROBADO</b>: los cuatro casos críticos (PT-SEG-001, 002, 008 y 009) pasaron de Fallido a Aprobado.</p>
 {tabla(['Caso', 'Título', 'Anterior', 'Actual', 'Criterios (antes → ahora)'], filas)}
-<p>Los casos PT-PERF-002, PT-USAB-001 y PT-COMP-001 no se re-ejecutaron: el script de pruebas de interfaz depende de componentes de Linux y no se adaptó a tiempo; su resultado vigente es el de la iteración anterior. Los casos PT-USAB-002, PT-USAB-003 y PT-COMP-002 requieren personas y otros navegadores y quedan fuera de alcance.</p>
+<p>Los casos de interfaz (PT-USAB-001, PT-PERF-002 y PT-COMP-001) se ejecutaron con Chrome headless, axe-core y Lighthouse y siguen fallando (sección 6.5). Los casos PT-USAB-002, PT-USAB-003 y PT-COMP-002 requieren personas y otros navegadores y quedan fuera de alcance: se informan como no ejecutados.</p>
 <h2>6.2 Evidencias y capturas</h2>
 {figura('cap_log_rbac.png', 'Figura 3. Evidencia de PT-SEG-002 (RBAC): el rol editor recibe 403 en todas las escrituras (archivo Evidencias/PT-SEG-002_01_rbac.txt).')}
 {figura('cap_log_hash.png', 'Figura 4. Evidencia de PT-SEG-001: hashes bcrypt en la base y política de contraseñas aplicada en el backend.')}
 {figura('cap_swagger_docs.png', 'Figura 5. Documentación OpenAPI de la API en /docs, usada como base de la cobertura de endpoints (PT-FUNC-011).', '88%')}
 {figura('cap_zap_frontend.png', 'Figura 6. Informe de OWASP ZAP baseline sobre el frontend (Evidencias/zap/zap_frontend.html).', '88%')}
+{figura('cap_movil_clientes.png', 'Figura 7. PT-COMP-001: pantalla de clientes a 390 × 844 px; el menú lateral ocupa 239 px y recorta el contenido (Evidencias/PT-COMP-001_390x844_clientes.png).', '34%')}
 <h2>6.3 Análisis estático y de dependencias</h2>
 {tabla(['Herramienta', 'Iteración anterior', 'Esta iteración'], [
     ['Gitleaks (secretos)', '0', '0'], ['Semgrep (SAST)', '2 hallazgos', '0'], ['Trivy (HIGH/CRITICAL)', '15', '0'],
@@ -376,10 +378,17 @@ def s6():
 <p>El hallazgo alto de ZAP («nginx Version with Known Vulnerabilities») es nuevo porque cambió la imagen base del frontend. ZAP lo infiere de la cabecera <code>Server</code> y puede haber correcciones retroportadas, por lo que debe contrastarse con el aviso del proveedor. Las alertas medias restantes (sin CSP, sin cabecera anti-clickjacking, sin Subresource Integrity y CORS abierto) ya existían.</p>
 <h2>6.4 Rendimiento</h2>
 <p>PT-PERF-001: <code>GET /clientes</code> p95 = 4,14 s y <code>POST /login</code> p95 = 4,28 s frente al umbral de 300 ms; POST, PUT y DELETE cumplen (p95 ≤ 55 ms); 0 % de errores. El retardo de 4 s es artificial y sigue en el código. PT-PERF-003: con 200 usuarios concurrentes se procesaron 32.602 peticiones con 0 % de fallos y el servicio siguió disponible.</p>
-<h2>6.5 Incidentes y estado</h2>
+<h2>6.5 Usabilidad, accesibilidad y compatibilidad</h2>
+{tabla(['Página', 'Lighthouse accesibilidad', 'LCP (móvil simulado)', 'Incidencias críticas o serias de axe'], [
+    ['/login', '96', '0,77 s', 'contraste (1 nodo)'], ['/registro', '95', '0,02 s', 'contraste (1 nodo)'],
+    ['/home', '91', '2,79 s', 'contraste (3 nodos), lista mal formada (1)'],
+    ['/clientes', '89', '2,55 s', 'botones sin nombre (4), lista mal formada (1)'],
+    ['/contratos', '89', '2,55 s', 'botones sin nombre (4), contraste (2), lista mal formada (1)']])}
+<p>PT-USAB-001 incumple 4 de 5 criterios: Lighthouse bajo 90 en dos páginas, 18 nodos críticos o serios en axe, 7 nodos con contraste insuficiente y 52 de 75 elementos interactivos menores de 44 px (la fuente base de 14 px sí supera el mínimo de 12 px). PT-PERF-002: la página de inicio autenticada tarda 2,79 s en el LCP frente al umbral de 2 s. PT-COMP-001: en 11 de 28 combinaciones de página y resolución hay contenido fuera del viewport; en móviles el menú lateral ocupa 239 px y hay 185 elementos táctiles menores de 44 px. No se hizo la prueba con adultos mayores reales (criterio no evaluado).</p>
+<h2>6.6 Incidentes y estado</h2>
 {tabla(['ID', 'Criticidad', 'Incidente', 'Estado', 'Evidencia'], inc)}
 <p>Incidentes funcionales: INC-05, 06, 09. No funcionales: INC-07, 10. De seguridad: INC-01 a 04, 08, 11, 12 y el hallazgo de nginx. Normativos y legales: INC-01 a 04 y 08 comprometían el deber de cuidado de la Ley 19.628 art. 11 (datos personales sin protección suficiente); INC-10 compromete la Ley 20.422; los cuatro críticos están cerrados.</p>
-<h2>6.6 Hallazgos que siguen abiertos desde la iteración anterior</h2>
+<h2>6.7 Hallazgos que siguen abiertos desde la iteración anterior</h2>
 <p>Cierre de sesión sin revocación del token (PT-FUNC-003), ausencia de TLS y de redirección a HTTPS (PT-SEG-003), número de cuenta legible en la base de datos (PT-SEG-004), ausencia de cabeceras de seguridad y de límite de intentos de login, y CORS abierto (PT-SEG-005), errores con detalle interno (PT-SEG-006), falta de política de privacidad visible (PT-SEG-007), falta de procedimiento de respaldo documentado (PT-DIS-001) y ausencia de la función de enlace compartido (PT-FUNC-009).</p>
 """
 
@@ -414,11 +423,11 @@ def s7():
 def s8():
     return f"""
 <h1>8. Conclusiones sobre calidad, seguridad y cumplimiento normativo</h1>
-<p><b>Calidad.</b> Con respecto a ISO/IEC 25010, la <i>seguridad funcional</i> mejoró de forma sustancial: los casos aprobados pasaron de {cuenta(O, 'Aprobado')} a {cuenta(N, 'Aprobado')} de 30. La <i>eficiencia</i> sigue incumpliendo el umbral del ERS (p95 de 4 s frente a 300 ms) por un retardo artificial en el código, aunque el sistema soporta 200 usuarios concurrentes sin fallos. La <i>usabilidad</i> y la <i>compatibilidad</i> no se pudieron re-evaluar y mantienen el resultado anterior.</p>
+<p><b>Calidad.</b> Con respecto a ISO/IEC 25010, la <i>seguridad funcional</i> mejoró de forma sustancial: los casos aprobados pasaron de {cuenta(O, 'Aprobado')} a {cuenta(N, 'Aprobado')} de 30. La <i>eficiencia</i> sigue incumpliendo el umbral del ERS (p95 de 4 s frente a 300 ms) por un retardo artificial en el código, aunque el sistema soporta 200 usuarios concurrentes sin fallos. La <i>usabilidad</i> y la <i>compatibilidad</i> se re-evaluaron y siguen incumpliendo: accesibilidad Lighthouse de 89 a 96 según la página (umbral 90), botones sin nombre, contraste insuficiente y un menú lateral que ocupa 239 px en pantallas móviles de 360 a 390 px.</p>
 <p><b>Seguridad.</b> Los cuatro riesgos críticos de la iteración anterior (contraseñas en texto plano, ausencia de control de rol, falta de aislamiento entre empresas y secreto JWT por defecto) están cerrados y verificados con casos de regresión. Los escáneres de secretos, SAST y dependencias no reportan hallazgos. Persisten brechas de severidad grave o inferior: comunicación sin TLS, datos bancarios sin cifrar en reposo, cabeceras de seguridad ausentes, validación insuficiente de archivos y un hallazgo alto de ZAP sobre la versión de nginx.</p>
 <p><b>Cumplimiento normativo.</b> Se cumple el deber de cuidado en lo relativo al almacenamiento de credenciales y al control de acceso (Ley 19.628 art. 11), pero el cumplimiento sigue incompleto en cifrado de datos bancarios, comunicación segura, política de privacidad y consentimiento, y procedimiento de respaldo. En accesibilidad (Ley 20.422) no hay evidencia suficiente.</p>
 <p><b>Decisión.</b> Con los críticos cerrados el gate de liberación no bloquea, pero se recomienda una <b>liberación condicionada</b>: antes de operar con datos reales deben resolverse TLS, cifrado en reposo y cabeceras de seguridad (M1 a M3) y la validación de archivos (M4). Las pruebas automatizadas permiten repetir esta verificación en cada cambio y sostener la calidad en el tiempo mediante el plan de mantenimiento propuesto.</p>
-<p><b>Limitaciones.</b> Casos sin re-ejecutar (interfaz y compatibilidad), SonarQube sin repetir y pruebas con usuarios reales pendientes. Las pruebas se realizaron solo en el entorno local, con datos ficticios, conforme a la Ley 21.459.</p>
+<p><b>Limitaciones.</b> Sin pruebas con usuarios reales (PT-USAB-002 y 003), sin compatibilidad en otros navegadores (PT-COMP-002) y SonarQube sin repetir. Las pruebas se realizaron solo en el entorno local, con datos ficticios, conforme a la Ley 21.459.</p>
 {pend('Revisar las conclusiones con los resultados sobre CodigoFuenteETA y las funcionalidades nuevas.')}
 """
 

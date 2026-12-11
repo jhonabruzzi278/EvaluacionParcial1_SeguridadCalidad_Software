@@ -20,7 +20,7 @@ Integrantes: Victor Silva · Jonathan Guerra · Darlette Morales
 | 5:00–6:00 | 5 Herramientas | Integrante 2 | Cada herramienta responde una pregunta: Gitleaks (¿secretos?), Semgrep y SonarQube (¿patrones inseguros?), Trivy (¿dependencias con CVE?), ZAP (¿qué se ve mal desde afuera?), scripts de API (RBAC, IDOR, JWT), k6 (carga). Son complementarias. | IE10 |
 | 6:00–6:40 | 6 Diagrama | Integrante 2 | Pipeline: secretos → SAST → SCA → entorno efímero → API → DAST → carga → gate. Si falla un caso P1 se bloquea la publicación. | IE10 |
 | 6:40–7:40 | 7 Trazabilidad | Integrante 2 | Una cadena completa: NFR-SEG-4 / RB-4 → PT-SEG-002 → el editor intenta 7 escrituras → EP3: 6 de 7 exitosas; ET: 0 de 7 (403) → evidencia → INC-01 cerrado → OWASP A01. Mostrar también un caso que falla (PT-SEG-003). | IE8 |
-| 7:40–8:20 | 8 Resultados | Integrante 3 | 30 casos: EP3 7 aprobados, 20 fallidos, 3 no ejecutados; ET 11, 13 y 6. Gate aprobado: los 4 críticos pasaron. Aclarar los 6 no ejecutados. | IE8 |
+| 7:40–8:20 | 8 Resultados | Integrante 3 | 30 casos: EP3 7 aprobados, 20 fallidos, 3 no ejecutados; ET 11, 16 y 3. Gate aprobado: los 4 críticos pasaron. Aclarar los 3 no ejecutados (requieren personas u otros navegadores). | IE8 |
 | 8:20–9:10 | 9 Incidentes | Integrante 3 | Agrupar: funcionales, no funcionales, seguridad, normativos y legales. Cerrados: INC-01 a 04 y 08. Abiertos: archivos, retardo de 4 s, TLS, cifrado de datos bancarios, cabeceras. Nuevo: nginx (ZAP). | IE4 / IE8 |
 | 9:10–9:50 | 10 Mejoras y mantenimiento | Integrante 3 | M1 a M5 priorizadas. Mantenimiento según ISO/IEC 14764: correctivo (críticos en 48 h con regresión), preventivo (Dependabot y escaneos), adaptativo (Ley 21.719), perfectivo (rendimiento y accesibilidad) y respaldo con restauración probada. | IE12 |
 | 9:50–10:00 | 11 Conclusión | Integrante 3 | Los 4 críticos cerrados y verificados; aún no apto para datos reales sin TLS, cifrado y cabeceras: liberación condicionada. | IE2 / IE4 |
@@ -51,7 +51,7 @@ Las notas del orador están dentro del PowerPoint (vista «Notas»).
 
 4. *¿Qué cambió en la estrategia respecto de EP3?* Regresión de los 12 incidentes, automatización completa y un criterio de salida (gate) que bloquea si un caso P1 falla.
 5. *¿Por qué esos cuatro casos son P1?* Porque cubren autenticación, autorización, aislamiento entre empresas y sesión: si fallan, un tercero puede ver o alterar datos personales.
-6. *El gate está aprobado y hay 13 casos fallidos: ¿se puede liberar?* El gate solo mide los riesgos críticos. Se recomienda una liberación condicionada: antes de operar con datos reales hay que resolver TLS, cifrado en reposo, cabeceras de seguridad y validación de archivos.
+6. *El gate está aprobado y hay 16 casos fallidos: ¿se puede liberar?* El gate solo mide los riesgos críticos. Se recomienda una liberación condicionada: antes de operar con datos reales hay que resolver TLS, cifrado en reposo, cabeceras de seguridad y validación de archivos.
 
 **Tipos de prueba (IE6)**
 
@@ -64,7 +64,7 @@ Las notas del orador están dentro del PowerPoint (vista «Notas»).
 
 11. *Explique la cadena completa de un caso.* Requerimiento → caso → entrada → resultado esperado y obtenido → evidencia → incidente → norma (tabla de la sección 3).
 12. *Un caso falló: ¿es defecto del sistema o de la prueba?* Se revisa la evidencia y el arnés. Ejemplo: PT-SEG-008 se ajustó para medir el ataque real (firmar con el secreto por defecto publicado) y no el secreto vigente; el cambio quedó versionado.
-13. *¿Qué no se probó y por qué?* PT-USAB-001, PT-PERF-002 y PT-COMP-001 no se re-ejecutaron (script solo Linux); PT-USAB-002, 003 y PT-COMP-002 requieren personas y otros navegadores; SonarQube no se repitió. No ejecutado no se informa como aprobado.
+13. *¿Qué no se probó y por qué?* PT-USAB-002 y 003 (requieren adultos mayores reales) y PT-COMP-002 (otros navegadores) no se ejecutaron; SonarQube no se repitió. No ejecutado no se informa como aprobado.
 14. *¿Cómo se garantiza que la ejecución es repetible?* Base reiniciada al estado semilla entre tandas, secretos generados por ejecución, scripts versionados y pipeline en CI.
 
 **Herramientas de seguridad (IE10)**
@@ -89,9 +89,10 @@ Las notas del orador están dentro del PowerPoint (vista «Notas»).
 ## 5. Datos para memorizar
 
 - 30 casos · 42 requerimientos · 100 % de cobertura de diseño.
-- EP3: 7 aprobados, 20 fallidos, 3 no ejecutados. ET: **11 aprobados, 13 fallidos, 6 no ejecutados**.
+- EP3: 7 aprobados, 20 fallidos, 3 no ejecutados. ET: **11 aprobados, 16 fallidos, 3 no ejecutados**.
 - 4 críticos cerrados: INC-01 (roles), INC-02 (contraseñas), INC-03 (aislamiento), INC-04 (secreto JWT).
 - Semgrep 2 → 0 · Trivy 15 → 0 · Gitleaks 0 · ZAP: 1 alta (nginx), 5 medias.
+- Interfaz: Lighthouse accesibilidad 89 a 96 (umbral 90), menú móvil de 239 px, 52 de 75 elementos < 44 px.
 - k6: GET /clientes p95 4,14 s (umbral 300 ms) · 200 usuarios: 32.602 peticiones, 0 % de fallos.
 - Gate: antes RECHAZADO, ahora APROBADO.
 

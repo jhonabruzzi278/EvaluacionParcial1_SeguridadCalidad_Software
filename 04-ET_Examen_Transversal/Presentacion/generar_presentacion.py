@@ -209,7 +209,7 @@ bullets(s, 0.6, 4.4, 12.1, 2.5, [
 # ------------------------------------------------------------------ 8 resultados
 s = slide('Resultados de la ejecución: EP3 frente a ET', 'Incidentes', 'Integrante 3',
           f'[7:40–8:20] De 30 casos: EP3 {cnt(O, "Aprobado")} aprobados, {cnt(O, "Fallido")} fallidos y {cnt(O, "No ejecutado")} no ejecutados; ET {cnt(N, "Aprobado")}, {cnt(N, "Fallido")} y {cnt(N, "No ejecutado")}. '
-          'Los 4 críticos (SEG-001, 002, 008 y 009) pasaron a Aprobado y el gate resulta APROBADO. Aclarar que 6 casos no se ejecutaron: tres de interfaz no se re-ejecutaron (script solo Linux) y tres requieren personas u otros navegadores. '
+          'Los 4 críticos (SEG-001, 002, 008 y 009) pasaron a Aprobado y el gate resulta APROBADO. Los 3 casos de interfaz se ejecutaron y siguen fallando. Aclarar que 3 casos no se ejecutaron porque requieren personas (USAB-002 y 003) u otros navegadores (COMP-002). '
           'No se esconde: no ejecutado no es aprobado.')
 cd = CategoryChartData()
 cd.categories = ['Aprobado', 'Fallido', 'No ejecutado']
@@ -231,17 +231,17 @@ pl.series[0].format.fill.fore_color.rgb = RGBColor(0x94, 0xA3, 0xB8)
 pl.series[1].format.fill.solid()
 pl.series[1].format.fill.fore_color.rgb = TEAL
 caja(s, 8.2, 1.5, 4.6, 2.3, 'Gate de liberación', ['Antes: RECHAZADO (4 críticos)', 'Ahora: APROBADO', 'SEG-001, 002, 008 y 009 → Aprobado'], size=18)
-caja(s, 8.2, 4.0, 4.6, 2.7, 'No ejecutados (6)', ['3 de interfaz: script solo Linux', '3 con personas u otros navegadores', 'No ejecutado ≠ aprobado'], size=18)
+caja(s, 8.2, 4.0, 4.6, 2.7, 'No ejecutados (3)', ['USAB-002 y 003: requieren personas', 'COMP-002: otros navegadores', 'No ejecutado ≠ aprobado'], size=18)
 
 # ------------------------------------------------------------------ 9 incidentes
 s = slide('4. Incidentes funcionales, no funcionales, normativos y legales', 'Incidentes', 'Integrante 3',
           '[8:20–9:10] Agrupar por tipo. Cerrados: los 4 críticos (INC-01 a 04) y las credenciales por defecto (INC-08). Abiertos funcionales: archivos sin validación y guardados en la BD (INC-06), sin paginación y borrado físico (INC-09), '
-          'auditoría sin registrar descargas (INC-05 parcial). No funcional: retardo artificial de 4 s (INC-07). Normativos y legales: datos bancarios legibles en la BD y sin TLS (Ley 19.628 art. 11), sin política de privacidad (art. 4), accesibilidad sin evidencia (Ley 20.422). '
+          'auditoría sin registrar descargas (INC-05 parcial). No funcional: retardo artificial de 4 s (INC-07). Normativos y legales: datos bancarios legibles en la BD y sin TLS (Ley 19.628 art. 11), sin política de privacidad (art. 4), accesibilidad insuficiente (Ley 20.422). '
           'Nuevo: ZAP reporta nginx con vulnerabilidades conocidas; se contrasta con el aviso del proveedor.')
 caja(s, 0.5, 1.4, 3.0, 5.3, 'Funcionales', ['INC-06 archivos sin validar; binarios en la BD', 'INC-09 sin paginación; borrado físico', 'INC-05 descargas sin auditar (parcial)', 'Sin cierre de sesión en servidor'], size=17)
-caja(s, 3.65, 1.4, 3.0, 5.3, 'No funcionales', ['INC-07 retardo artificial: p95 4,1 s vs 300 ms', 'INC-10 accesibilidad (sin re-evaluar)', 'Sin respaldo documentado (PT-DIS-001)'], size=17)
+caja(s, 3.65, 1.4, 3.0, 5.3, 'No funcionales', ['INC-07 retardo artificial: p95 4,1 s vs 300 ms', 'INC-10 accesibilidad: Lighthouse 89; menú móvil de 239 px', 'Sin respaldo documentado (PT-DIS-001)'], size=17)
 caja(s, 6.8, 1.4, 3.0, 5.3, 'Seguridad', ['Cerrados: INC-01 a 04 y INC-08', 'Abiertos: sin TLS, cabeceras, CORS abierto, X-Powered-By', 'Nuevo: nginx con CVE (ZAP)'], size=17)
-caja(s, 9.95, 1.4, 2.9, 5.3, 'Normativos y legales', ['Datos bancarios legibles y sin TLS: Ley 19.628 art. 11', 'Sin política de privacidad: art. 4', 'Accesibilidad sin evidencia: Ley 20.422'], size=17)
+caja(s, 9.95, 1.4, 2.9, 5.3, 'Normativos y legales', ['Datos bancarios legibles y sin TLS: Ley 19.628 art. 11', 'Sin política de privacidad: art. 4', 'Accesibilidad insuficiente: Ley 20.422'], size=17)
 
 # ------------------------------------------------------------------ 10 mejoras + mantenimiento
 s = slide('5. Propuestas de mejora y plan de mantenimiento', 'Mejoras', 'Integrante 3',
@@ -281,7 +281,7 @@ s = slide('6. Conclusión: calidad, seguridad y cumplimiento normativo', 'Conclu
           'Recomendación: liberación condicionada. La automatización permite repetir la verificación en cada cambio. Cerrar invitando a preguntas.')
 caja(s, 0.6, 1.5, 4.0, 3.6, 'Calidad', ['Casos aprobados: 7 → 11 de 30', 'Rendimiento aún incumple (4 s vs 300 ms)', 'Soporta 200 usuarios sin fallos'], size=19)
 caja(s, 4.75, 1.5, 4.0, 3.6, 'Seguridad', ['4 críticos cerrados y verificados', 'Gitleaks, Semgrep y Trivy sin hallazgos', 'Pendiente: TLS, cifrado, cabeceras'], size=19)
-caja(s, 8.9, 1.5, 3.9, 3.6, 'Cumplimiento normativo', ['Deber de cuidado: credenciales y acceso, cumplido', 'Pendiente: datos bancarios, TLS, privacidad', 'Accesibilidad sin evidencia'], size=19)
+caja(s, 8.9, 1.5, 3.9, 3.6, 'Cumplimiento normativo', ['Deber de cuidado: credenciales y acceso, cumplido', 'Pendiente: datos bancarios, TLS, privacidad', 'Accesibilidad insuficiente (Ley 20.422)'], size=19)
 txt(s, 0.6, 5.5, 12.2, 1.4, 'Recomendación: liberación condicionada. Resolver M1 a M4 antes de operar con datos reales; las pruebas automatizadas repiten esta verificación en cada cambio.', 20, True, TEAL)
 
 # ------------------------------------------------------------------ 12 cierre

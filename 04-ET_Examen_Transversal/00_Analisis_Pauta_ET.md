@@ -78,7 +78,7 @@ Aviso del docente: jueves **17-dic-2026**, 19:00–22:30, sala **LPC-1**; insumo
 | **ERS nuevo del ET** | **Falta** | Subirlo al repo |
 | **`CodigoFuenteETA.zip`** | **Falta** | Descomprimir en una carpeta fuera de `CodigoFuenteA/` y re-ejecutar |
 | Casos de las funcionalidades nuevas | **Pendiente** (dependen del ERS nuevo) | Diseñarlos al conocer el ERS |
-| Casos de interfaz (USAB-001, PERF-002, COMP-001) | No ejecutados (script solo Linux) | Adaptar si hay tiempo |
+| Casos de interfaz (USAB-001, PERF-002, COMP-001) | Ejecutados con `ejecutar_ui.py` (adaptado a Windows): los 3 fallan | Repetir sobre el código ET |
 
 ## 7. Riesgos
 

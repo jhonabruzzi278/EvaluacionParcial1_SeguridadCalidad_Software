@@ -135,6 +135,6 @@
         }
     },
     "setup_data": {
-        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c3VhcmlvSWQiOiIxIiwibm9tYnJlVXN1YXJpbyI6ImFkbWluIiwiZW1wcmVzYVVzdWFyaW9JZCI6IjEiLCJlbXByZXNhSWQiOiIxIiwicm9sSWQiOiIxIiwicm9sIjoiYWRtaW5pc3RyYWRvciIsImlhdCI6MTc5Njk5MjIyOCwiZXhwIjoxNzk2OTk5NDI4fQ.kiSIc0U8JAvRj7j7zk1XCgXlA8xzhTLuU8MsEbnR5qQ"
+        "token": "<JWT redactado>"
     }
 }

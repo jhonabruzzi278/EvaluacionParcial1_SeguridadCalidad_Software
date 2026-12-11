@@ -2,8 +2,10 @@
 """Pruebas de interfaz de Atlas con Chrome headless: accesibilidad (axe-core + Lighthouse) y responsividad.
 
 Casos: PT-USAB-001, PT-COMP-001, PT-PERF-002.
-Requiere: Atlas en http://localhost:3350 / :4450, google-chrome, y un directorio con node_modules de axe-core y lighthouse
-(variable QA_DIR) y NODE_BIN con el binario de node.
+Requiere: Atlas en http://localhost:3350 / :4450, Google Chrome, Node.js, el paquete Python `websockets` y las dependencias
+de ../qa-ui (axe-core y lighthouse: `cd ../qa-ui && npm install`). Funciona en Windows, Linux y macOS.
+Variables opcionales: CHROME_EXE (ruta de Chrome), QA_DIR (carpeta con node_modules), NODE_EXE (binario de node),
+ATLAS_EV_DIR (carpeta de salida).
 Salida: 02-EP3_Informe/Evidencias/ejecucion/<CASO>_01_*.txt, capturas PT-COMP-001_*.png, informes Lighthouse y resultados_ui.json.
 """
 import asyncio
@@ -11,8 +13,10 @@ import base64
 import datetime
 import json
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.request
 from pathlib import Path
@@ -25,9 +29,30 @@ EV_REL = os.environ.get('ATLAS_EV_DIR', '02-EP3_Informe/Evidencias/ejecucion').r
 EV = REPO / EV_REL
 EV.mkdir(parents=True, exist_ok=True)
 WEB, API = 'http://localhost:3350', 'http://localhost:4450'
-QA = Path(os.environ['QA_DIR'])
-NODE_BIN = os.environ['NODE_BIN']
+QA = Path(os.environ.get('QA_DIR', Path(__file__).resolve().parents[1] / 'qa-ui'))
 PORT = 9444
+
+
+def _buscar(env, candidatos, nombres):
+    """Ruta de un ejecutable: variable de entorno, ubicaciones habituales o PATH."""
+    for c in [os.environ.get(env)] + candidatos:
+        if c and Path(c).exists():
+            return str(c)
+    for n in nombres:
+        r = shutil.which(n)
+        if r:
+            return r
+    sys.exit(f'No se encontró {nombres[0]}: defina {env}')
+
+
+CHROME = _buscar('CHROME_EXE', [r'C:\Program Files\Google\Chrome\Application\chrome.exe',
+                                r'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe',
+                                '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'],
+                 ['google-chrome', 'chromium', 'chrome'])
+NODE = _buscar('NODE_EXE', [], ['node'])
+LIGHTHOUSE = QA / 'node_modules/lighthouse/cli/index.js'
+if not (QA / 'node_modules/axe-core/axe.min.js').exists() or not LIGHTHOUSE.exists():
+    sys.exit(f'Faltan axe-core o lighthouse en {QA}: ejecute `npm install` en esa carpeta')
 RESULTS = {}
 
 
@@ -78,13 +103,23 @@ def contrato_id():
 
 TOKEN = api_login()
 USER = {'nombre_usuario': 'admin', **jwt_payload(TOKEN)}
-CHROME_VER = subprocess.run(['google-chrome', '--version'], capture_output=True, text=True).stdout.strip()
-chrome = subprocess.Popen(['google-chrome', '--headless=new', '--no-sandbox', '--disable-gpu', f'--remote-debugging-port={PORT}',
-                           '--user-data-dir=/tmp/atlas-ui-profile', 'about:blank'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-time.sleep(4)
-tabs = json.load(urllib.request.urlopen(f'http://localhost:{PORT}/json'))
-WS = [t for t in tabs if t['type'] == 'page'][0]['webSocketDebuggerUrl']
-AXE = (QA / 'node_modules/axe-core/axe.min.js').read_text()
+CHROME_VER = subprocess.run([CHROME, '--version'], capture_output=True, text=True, encoding='utf-8', errors='replace').stdout.strip() or 'Chrome'
+PERFIL = tempfile.mkdtemp(prefix='atlas-ui-profile-')
+chrome = subprocess.Popen([CHROME, '--headless=new', '--no-sandbox', '--disable-gpu', f'--remote-debugging-port={PORT}',
+                           f'--user-data-dir={PERFIL}', 'about:blank'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+WS = None
+for _ in range(30):  # espera a que Chrome abra el puerto de depuración
+    time.sleep(1)
+    try:
+        tabs = json.load(urllib.request.urlopen(f'http://localhost:{PORT}/json'))
+        WS = [t for t in tabs if t['type'] == 'page'][0]['webSocketDebuggerUrl']
+        break
+    except Exception:  # noqa
+        continue
+if WS is None:
+    chrome.terminate()
+    sys.exit('Chrome no abrió el puerto de depuración')
+AXE = (QA / 'node_modules/axe-core/axe.min.js').read_text(encoding='utf-8')
 
 
 async def run():
@@ -151,11 +186,11 @@ async def run():
         lh = {}
         for p in pages:
             out = EV / f'PT-USAB-001_lighthouse{p.strip("/").replace("/", "_") or "root"}.json'
-            cmd = [f'{NODE_BIN}/node', str(QA / 'node_modules/.bin/lighthouse'), WEB + p, f'--port={PORT}', '--disable-storage-reset', '--only-categories=accessibility,performance',
+            cmd = [NODE, str(LIGHTHOUSE), WEB + p, f'--port={PORT}', '--disable-storage-reset', '--only-categories=accessibility,performance',
                    '--output=json', f'--output-path={out}', '--quiet']
-            r = subprocess.run(cmd, capture_output=True, text=True, env={**os.environ, 'PATH': NODE_BIN + ':' + os.environ['PATH']}, timeout=240)
+            r = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=240)
             try:
-                j = json.loads(out.read_text())
+                j = json.loads(out.read_text(encoding='utf-8'))
                 acc = round(j['categories']['accessibility']['score'] * 100)
                 perf = round(j['categories']['performance']['score'] * 100)
                 lcp = j['audits']['largest-contentful-paint']['numericValue'] / 1000
@@ -225,8 +260,11 @@ async def run():
         L3.chk('Elementos táctiles ≥ 44×44 px (resoluciones móviles)', peq_m == 0, f'{peq_m} elementos < 44 px sumados en las resoluciones móviles')
         L3.chk('Flujos críticos (login, crear cliente, ver contrato) completables en móvil', None, 'se verificó la presentación de las pantallas; la ejecución completa de los flujos con interacción táctil no se automatizó')
         L3.done()
+
+
+try:
+    asyncio.run(run())
+finally:
     chrome.terminate()
-
-
-asyncio.run(run())
+    shutil.rmtree(PERFIL, ignore_errors=True)
 (EV / 'resultados_ui.json').write_text(json.dumps(RESULTS, ensure_ascii=False, indent=2), encoding='utf-8')

@@ -1,0 +1,9 @@
+{
+  "name": "atlas-qa-ui",
+  "private": true,
+  "description": "Dependencias de ejecutar_ui.py (axe-core y Lighthouse). Instalar con: npm install",
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "lighthouse": "^13.8.0"
+  }
+}

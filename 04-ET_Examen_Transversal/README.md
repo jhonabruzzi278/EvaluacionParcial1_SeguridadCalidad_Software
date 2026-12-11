@@ -47,7 +47,7 @@ Requiere Google Chrome (impresión a PDF), `python-pptx` y `matplotlib`. Los scr
 
 ## Resultado actual (versión corregida de Atlas)
 
-30 casos: **11 aprobados · 13 fallidos · 6 no ejecutados** (EP3: 7 · 20 · 3). Los 4 incidentes críticos quedaron cerrados y el gate resulta **APROBADO**. Abiertos: TLS, cifrado de datos bancarios, cabeceras de seguridad, validación de archivos, retardo artificial de 4 s, paginación y respaldo; ZAP agrega una alerta alta sobre la versión de nginx.
+30 casos: **11 aprobados · 16 fallidos · 3 no ejecutados** (EP3: 7 · 20 · 3). Los 4 incidentes críticos quedaron cerrados y el gate resulta **APROBADO**. Abiertos: TLS, cifrado de datos bancarios, cabeceras de seguridad, validación de archivos, retardo artificial de 4 s, paginación, respaldo, accesibilidad y responsividad móvil; ZAP agrega una alerta alta sobre la versión de nginx.
 
 ## Calendario hasta la entrega
 

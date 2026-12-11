@@ -1,0 +1,12 @@
+Caso: PT-PERF-002 — Carga de la página principal en conexión móvil
+Requerimiento(s): NFR-PERF-2
+Tipo: Rendimiento (frontend)
+Inicio: 2026-12-11 10:02:30   Fin: 2026-12-11 10:02:30
+Entorno: Docker local (frontend http://localhost:3350), Chrome headless Google Chrome 158.0.8127.109
+
+Lighthouse móvil con red 4G simulada sobre la página de ingreso y el inicio autenticado
+  /login: LCP 0.77 s, puntaje de rendimiento 100/100
+  /home: LCP 2.79 s, puntaje de rendimiento 93/100
+  [NO CUMPLE] LCP de la página principal < 2 s — 0.77 s · 2.79 s
+
+VEREDICTO: Fallido  (0/1 criterios evaluados cumplidos; 0 no evaluados)

@@ -2,7 +2,7 @@
 
 Generado el 2026-12-11. Entorno: Docker Compose de Atlas (atlas-frontend, atlas-backend, atlas-postgres) en el equipo del equipo.
 
-**30 casos: 11 aprobado · 13 fallido · 6 no ejecutado**
+**30 casos: 11 aprobado · 16 fallido · 3 no ejecutado**
 
 | Caso | Título | Veredicto | Criterios cumplidos | Evidencia |
 |---|---|---|---|---|
@@ -27,12 +27,12 @@ Generado el 2026-12-11. Entorno: Docker Compose de Atlas (atlas-frontend, atlas-
 | PT-SEG-008 | Sesión JWT: expiración, firma y secreto | Aprobado | 6/6 | 04-ET_Examen_Transversal/Evidencias/PT-SEG-008_01_jwt.txt |
 | PT-SEG-009 | Aislamiento entre empresas (IDOR) | Aprobado | 1/1 | 04-ET_Examen_Transversal/Evidencias/PT-SEG-009_01_aislamiento.txt |
 | PT-PERF-001 | Tiempo de respuesta de operaciones CRUD | Fallido | 4/6 | 04-ET_Examen_Transversal/Evidencias/PT-PERF-001_01_k6.txt |
-| PT-PERF-002 | PT-PERF-002 | No ejecutado | 0/0 | — |
+| PT-PERF-002 | Carga de la página principal en conexión móvil | Fallido | 0/1 | 04-ET_Examen_Transversal/Evidencias/PT-PERF-002_01_lighthouse_lcp.txt |
 | PT-PERF-003 | 200 usuarios concurrentes | Aprobado | 2/2 | 04-ET_Examen_Transversal/Evidencias/PT-PERF-003_01_k6.txt |
 | PT-PERF-004 | Subida y descarga de documentos ≤ 10 s | Aprobado | 1/1 | 04-ET_Examen_Transversal/Evidencias/PT-PERF-004_01_documentos.txt |
-| PT-USAB-001 | PT-USAB-001 | No ejecutado | 0/0 | — |
+| PT-USAB-001 | Accesibilidad para adultos mayores (WCAG 2.1 AA) | Fallido | 1/5 | 04-ET_Examen_Transversal/Evidencias/PT-USAB-001_01_axe_lighthouse.txt |
 | PT-USAB-002 | Flujos claros de registro, creación de empresa y cliente → contratos | No ejecutado | 0/0 | — |
 | PT-USAB-003 | Ayuda contextual y mensajes de error amigables | No ejecutado | 0/0 | — |
-| PT-COMP-001 | PT-COMP-001 | No ejecutado | 0/0 | — |
+| PT-COMP-001 | Responsividad en móviles y tablets | Fallido | 0/3 | 04-ET_Examen_Transversal/Evidencias/PT-COMP-001_01_responsivo.txt |
 | PT-COMP-002 | Compatibilidad en Chrome, Firefox, Edge y Safari | No ejecutado | 0/0 | — |
 | PT-DIS-001 | Disponibilidad, respaldo y recuperación | Fallido | 4/5 | 04-ET_Examen_Transversal/Evidencias/PT-DIS-001_01_recuperacion_respaldo.txt |
