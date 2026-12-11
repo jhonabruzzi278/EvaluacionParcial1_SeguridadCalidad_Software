@@ -3,6 +3,7 @@
 
   PT-FUNC-012  RF-1.3  Bloqueo temporal tras 5 intentos fallidos de inicio de sesión (15 minutos)
   PT-FUNC-013  RF-5.2  Múltiples documentos por contrato
+  PT-USAB-004  NFR-USAB-4  Validaciones directas en los campos (Chrome headless; requiere `pip install websockets`)
 
 Están pensados para ejecutarse sobre el código del ET (CodigoFuenteETA). Si el sistema evaluado no implementa el
 requerimiento, el caso resulta Fallido: eso es un hallazgo, no un error del script. La ruta de los endpoints puede variar en
@@ -10,6 +11,8 @@ otra versión: se configuran con las variables API, RUTA_LOGIN, RUTA_USUARIOS, R
 
 Salida: <ATLAS_EV_DIR>/PT-FUNC-01X_01_*.txt y resultados_ers2.json.  Solo entorno local, datos ficticios.
 """
+import asyncio
+import base64
 import datetime
 import json
 import os
@@ -17,6 +20,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -170,9 +174,158 @@ def func013():
     L.done()
 
 
+def _buscar(env, candidatos, nombres):
+    for c in [os.environ.get(env)] + candidatos:
+        if c and Path(c).exists():
+            return str(c)
+    for n in nombres:
+        r = shutil.which(n)
+        if r:
+            return r
+    return None
+
+
+async def _usab004_medir():
+    """Abre Chrome headless, completa formularios con datos inválidos y mide qué muestra la interfaz y qué se envía."""
+    import websockets
+    web = os.environ.get('WEB', 'http://localhost:3350')
+    chrome_exe = _buscar('CHROME_EXE', [r'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'], ['google-chrome', 'chromium', 'chrome'])
+    if not chrome_exe:
+        raise RuntimeError('No se encontró Chrome (defina CHROME_EXE)')
+    perfil = tempfile.mkdtemp(prefix='atlas-ers2-')
+    proc = subprocess.Popen([chrome_exe, '--headless=new', '--no-sandbox', '--disable-gpu', '--remote-debugging-port=9445', f'--user-data-dir={perfil}', 'about:blank'],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        ws_url = None
+        for _ in range(30):
+            time.sleep(1)
+            try:
+                tabs = json.load(urllib.request.urlopen('http://localhost:9445/json'))
+                ws_url = [x for x in tabs if x['type'] == 'page'][0]['webSocketDebuggerUrl']
+                break
+            except Exception:  # noqa
+                continue
+        if not ws_url:
+            raise RuntimeError('Chrome no abrió el puerto de depuración')
+        ta = token(*ADMIN)
+        payload = json.loads(base64.urlsafe_b64decode(ta.split('.')[1] + '=' * (-len(ta.split('.')[1]) % 4)))
+        usuario = json.dumps(json.dumps({'nombre_usuario': ADMIN[0], **payload}))
+        out = {}
+        async with websockets.connect(ws_url, max_size=None) as ws:
+            n = 0
+            eventos = []
+
+            async def call(method, **params):
+                nonlocal n
+                n += 1
+                i = n
+                await ws.send(json.dumps({'id': i, 'method': method, 'params': params}))
+                while True:
+                    m = json.loads(await ws.recv())
+                    if m.get('id') == i:
+                        return m.get('result', m)
+                    if m.get('method') == 'Network.requestWillBeSent':
+                        eventos.append(m['params']['request'])
+
+            async def ev(expr):
+                r = await call('Runtime.evaluate', expression=expr, awaitPromise=True, returnByValue=True)
+                return r.get('result', {}).get('value')
+
+            async def esperar(seg):
+                fin = time.time() + seg
+                while time.time() < fin:
+                    try:
+                        m = json.loads(await asyncio.wait_for(ws.recv(), timeout=0.3))
+                        if m.get('method') == 'Network.requestWillBeSent':
+                            eventos.append(m['params']['request'])
+                    except asyncio.TimeoutError:
+                        pass
+
+            async def ir(ruta, sesion):
+                await call('Page.navigate', url=web + '/login')
+                await esperar(2)
+                if sesion:
+                    await ev(f"localStorage.setItem('token','{ta}');localStorage.setItem('user',{usuario});localStorage.setItem('role','administrador');true")
+                else:
+                    await ev("localStorage.removeItem('token');localStorage.removeItem('user');true")
+                await call('Page.navigate', url=web + ruta)
+                await esperar(4)
+
+            LLENAR = """((sel, val) => { const e = document.querySelector(sel); if (!e) return false;
+                const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+                set.call(e, val); e.dispatchEvent(new Event('input', {bubbles: true})); e.dispatchEvent(new Event('change', {bubbles: true})); return true; })"""
+            MEDIR = """(() => ({
+                errores_campo: document.querySelectorAll('.Mui-error, [aria-invalid="true"]').length,
+                ayudas_visibles: [...document.querySelectorAll('.MuiFormHelperText-root, [role="alert"], .text-red-500, .text-red-600, .error')].filter(e => e.textContent.trim().length > 0).length,
+                aviso_general: /completa los campos|obligatorio|inv[aá]lid|requerid/i.test(document.body.innerText),
+                invalidos_nativos: document.querySelectorAll(':invalid').length,
+                mensaje_nativo: (document.querySelector('input:invalid') || {}).validationMessage || '',
+                avanza_paso2: !!document.querySelector('input[name=calle], input[name=comuna]')
+            }))()"""
+            await call('Page.enable')
+            await call('Runtime.enable')
+            await call('Network.enable')
+
+            def posts():
+                return [r for r in eventos if r.get('method') == 'POST' and ':4450' in r.get('url', '')]
+
+            # --- Registro: correo inválido y contraseña débil
+            await ir('/registro', False)
+            eventos.clear()
+            await ev(LLENAR + "('input[name=nombre_usuario]','ux')")
+            await ev(LLENAR + "('input[name=correo]','correo-sin-arroba')")
+            await ev(LLENAR + "('input[name=contrasena_hash]','abc')")
+            await ev("(document.querySelector('button[type=submit]')||{click(){}}).click()")
+            await esperar(2.5)
+            out['registro_correo_invalido'] = {**(await ev(MEDIR)), 'solicitudes_post': len(posts())}
+            eventos.clear()
+            await ev(LLENAR + "('input[name=correo]','ux_ers2@atlasfake.com')")
+            await ev("(document.querySelector('button[type=submit]')||{click(){}}).click()")
+            await esperar(3)
+            out['registro_password_debil'] = {**(await ev(MEDIR)), 'solicitudes_post': len(posts())}
+            # --- Cliente: nombre vacío y correo inválido
+            await ir('/clientes/nuevo', True)
+            eventos.clear()
+            await ev("([...document.querySelectorAll('button')].find(b => /Crear Cliente/i.test(b.textContent))||{click(){}}).click()")
+            await esperar(2)
+            out['cliente_campos_vacios'] = {**(await ev(MEDIR)), 'solicitudes_post': len(posts())}
+            eventos.clear()
+            await ev(LLENAR + "('input[data-testid=input-cliente-nombre]','Cliente UI ERS2')")
+            await ev("(() => { const c = document.querySelector('input[type=email]'); if (!c) return false; const s = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; s.call(c, 'sin-arroba'); c.dispatchEvent(new Event('input', {bubbles: true})); return true; })()")
+            await ev("([...document.querySelectorAll('button')].find(b => /Crear Cliente/i.test(b.textContent))||{click(){}}).click()")
+            await esperar(3)
+            out['cliente_correo_invalido'] = {**(await ev(MEDIR)), 'solicitudes_post': len(posts())}
+        return out
+    finally:
+        proc.terminate()
+        shutil.rmtree(perfil, ignore_errors=True)
+        db("delete from usuarios where nombre_usuario='ux' or correo='ux_ers2@atlasfake.com'")
+        db("delete from clientes where nombre='Cliente UI ERS2'")
+
+
+def usab004():
+    L = Case('PT-USAB-004', 'Validaciones directas en los campos', 'NFR-USAB-4 (ERS v2.0)', 'Usabilidad', 'validaciones_campos')
+    m = asyncio.run(_usab004_medir())
+    for k, v in m.items():
+        L.log(f'{k}: ' + json.dumps(v, ensure_ascii=False))
+    reg, deb, vac, cor = m['registro_correo_invalido'], m['registro_password_debil'], m['cliente_campos_vacios'], m['cliente_correo_invalido']
+    con_mensaje = lambda x: (x['errores_campo'] + x['ayudas_visibles']) > 0
+    L.chk('Registro: el correo inválido muestra un mensaje de error asociado al campo', con_mensaje(reg), f"errores de campo {reg['errores_campo']}, ayudas visibles {reg['ayudas_visibles']}, mensaje nativo del navegador: «{reg['mensaje_nativo']}»")
+    L.chk('Registro: el formulario no se envía con un correo inválido', reg['solicitudes_post'] == 0, f"solicitudes POST: {reg['solicitudes_post']}")
+    L.chk('Registro: una contraseña débil («abc») se advierte antes de avanzar, sin esperar al servidor', (not deb['avanza_paso2']) or con_mensaje(deb), f"avanza al paso 2 de la empresa: {deb['avanza_paso2']}; mensajes en pantalla: {deb['errores_campo'] + deb['ayudas_visibles']}")
+    L.chk('Cliente: un campo obligatorio vacío muestra un mensaje junto al campo (no solo un aviso general)', con_mensaje(vac), f"errores de campo {vac['errores_campo']}, ayudas visibles {vac['ayudas_visibles']}, aviso general: {vac['aviso_general']}")
+    L.chk('Cliente: un correo inválido no se envía', cor['solicitudes_post'] == 0 or con_mensaje(cor), f"solicitudes POST: {cor['solicitudes_post']}; mensajes en pantalla: {cor['errores_campo'] + cor['ayudas_visibles']}")
+    L.chk('Los campos inválidos se marcan con aria-invalid', any(x['errores_campo'] > 0 for x in (reg, deb, vac, cor)), f"campos marcados: {[x['errores_campo'] for x in (reg, deb, vac, cor)]}")
+    L.chk('Una fecha de término anterior a la de inicio se rechaza en el formulario de contrato', None, 'no automatizado en esta ejecución (requiere seleccionar cliente en el formulario)')
+    L.done()
+
+
 if __name__ == '__main__':
     sel = sys.argv[1:]
-    for f in (func012, func013):
+    _prev = EV / 'resultados_ers2.json'
+    if sel and _prev.exists():
+        RESULTS.update(json.loads(_prev.read_text(encoding='utf-8')))
+    for f in (func012, func013, usab004):
         if sel and f.__name__ not in sel:
             continue
         try:

@@ -1,10 +1,10 @@
 Caso: PT-FUNC-013 — Múltiples documentos por contrato
 Requerimiento(s): RF-5.2 (ERS v2.0)
 Tipo: Funcional
-Inicio: 2026-12-11 10:28:17   Fin: 2026-12-11 10:28:21
+Inicio: 2026-12-11 10:42:05   Fin: 2026-12-11 10:42:09
 Entorno: Docker local, API http://localhost:4450; caso derivado del ERS v2.0 (24-jun-2026)
 
-1) Cliente de prueba -> HTTP 201, id 4
+1) Cliente de prueba -> HTTP 201, id 5
 2) POST /contratos con dos archivos en el campo «file» -> HTTP 500, contrato None, documentos guardados: -
 2) POST /contratos con dos archivos en el campo «files» -> HTTP 500, contrato None, documentos guardados: -
 2) POST /contratos con dos archivos en el campo «documentos» -> HTTP 500, contrato None, documentos guardados: -

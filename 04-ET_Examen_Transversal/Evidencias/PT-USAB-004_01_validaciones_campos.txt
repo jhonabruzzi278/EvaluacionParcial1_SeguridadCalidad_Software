@@ -1,0 +1,19 @@
+Caso: PT-USAB-004 — Validaciones directas en los campos
+Requerimiento(s): NFR-USAB-4 (ERS v2.0)
+Tipo: Usabilidad
+Inicio: 2026-12-11 10:42:09   Fin: 2026-12-11 10:42:44
+Entorno: Docker local, API http://localhost:4450; caso derivado del ERS v2.0 (24-jun-2026)
+
+registro_correo_invalido: {"errores_campo": 0, "ayudas_visibles": 0, "aviso_general": false, "invalidos_nativos": 2, "mensaje_nativo": "Incluye un signo \"@\" en la dirección de correo electrónico. La dirección \"correo-sin-arroba\" no incluye el signo \"@\".", "avanza_paso2": false, "solicitudes_post": 0}
+registro_password_debil: {"errores_campo": 0, "ayudas_visibles": 0, "aviso_general": false, "invalidos_nativos": 0, "mensaje_nativo": "", "avanza_paso2": true, "solicitudes_post": 0}
+cliente_campos_vacios: {"errores_campo": 0, "ayudas_visibles": 0, "aviso_general": true, "invalidos_nativos": 2, "mensaje_nativo": "Completa este campo", "avanza_paso2": false, "solicitudes_post": 0}
+cliente_correo_invalido: {"errores_campo": 0, "ayudas_visibles": 0, "aviso_general": true, "invalidos_nativos": 2, "mensaje_nativo": "Incluye un signo \"@\" en la dirección de correo electrónico. La dirección \"sin-arroba\" no incluye el signo \"@\".", "avanza_paso2": false, "solicitudes_post": 0}
+  [NO CUMPLE] Registro: el correo inválido muestra un mensaje de error asociado al campo — errores de campo 0, ayudas visibles 0, mensaje nativo del navegador: «Incluye un signo "@" en la dirección de correo electrónico. La dirección "correo-sin-arroba" no incluye el signo "@".»
+  [CUMPLE] Registro: el formulario no se envía con un correo inválido — solicitudes POST: 0
+  [NO CUMPLE] Registro: una contraseña débil («abc») se advierte antes de avanzar, sin esperar al servidor — avanza al paso 2 de la empresa: True; mensajes en pantalla: 0
+  [NO CUMPLE] Cliente: un campo obligatorio vacío muestra un mensaje junto al campo (no solo un aviso general) — errores de campo 0, ayudas visibles 0, aviso general: True
+  [CUMPLE] Cliente: un correo inválido no se envía — solicitudes POST: 0; mensajes en pantalla: 0
+  [NO CUMPLE] Los campos inválidos se marcan con aria-invalid — campos marcados: [0, 0, 0, 0]
+  [NO EVALUADO] Una fecha de término anterior a la de inicio se rechaza en el formulario de contrato — no automatizado en esta ejecución (requiere seleccionar cliente en el formulario)
+
+VEREDICTO: Fallido  (2/6 criterios evaluados cumplidos; 1 no evaluados)

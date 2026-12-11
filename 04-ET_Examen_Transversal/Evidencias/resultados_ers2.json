@@ -42,7 +42,7 @@
       }
     ],
     "evidencia": "04-ET_Examen_Transversal/Evidencias/PT-FUNC-012_01_bloqueo_intentos.txt",
-    "fecha": "2026-12-11 10:27"
+    "fecha": "2026-12-11 10:41"
   },
   "PT-FUNC-013": {
     "titulo": "Múltiples documentos por contrato",
@@ -67,6 +67,51 @@
       }
     ],
     "evidencia": "04-ET_Examen_Transversal/Evidencias/PT-FUNC-013_01_multiples_documentos.txt",
-    "fecha": "2026-12-11 10:28"
+    "fecha": "2026-12-11 10:42"
+  },
+  "PT-USAB-004": {
+    "titulo": "Validaciones directas en los campos",
+    "req": "NFR-USAB-4 (ERS v2.0)",
+    "tipo": "Usabilidad",
+    "veredicto": "Fallido",
+    "criterios": [
+      {
+        "texto": "Registro: el correo inválido muestra un mensaje de error asociado al campo",
+        "cumple": false,
+        "detalle": "errores de campo 0, ayudas visibles 0, mensaje nativo del navegador: «Incluye un signo \"@\" en la dirección de correo electrónico. La dirección \"correo-sin-arroba\" no incluye el signo \"@\".»"
+      },
+      {
+        "texto": "Registro: el formulario no se envía con un correo inválido",
+        "cumple": true,
+        "detalle": "solicitudes POST: 0"
+      },
+      {
+        "texto": "Registro: una contraseña débil («abc») se advierte antes de avanzar, sin esperar al servidor",
+        "cumple": false,
+        "detalle": "avanza al paso 2 de la empresa: True; mensajes en pantalla: 0"
+      },
+      {
+        "texto": "Cliente: un campo obligatorio vacío muestra un mensaje junto al campo (no solo un aviso general)",
+        "cumple": false,
+        "detalle": "errores de campo 0, ayudas visibles 0, aviso general: True"
+      },
+      {
+        "texto": "Cliente: un correo inválido no se envía",
+        "cumple": true,
+        "detalle": "solicitudes POST: 0; mensajes en pantalla: 0"
+      },
+      {
+        "texto": "Los campos inválidos se marcan con aria-invalid",
+        "cumple": false,
+        "detalle": "campos marcados: [0, 0, 0, 0]"
+      },
+      {
+        "texto": "Una fecha de término anterior a la de inicio se rechaza en el formulario de contrato",
+        "cumple": null,
+        "detalle": "no automatizado en esta ejecución (requiere seleccionar cliente en el formulario)"
+      }
+    ],
+    "evidencia": "04-ET_Examen_Transversal/Evidencias/PT-USAB-004_01_validaciones_campos.txt",
+    "fecha": "2026-12-11 10:42"
   }
 }

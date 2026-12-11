@@ -76,21 +76,21 @@ Aviso del docente: jueves **17-dic-2026**, 19:00–22:30, sala **LPC-1**; insumo
 | Presentación PPT | **Generada** (10 min, 6 bloques) | Ensayar y repartir bloques |
 | Documento de defensa y preguntas | **Redactado** | Estudiar |
 | **ERS nuevo del ET** | **Recibido: ERS v2.0 del 24-jun-2026** (`00-Comun/ERS/`); cambios en `ERS_v2_cambios.md` | Incorporado al informe, la presentación y la defensa |
-| **`CodigoFuenteETA.zip`** | **Falta** | Descomprimir en una carpeta fuera de `CodigoFuenteA/` y re-ejecutar |
-| Casos de los cambios del ERS v2.0 | PT-FUNC-012 y 013 programados; PT-USAB-004 diseñado | Ejecutarlos sobre `CodigoFuenteETA` |
+| **`CodigoFuenteETA.zip`** | **No publicado en AVA**; el equipo decidió usar `CodigoFuenteA` | Declarado en el informe (§5.3); re-ejecutar si el docente lo publica |
+| Casos de los cambios del ERS v2.0 | PT-FUNC-012, 013 y PT-USAB-004 ejecutados: los 3 fallan (hallazgos) | Mejoras M13 a M15 |
 | Casos de interfaz (USAB-001, PERF-002, COMP-001) | Ejecutados con `ejecutar_ui.py` (adaptado a Windows): los 3 fallan | Repetir sobre el código ET |
 
 ## 7. Riesgos
 
 - **Lo ejecutado hasta ahora fue sobre nuestro `CodigoFuenteA` corregido, no sobre el código del docente.** Sirve como ensayo y como base de arneses, pero el informe final debe reportar la ejecución sobre `CodigoFuenteETA`.
-- El ERS v2.0 ya está incorporado. Lo que sigue pendiente depende del código del ET: la ejecución (§5), los resultados de los casos nuevos de §4.3 y las conclusiones (§8), marcados como PENDIENTE en el informe.
+- El ERS v2.0 está incorporado y sus casos, ejecutados. El código del docente (`CodigoFuenteETA`) no se publicó en AVA: se evaluó `CodigoFuenteA`, y el informe lo declara. Riesgo: que el docente esperara ver la versión con los cambios; mitigación: los casos del ERS v2.0 miden justamente esos cambios y salen como hallazgos.
 - Los nombres de los integrantes quedan como figuran en el repo (Victor Silva, Jonathan Guerra, Darlette Morales), por indicación del equipo. El número de grupo para el nombre del PDF (`ET_003V_GRUPO_X.pdf`) sigue sin confirmar.
 - Citar la Ley 21.719 solo con su fecha de entrada en vigor verificada.
 
 ## 8. Checklist de entrega (17-dic-2026, 23:59)
 
 - [x] ERS v2.0 incorporado al repo
-- [ ] `CodigoFuenteETA` incorporado al repo
+- [x] Código a evaluar definido (`CodigoFuenteA`, versión corregida) y declarado
 - [ ] Re-ejecución sobre el código ET con evidencia en `Evidencias/`
 - [ ] Informe actualizado, exportado como **`ET_003V_GRUPO_X.pdf`** y subido a AVA (apartado examen transversal)
 - [ ] Presentación PPT subida junto con los insumos

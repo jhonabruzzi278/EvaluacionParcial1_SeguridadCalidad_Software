@@ -17,16 +17,18 @@ Análisis completo de la pauta, indicadores y brechas: [`00_Analisis_Pauta_ET.md
 | Carpeta | Qué hay | Estado |
 |---|---|---|
 | `Pautas/` | Pauta del encargo, pauta de la presentación y guía Docker del ET (PDF del docente) | listo |
-| `Informe/` | `generar_informe.py` → `ET_003V_GRUPO_X_BORRADOR.pdf` (9 apartados, 33 págs.), diagrama de controles automatizados y capturas | **borrador completo**; faltan las partes que dependen del ERS y del código del ET |
+| `Informe/` | `generar_informe.py` → **`ET_003V_GRUPO_X.pdf`** (9 apartados, 34 págs.), diagrama de controles automatizados y capturas | **final**; solo falta cambiar la X por el número de grupo |
 | `Presentacion/` | `generar_presentacion.py` → `ET_Presentacion_Atlas.pptx` (13 láminas, notas del orador, 10 min) | listo para ensayar |
 | `Defensa/` | `documento_defensa.md` y su PDF: guion cronometrado, trazabilidad, 27 preguntas con respuesta, datos clave | listo |
 | `Evidencias/` | Un `.txt` por caso (30 del plan + 3 casos nuevos PT-NEW + 2 del ERS v2.0), `resultados_ejecucion.json`, `resumen_ejecucion.md`, `gate_resultado.txt`, ZAP, Gitleaks, Semgrep y Trivy | ejecución sobre la versión corregida de Atlas del equipo |
 
-## Qué falta (depende de material que no está en el repo)
+## Qué falta
 
-1. ~~ERS nuevo del ET~~ **Recibido y ya incorporado**: es el ERS v2.0 del 24-jun-2026 (`00-Comun/ERS/ERS_Atlas_v2.0_384771415.pdf`). Cambios y su efecto en las pruebas: [`ERS_v2_cambios.md`](ERS_v2_cambios.md).
-2. **`CodigoFuenteETA.zip`**: el código a evaluar lo entrega el docente; es lo que hoy deja **3 recuadros PENDIENTE** en el informe (ejecución, resultados de PT-FUNC-012, 013 y PT-USAB-004, y conclusiones). Hay que descomprimirlo fuera de `CodigoFuenteA/`, levantarlo con la guía Docker (`docker-compose up -d`; puertos de ejemplo 3333 / 4444 / 15442) y volver a ejecutar. Las cifras del informe y de la presentación se leen de `Evidencias/`, así que se regeneran solas.
-3. **Número de grupo** (para el nombre del PDF). Los nombres de los integrantes se dejan como están, por indicación del equipo.
+1. **Número de grupo**: renombrar `Informe/ET_003V_GRUPO_X.pdf` a `ET_003V_GRUPO_<n>.pdf` antes de subirlo a AVA. Los nombres de los integrantes se dejan como están, por indicación del equipo.
+2. **Ensayo cronometrado** de la presentación (10 min + 5 min de preguntas) con los tres.
+3. **Subir a AVA** (apartado «examen transversal», hasta el 17-dic 23:59): el informe PDF, el PPT y el documento de defensa.
+
+**Sobre el código evaluado.** En AVA no se publicó un archivo de código distinto (solo pautas, ERS del Caso A y guía Docker), por lo que se evaluó `CodigoFuenteA` en su versión corregida. El informe lo declara en la sección 5.3 y en las limitaciones. Si el docente publica `CodigoFuenteETA.zip`, se vuelve a ejecutar con `ATLAS_EV_DIR`, `ejecutar_ers2.py` (variables `RUTA_*` para otros endpoints) y se regenera todo.
 
 ## Cómo regenerar todo
 
@@ -35,10 +37,11 @@ Análisis completo de la pauta, indicadores y brechas: [`00_Analisis_Pauta_ET.md
 $env:ATLAS_EV_DIR = "04-ET_Examen_Transversal/Evidencias"
 python 00-Comun/Herramientas/ejecucion/ejecutar_api.py
 python 00-Comun/Herramientas/ejecucion/consolidar.py
+python 00-Comun/Herramientas/ejecucion/ejecutar_nuevos.py   # PT-NEW-001 a 003
+python 00-Comun/Herramientas/ejecucion/ejecutar_ers2.py     # PT-FUNC-012, 013 y PT-USAB-004
 
 # 2) Generar los entregables
-python 04-ET_Examen_Transversal/Informe/generar_informe.py            # borrador con recuadros PENDIENTE
-$env:ET_FINAL = "1"; python 04-ET_Examen_Transversal/Informe/generar_informe.py   # versión final: ET_003V_GRUPO_X.pdf
+$env:ET_FINAL = "1"; python 04-ET_Examen_Transversal/Informe/generar_informe.py   # genera ET_003V_GRUPO_X.pdf
 python 04-ET_Examen_Transversal/Presentacion/generar_presentacion.py
 python 04-ET_Examen_Transversal/Defensa/generar_pdf.py
 ```

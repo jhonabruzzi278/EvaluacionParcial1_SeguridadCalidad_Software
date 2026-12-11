@@ -1,6 +1,6 @@
 # Auditoría de cumplimiento de la rúbrica del ET
 
-Se contrastó cada indicador de las pautas (`Pautas/ET_Pauta_Encargo_384771413.pdf` y `Pautas/ET_Pauta_Presentacion_384771418.pdf`) con el borrador del informe (`Informe/ET_003V_GRUPO_X_BORRADOR.pdf`, 31 páginas), la presentación (`Presentacion/ET_Presentacion_Atlas.pptx`, 13 láminas) y el documento de defensa.
+Se contrastó cada indicador de las pautas (`Pautas/ET_Pauta_Encargo_384771413.pdf` y `Pautas/ET_Pauta_Presentacion_384771418.pdf`) con el borrador del informe (`Informe/ET_003V_GRUPO_X.pdf`, 34 páginas), la presentación (`Presentacion/ET_Presentacion_Atlas.pptx`, 13 láminas) y el documento de defensa.
 
 **Escala usada:** *Cumple* = el contenido cubre todos los aspectos del nivel «Muy buen desempeño». *Cumple con reserva* = cubierto, pero con un punto que depende de material que aún no está en el repo. *Pendiente* = no se puede cubrir todavía.
 Esta auditoría mide cobertura de la rúbrica, no predice la nota: la evaluación de la presentación es individual y depende de la exposición y las respuestas.
@@ -14,7 +14,7 @@ Esta auditoría mide cobertura de la rúbrica, no predice la nota: la evaluació
 | Márgenes normales | Cumple | 2,54 cm en A4 |
 | Portada: nombre completo de cada integrante, carrera, sección, docente, fecha | Cumple | Están los cinco datos; los nombres figuran como los definió el equipo (Victor Silva, Jonathan Guerra, Darlette Morales) |
 | Lenguaje formal técnico | Cumple | Redacción en tercera persona, términos normativos y de ingeniería de software |
-| Formato PDF `ET_SECCION_GRUPO_X.pdf` | Cumple con reserva | El generador produce `ET_003V_GRUPO_X.pdf` con `ET_FINAL=1`; **falta el número de grupo** |
+| Formato PDF `ET_SECCION_GRUPO_X.pdf` | Cumple con reserva | El PDF se llama `ET_003V_GRUPO_X.pdf`; **hay que cambiar la X por el número de grupo** |
 | Entrega en AVA, apartado «examen transversal» | Pendiente | Acción del equipo, hasta el 17-dic 23:59 |
 
 ## 2. Los 9 apartados obligatorios del informe
@@ -22,14 +22,14 @@ Esta auditoría mide cobertura de la rúbrica, no predice la nota: la evaluació
 | # | Apartado exigido | Dónde | Estado |
 |---|---|---|---|
 | 1 | Introducción y contexto (empresa, objetivos, arquitectura) | §1, p. 3–6; §1.5 cambios del ERS v2.0 y arquitectura actualizada (p. 5) | Cumple |
-| 2 | Clasificación de requerimientos (funcionales, no funcionales, seguridad, normativos) | §2, p. 6–7: 42 requerimientos del ERS v2.0 (se suma RF-1.3 y se retira RF-5.5) | Cumple |
-| 3 | Ajustes del plan (estrategia, tipos de prueba, criterios de aceptación, herramientas) | §3, p. 7–11, con los reajustes derivados del ERS v2.0 | Cumple |
-| 4 | Diseño de casos (entradas, salidas esperadas, resultados), casos **nuevos** | §4, p. 11–18: 3 casos nuevos de las correcciones (ejecutados), 2 casos del ERS v2.0 programados (PT-FUNC-012 y 013), 1 diseñado (PT-USAB-004) y 9 casos del plan actualizados | Cumple con reserva: los casos del ERS v2.0 se corrieron solo sobre la versión del equipo; falta ejecutarlos sobre el código del ET |
-| 5 | Ejecución (pruebas diseñadas y automatizadas, registro de resultados) | §5, p. 18–20 | Cumple con reserva: ejecutado sobre la versión corregida del equipo, no sobre `CodigoFuenteETA` |
-| 6 | Resultados, evidencias y capturas (análisis de hallazgos) | §6, p. 20–26 | Cumple: resultados por caso, 7 figuras, herramientas, rendimiento, interfaz e incidentes |
-| 7 | Propuesta de mejora | §7, p. 26–30 | Cumple: 14 mejoras priorizadas con norma y plan de mantenimiento |
-| 8 | Conclusiones sobre calidad, seguridad y cumplimiento normativo | §8, p. 30 | Cumple con reserva: debe revisarse con los resultados sobre `CodigoFuenteETA` |
-| 9 | Anexos (referencias, fragmentos de código, evidencias) | §9, p. 30–33 | Cumple: matriz de 36 casos, reproducción, 2 fragmentos de código, referencias (con ERS v2.0) y evidencias |
+| 2 | Clasificación de requerimientos (funcionales, no funcionales, seguridad, normativos) | §2, p. 6–7: 42 requerimientos del ERS v2.0 | Cumple |
+| 3 | Ajustes del plan (estrategia, tipos de prueba, criterios de aceptación, herramientas) | §3, p. 7–11, con los reajustes del ERS v2.0 | Cumple |
+| 4 | Diseño de casos (entradas, salidas esperadas, resultados), casos **nuevos** | §4, p. 11–19: 3 casos nuevos de las correcciones, 3 casos del ERS v2.0 y 9 del plan actualizados, todos con entradas, esperado y obtenido | Cumple |
+| 5 | Ejecución (pruebas diseñadas y automatizadas, registro de resultados) | §5, p. 19–20; pipeline y scripts | Cumple con reserva: sobre `CodigoFuenteA`, declarado en §5.3 |
+| 6 | Resultados, evidencias y capturas (análisis de hallazgos) | §6, p. 20–27: resultados por caso, 7 figuras, herramientas, rendimiento, interfaz e incidentes | Cumple |
+| 7 | Propuesta de mejora | §7, p. 27–30: 15 mejoras priorizadas y plan de mantenimiento | Cumple |
+| 8 | Conclusiones sobre calidad, seguridad y cumplimiento normativo | §8, p. 30–31, incluye conformidad frente al ERS v2.0 | Cumple |
+| 9 | Anexos (referencias, fragmentos de código, evidencias) | §9, p. 31–34: matriz de 36 casos, reproducción, fragmentos de código, referencias y evidencias | Cumple |
 
 ## 3. Indicadores del informe (grupal, 8 %)
 
@@ -82,12 +82,12 @@ Lo que la rúbrica premia en la presentación y que el material no puede asegura
 
 | Brecha | Impacto en la rúbrica | Qué hace falta |
 |---|---|---|
-| `CodigoFuenteETA.zip` | Apartados 4, 5, 6 y 8; IE8. Quedan 3 recuadros PENDIENTE en el informe | Levantarlo con la guía Docker y repetir la ejecución, incluidos PT-FUNC-012, 013 y PT-USAB-004; las cifras se regeneran solas. Los endpoints pueden variar: se configuran con variables (`RUTA_LOGIN`, `RUTA_CONTRATOS`...) |
-| Número de grupo | Aspectos formales (nombre del PDF) | Dato del equipo |
+| `CodigoFuenteETA.zip` no publicado en AVA | Apartado 5; IE8. El docente podría esperar la versión con los cambios | El equipo decidió usar `CodigoFuenteA`; está declarado en §5.3 y en las limitaciones. Los casos del ERS v2.0 miden los cambios y salen como hallazgos. Si el docente lo publica, se vuelve a ejecutar |
+| Número de grupo | Aspectos formales (nombre del PDF) | Renombrar `ET_003V_GRUPO_X.pdf` |
 | SonarQube no repetido; PT-USAB-002, 003 y PT-COMP-002 sin ejecutar | Apartado 6 | Opcional; están declarados como limitaciones |
 | Pruebas con adultos mayores reales | PT-USAB-001 queda «no evaluado» en un criterio | No disponible; declarado |
 | Ensayo cronometrado con los tres | IE2 a IE12 (nota individual) | 10 min + 5 min de preguntas, con cronómetro |
 
 ## 8. Incorporación del ERS v2.0
 
-El ERS v2.0 (24-jun-2026) se recibió después de la primera auditoría. Se incorporó así: sección 1.5 del informe con los 5 cambios y la arquitectura actualizada; clasificación de requerimientos actualizada (RF-1.3 nuevo, RF-5.5 retirado, NFR-USAB-4 modificado); reajustes del plan; casos PT-FUNC-012 (RF-1.3) y PT-FUNC-013 (RF-5.2) programados y validados contra la versión del equipo, y PT-USAB-004 (NFR-USAB-4) diseñado; mejoras M13 y M14; y los cambios reflejados en la presentación y el documento de defensa. Detalle de la comparación con la v1.1: `ERS_v2_cambios.md`.
+El ERS v2.0 (24-jun-2026) se recibió después de la primera auditoría. Se incorporó así: sección 1.5 del informe con los 5 cambios y la arquitectura actualizada; clasificación de requerimientos actualizada (RF-1.3 nuevo, RF-5.5 retirado, NFR-USAB-4 modificado); reajustes del plan; casos PT-FUNC-012 (RF-1.3), PT-FUNC-013 (RF-5.2) y PT-USAB-004 (NFR-USAB-4) ejecutados sobre `CodigoFuenteA` (los tres Fallidos, hallazgos); mejoras M13, M14 y M15; y los cambios reflejados en la presentación y el documento de defensa. Detalle de la comparación con la v1.1: `ERS_v2_cambios.md`.

@@ -209,13 +209,13 @@ bullets(s, 0.6, 4.2, 12.1, 2.8, [
     'Secuencia: levantar con Docker → reiniciar a datos semilla → ejecutar API, k6 y escáneres → consolidar → gate → incidentes',
     'Cada caso: requerimiento → entrada → resultado esperado → resultado obtenido → evidencia',
     'Se informan también los casos fallidos (p. ej. PT-SEG-003: sin TLS ni redirección HTTPS)',
-    '3 casos nuevos de las correcciones: 3 aprobados · 3 casos del ERS v2.0 (RF-1.3, RF-5.2, NFR-USAB-4) listos para el código del ET',
+    '3 casos nuevos de las correcciones: 3 aprobados · 3 casos del ERS v2.0 (RF-1.3, RF-5.2, NFR-USAB-4): 3 fallidos, son hallazgos',
     'Datos ficticios y solo entorno local (Ley 21.459)'], size=17)
 
 # ------------------------------------------------------------------ 8 resultados
 s = slide('Resultados de la ejecución: EP3 frente a ET', 'Incidentes', 'Integrante 3',
           f'[7:40–8:15] De 30 casos: EP3 {cnt(O, "Aprobado")} aprobados, {cnt(O, "Fallido")} fallidos y {cnt(O, "No ejecutado")} no ejecutados; ET {cnt(N, "Aprobado")}, {cnt(N, "Fallido")} y {cnt(N, "No ejecutado")}. '
-          'Los 4 críticos (SEG-001, 002, 008 y 009) pasaron a Aprobado y el gate resulta APROBADO. Los 3 casos de interfaz se ejecutaron y siguen fallando. Aclarar que 3 casos no se ejecutaron porque requieren personas (USAB-002 y 003) u otros navegadores (COMP-002). '
+          'Los 4 críticos (SEG-001, 002, 008 y 009) pasaron a Aprobado y el gate resulta APROBADO. Los 3 casos de interfaz se ejecutaron y siguen fallando. Además hubo 3 casos nuevos de las correcciones (aprobados) y 3 del ERS v2.0 (fallidos): en total 36 casos, 14 aprobados, 19 fallidos y 3 no ejecutados. Aclarar que 3 casos no se ejecutaron porque requieren personas (USAB-002 y 003) u otros navegadores (COMP-002). '
           'No se esconde: no ejecutado no es aprobado.')
 cd = CategoryChartData()
 cd.categories = ['Aprobado', 'Fallido', 'No ejecutado']
@@ -236,7 +236,7 @@ pl.series[0].format.fill.solid()
 pl.series[0].format.fill.fore_color.rgb = RGBColor(0x94, 0xA3, 0xB8)
 pl.series[1].format.fill.solid()
 pl.series[1].format.fill.fore_color.rgb = TEAL
-caja(s, 8.2, 1.5, 4.6, 2.3, 'Gate de liberación', ['Antes: RECHAZADO (4 críticos)', 'Ahora: APROBADO', 'SEG-001, 002, 008 y 009 → Aprobado', '+3 casos nuevos aprobados'], size=17)
+caja(s, 8.2, 1.5, 4.6, 2.3, 'Gate de liberación', ['Antes: RECHAZADO (4 críticos)', 'Ahora: APROBADO', 'SEG-001, 002, 008 y 009 → Aprobado', '+3 casos nuevos aprobados', '+3 casos del ERS v2.0: fallidos'], size=16)
 caja(s, 8.2, 4.0, 4.6, 2.7, 'No ejecutados (3)', ['USAB-002 y 003: requieren personas', 'COMP-002: otros navegadores', 'No ejecutado ≠ aprobado'], size=18)
 
 # ------------------------------------------------------------------ 9 incidentes
@@ -244,15 +244,15 @@ s = slide('4. Incidentes funcionales, no funcionales, normativos y legales', 'In
           '[8:15–8:55] Agrupar por tipo. Cerrados: los 4 críticos (INC-01 a 04) y las credenciales por defecto (INC-08). Abiertos funcionales: archivos sin validación y guardados en la BD (INC-06), sin paginación y borrado físico (INC-09), '
           'auditoría sin registrar descargas (INC-05 parcial). No funcional: retardo artificial de 4 s (INC-07). Normativos y legales: datos bancarios legibles en la BD y sin TLS (Ley 19.628 art. 11), sin política de privacidad (art. 4), accesibilidad insuficiente (Ley 20.422). '
           'Nuevo: ZAP reporta nginx con vulnerabilidades conocidas; se contrasta con el aviso del proveedor.')
-caja(s, 0.5, 1.4, 3.0, 5.3, 'Funcionales', ['INC-06 archivos sin validar; binarios en la BD', 'INC-09 sin paginación; borrado físico', 'INC-05 descargas sin auditar (parcial)', 'Sin cierre de sesión en servidor'], size=17)
-caja(s, 3.65, 1.4, 3.0, 5.3, 'No funcionales', ['INC-07 retardo artificial: p95 4,1 s vs 300 ms', 'INC-10 accesibilidad: Lighthouse 89; menú móvil de 239 px', 'Sin respaldo documentado (PT-DIS-001)'], size=17)
+caja(s, 0.5, 1.4, 3.0, 5.3, 'Funcionales', ['INC-06 archivos sin validar; binarios en la BD', 'INC-09 sin paginación; borrado físico', 'INC-05 descargas sin auditar (parcial)', 'ERS v2.0: un solo documento por contrato (RF-5.2)', 'Sin cierre de sesión en servidor'], size=17)
+caja(s, 3.65, 1.4, 3.0, 5.3, 'No funcionales', ['INC-07 retardo artificial: p95 4,1 s vs 300 ms', 'INC-10 accesibilidad: Lighthouse 89; menú móvil de 239 px', 'ERS v2.0: sin mensajes por campo (NFR-USAB-4)', 'Sin respaldo documentado (PT-DIS-001)'], size=17)
 caja(s, 6.8, 1.4, 3.0, 5.3, 'Seguridad', ['Cerrados: INC-01 a 04 y INC-08', 'Abiertos: sin TLS, cabeceras, CORS abierto', 'ERS v2.0: sin bloqueo de intentos (RF-1.3)', 'Nuevo: nginx con CVE (ZAP)'], size=17)
 caja(s, 9.95, 1.4, 2.9, 5.3, 'Normativos y legales', ['Datos bancarios legibles y sin TLS: Ley 19.628 art. 11', 'Sin política de privacidad: art. 4', 'Accesibilidad insuficiente: Ley 20.422'], size=17)
 
 # ------------------------------------------------------------------ 10 mejoras
 s = slide('5. Propuestas de mejora', 'Mejoras', 'Integrante 3',
           '[8:55–9:20] Mejoras priorizadas con su norma: M1 TLS y HSTS; M2 cifrar datos bancarios en reposo; M3 cabeceras de seguridad y CORS restringido; M4 validar archivos y sacarlos de la BD; M5 quitar el retardo de 4 s; '
-          'M11 incorporar pruebas unitarias (Atlas no tiene) y M12 encadenar la publicación de imágenes al gate, que hoy no depende de él. Prioridad alta: M1 a M5. Cada una se vincula a un incidente y a una norma.')
+          'M13 bloqueo de cuenta tras 5 intentos (RF-1.3), M14 varios documentos por contrato (RF-5.2) y M15 errores por campo en los formularios (NFR-USAB-4); M11 incorporar pruebas unitarias (Atlas no tiene) y M12 encadenar la publicación de imágenes al gate, que hoy no depende de él. Prioridad alta: M1 a M5. Cada una se vincula a un incidente y a una norma.')
 filas = [('#', 'Mejora', 'Incidente', 'Norma', 'Prioridad'),
          ('M1', 'TLS 1.2+, redirección HTTPS y HSTS', 'PT-SEG-003', 'Ley 19.628; OWASP A02', 'Alta'),
          ('M2', 'Cifrar datos bancarios en reposo', 'PT-SEG-004', 'Ley 19.628; Ley 21.719', 'Alta'),

@@ -40,8 +40,9 @@ Las notas del orador están dentro del PowerPoint (vista «Notas»).
 | NFR-PERF-1 | PT-PERF-001 | k6, 20 usuarios, 2 min | p95 4,0 s → 4,14 s (sigue fallando) | INC-07 abierto | ISO/IEC 25010 |
 | NFR-SEG-2 (migración) | PT-NEW-001 | Usuario con contraseña en texto plano; reinicio del backend; hash e inicio de sesión | texto plano → hash bcrypt, el administrador no cambia, login 200 | INC-02 (regresión) | Ley 19.628 art. 11 |
 | NFR-SEG-9 | PT-NEW-002 | Backend sin secreto, con secreto corto y prohibido, y con uno robusto | los tres primeros no arrancan; el robusto sí | INC-04 (regresión) | OWASP A07 |
-| RF-1.3 (ERS v2.0) | PT-FUNC-012 | 5 inicios de sesión incorrectos y un sexto con la contraseña correcta | se espera bloqueo; la versión del equipo responde 200 (no implementa RF-1.3) | M13 | OWASP A07 |
-| RF-5.2 (ERS v2.0) | PT-FUNC-013 | Contrato con dos archivos en la misma solicitud | se esperan 2 documentos; la versión del equipo responde 500 | M14 | RF-5.2 |
+| RF-1.3 (ERS v2.0) | PT-FUNC-012 | 5 inicios de sesión incorrectos y un sexto con la contraseña correcta | se espera bloqueo; el sistema responde 200 (no implementa RF-1.3) | M13 | OWASP A07 |
+| RF-5.2 (ERS v2.0) | PT-FUNC-013 | Contrato con dos archivos en la misma solicitud | se esperan 2 documentos; el sistema responde 500 | M14 | RF-5.2 |
+| NFR-USAB-4 (ERS v2.0) | PT-USAB-004 | Formularios de registro y cliente con datos inválidos | se esperan errores por campo; hay 0 campos con mensaje o aria-invalid, solo avisos generales | M15 | WCAG 3.3.1; Ley 20.422 |
 | NFR-SEG-1 | PT-SEG-003 | Petición HTTP y HTTPS al frontend y a la API | sin TLS → sin TLS | abierto | Ley 19.628 art. 11 |
 
 ## 4. Preguntas probables y respuestas cortas
@@ -87,7 +88,9 @@ Las notas del orador están dentro del PowerPoint (vista «Notas»).
 
 **ERS v2.0**
 
-*¿Qué cambió en el ERS v2.0 y cómo lo probaron?* La versión 2.0 del 24 de junio de 2026 agrega el bloqueo temporal tras 5 intentos fallidos (RF-1.3), permite varios documentos por contrato (RF-5.2), elimina el requerimiento del enlace compartido (RF-5.5) y cambia NFR-USAB-4 a validaciones directas en los campos. Diseñamos PT-FUNC-012, PT-FUNC-013 y PT-USAB-004; los dos primeros están programados y los validamos sobre nuestra versión, que no implementa esos requerimientos (por eso salen Fallidos); el resultado final es el de la ejecución sobre el código del ET.
+*¿Qué cambió en el ERS v2.0 y cómo lo probaron?* La versión 2.0 del 24 de junio de 2026 agrega el bloqueo temporal tras 5 intentos fallidos (RF-1.3), permite varios documentos por contrato (RF-5.2), elimina el requerimiento del enlace compartido (RF-5.5) y cambia NFR-USAB-4 a validaciones directas en los campos. Diseñamos y ejecutamos PT-FUNC-012, PT-FUNC-013 y PT-USAB-004 sobre la versión disponible de Atlas; los tres salen Fallidos porque esa versión no implementa los requerimientos nuevos, y por eso son hallazgos del sistema y no errores de la prueba. Derivan en las mejoras M13, M14 y M15.
+
+*¿Con qué versión de Atlas hicieron la iteración?* Con `CodigoFuenteA` en su versión corregida: es el código disponible para el grupo, porque en AVA se publicaron las pautas, el ERS del Caso A y la guía Docker, pero no un archivo de código distinto. Lo declaramos en el informe (sección 5.3 y limitaciones).
 
 **Plan de mantenimiento (IE12)**
 
@@ -104,7 +107,7 @@ Las notas del orador están dentro del PowerPoint (vista «Notas»).
 ## 5. Datos para memorizar
 
 - 30 casos · 42 requerimientos · 100 % de cobertura de diseño.
-- EP3: 7 aprobados, 20 fallidos, 3 no ejecutados. ET: **11 aprobados, 16 fallidos, 3 no ejecutados**.
+- EP3: 7 aprobados, 20 fallidos, 3 no ejecutados. ET: **11 aprobados, 16 fallidos, 3 no ejecutados**. Con los 3 casos nuevos de las correcciones (aprobados) y los 3 del ERS v2.0 (fallidos): **36 casos, 14 aprobados, 19 fallidos, 3 no ejecutados**.
 - 4 críticos cerrados: INC-01 (roles), INC-02 (contraseñas), INC-03 (aislamiento), INC-04 (secreto JWT).
 - Semgrep 2 → 0 · Trivy 15 → 0 · Gitleaks 0 · ZAP: 1 alta (nginx), 5 medias.
 - Interfaz: Lighthouse accesibilidad 89 a 96 (umbral 90), menú móvil de 239 px, 52 de 75 elementos < 44 px.

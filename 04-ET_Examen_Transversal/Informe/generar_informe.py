@@ -160,7 +160,7 @@ code { font: 9.5pt Consolas, 'Courier New', monospace; }
 
 
 def portada():
-    borrador = '' if FINAL else '<p style="color:#b45309;font-size:10pt">Versión de trabajo — pendiente: ERS y código fuente del ET</p>'
+    borrador = ''
     return f"""
 <div class="portada">
 <p>Duoc UC</p>
@@ -328,6 +328,7 @@ def s3():
 
 
 PROC = {
+    'PT-USAB-004': 'En el navegador (Chrome headless): completar el registro con un correo sin arroba y una contraseña débil, y el formulario de cliente con el nombre vacío y con un correo inválido; medir los mensajes en pantalla por campo, los atributos aria-invalid y las solicitudes enviadas al servidor.',
     'PT-FUNC-012': 'Registrar un usuario ficticio; enviar 5 inicios de sesión con contraseña incorrecta; enviar el sexto con la contraseña correcta; verificar que otro usuario inicia sesión; el desbloqueo a los 15 minutos queda como verificación aparte.',
     'PT-FUNC-013': 'Crear un cliente y un contrato con dos archivos PDF en la misma solicitud (probando los campos file, files y documentos); contar los documentos asociados al contrato en la base de datos.',
     'PT-NEW-001': 'Insertar un usuario ficticio con la contraseña en texto plano; reiniciar el backend; consultar el hash; comparar el hash del administrador antes y después; iniciar sesión con la contraseña original.',
@@ -366,19 +367,12 @@ def s4():
         out.append(f"<p><b>Requerimiento:</b> {esc(c.get('req', ''))} · <b>Tipo:</b> {esc(c.get('tipo', ''))}.<br><b>Entradas / pasos:</b> {PROC[cid]}</p>")
         out.append(tabla(['Resultado esperado (criterio)', 'Resultado obtenido', 'Cumple'], filas))
     out.append('<h2>4.3 Casos para los cambios del ERS v2.0</h2>')
-    out.append('<p>Casos diseñados a partir de los requerimientos nuevos o modificados del ERS v2.0. Están programados y listos para ejecutarse sobre el código del ET. Como referencia se corrieron sobre la versión del equipo, que no implementa RF-1.3 ni RF-5.2 múltiple: el resultado «Fallido» demuestra que el caso detecta la ausencia del requerimiento y <b>no</b> es el resultado final de la iteración, que corresponde a la ejecución sobre el código del ET.</p>')
+    out.append('<p>Casos diseñados a partir de los requerimientos nuevos o modificados del ERS v2.0 y ejecutados sobre la versión disponible de Atlas (<code>CodigoFuenteA</code>). Los tres resultan Fallidos porque esa versión no implementa los requerimientos nuevos: es un hallazgo del sistema, no un error de la prueba.</p>')
     for cid, c in sorted(ERS2.items()):
         filas = [[x['texto'], str(x['detalle']).replace('\n', ' ')[:150] or '—', '✔' if x['cumple'] else ('—' if x['cumple'] is None else '✘')] for x in c['criterios']]
-        out.append(f"<h3>{cid} — {esc(c['titulo'])} · referencia en versión del equipo: {ver(c['veredicto'])}</h3>")
+        out.append(f"<h3>{cid} — {esc(c['titulo'])} · {ver(c['veredicto'])}</h3>")
         out.append(f"<p><b>Requerimiento:</b> {esc(c.get('req', ''))} · <b>Tipo:</b> {esc(c.get('tipo', ''))}.<br><b>Entradas / pasos:</b> {PROC[cid]}</p>")
-        out.append(tabla(['Resultado esperado (criterio)', 'Resultado en la versión del equipo', 'Cumple'], filas))
-    out.append('<h3>PT-USAB-004 — Validaciones directas en los campos · diseñado, por ejecutar</h3>')
-    out.append('<p><b>Requerimiento:</b> NFR-USAB-4 (ERS v2.0) · <b>Tipo:</b> Usabilidad.<br><b>Entradas / pasos:</b> en los formularios de registro, cliente y contrato, ingresar un correo sin arroba, un teléfono con letras, un nombre vacío y una fecha de término anterior a la de inicio; observar el mensaje antes de enviar.</p>')
-    out.append(tabla(['Resultado esperado (criterio)', 'Cómo se mide'], [
-        ['El campo inválido muestra un mensaje de error junto al campo, sin esperar al servidor', 'Inspección del DOM y captura de pantalla'],
-        ['El botón de envío no deja guardar datos inválidos o el envío es rechazado con un mensaje claro', 'Intento de envío con datos inválidos'],
-        ['Los mensajes son comprensibles y están asociados al campo (etiquetas ARIA)', 'axe-core: reglas de etiquetas y de errores en formularios']]))
-    out.append(pend('Ejecutar los casos de la sección 4.3 sobre CodigoFuenteETA y reemplazar la referencia de la versión del equipo por el resultado de esa ejecución.'))
+        out.append(tabla(['Resultado esperado (criterio)', 'Resultado obtenido', 'Cumple'], filas))
     return '\n'.join(out)
 
 
@@ -397,11 +391,12 @@ def s5():
     ['Gitleaks, Semgrep y Trivy sobre el código', 'segundos por escáner', '0, 0 y 0 hallazgos'],
     ['OWASP ZAP baseline (frontend y API)', 'minutos', '1 alerta alta, 5 medias'],
     ['Interfaz: axe-core, Lighthouse y emulación de 4 resoluciones (3 casos)', '3 min 28 s', '3 fallidos'],
-    ['Casos nuevos PT-NEW-001 a 003 (migración, JWT_SECRET, contenedores sin root)', 'pocos minutos', '3 aprobados']])}
+    ['Casos nuevos PT-NEW-001 a 003 (migración, JWT_SECRET, contenedores sin root)', 'pocos minutos', '3 aprobados'],
+    ['Casos del ERS v2.0: PT-FUNC-012, PT-FUNC-013 y PT-USAB-004', 'pocos minutos', '3 fallidos']])}
 <p>Durante la ejecución se corrigieron aspectos del arnés de pruebas que no corresponden a defectos del sistema: los scripts se adaptaron para ejecutarse en Windows, y los casos PT-SEG-008 y PT-SEG-009 se ajustaron para medir el ataque real (token firmado con el secreto por defecto publicado) y la fuga real de datos entre empresas. Cada ajuste se versionó en el repositorio.</p>
 <h2>5.3 Registro de resultados</h2>
-<p>Cada caso genera un archivo de evidencia con los pasos, los datos de entrada y los criterios evaluados; el consolidador produce <code>resultados_ejecucion.json</code> y <code>resumen_ejecucion.md</code>. Resultado de la ejecución: <b>{cuenta(N, 'Aprobado')} casos aprobados, {cuenta(N, 'Fallido')} fallidos y {cuenta(N, 'No ejecutado')} no ejecutados</b>, de 30 (en la iteración anterior: {cuenta(O, 'Aprobado')}, {cuenta(O, 'Fallido')} y {cuenta(O, 'No ejecutado')}). Además se ejecutaron los 3 casos nuevos de la sección 4.1: {sum(1 for c in NUEVOS.values() if c['veredicto'] == 'Aprobado')} aprobados.</p>
-{pend('Repetir la ejecución sobre CodigoFuenteETA (puertos y variables de la guía Docker del ET) e incorporar sus resultados.')}
+<p>Cada caso genera un archivo de evidencia con los pasos, los datos de entrada y los criterios evaluados; el consolidador produce <code>resultados_ejecucion.json</code> y <code>resumen_ejecucion.md</code>. Resultado de la ejecución: <b>{cuenta(N, 'Aprobado')} casos aprobados, {cuenta(N, 'Fallido')} fallidos y {cuenta(N, 'No ejecutado')} no ejecutados</b>, de 30 (en la iteración anterior: {cuenta(O, 'Aprobado')}, {cuenta(O, 'Fallido')} y {cuenta(O, 'No ejecutado')}). Además se ejecutaron los 3 casos nuevos de la sección 4.1 ({sum(1 for c in NUEVOS.values() if c['veredicto'] == 'Aprobado')} aprobados) y los 3 casos del ERS v2.0 de la sección 4.3 ({sum(1 for c in ERS2.values() if c['veredicto'] == 'Fallido')} fallidos). En total se ejecutaron {len(CASOS) + len(NUEVOS) + len(ERS2)} casos: {cuenta(N, 'Aprobado') + sum(1 for c in NUEVOS.values() if c['veredicto'] == 'Aprobado')} aprobados, {cuenta(N, 'Fallido') + sum(1 for c in ERS2.values() if c['veredicto'] == 'Fallido')} fallidos y {cuenta(N, 'No ejecutado')} no ejecutados.</p>
+<p><b>Versión evaluada.</b> Se evaluó <code>CodigoFuenteA</code> en su versión corregida (commit <code>fd1671e</code> y posteriores), que es el código de Atlas disponible para este grupo: en el apartado del examen transversal de AVA se publicaron las pautas, el ERS del Caso A y la guía de levantamiento Docker, pero no un archivo de código distinto. El ERS v2.0 describe funcionalidades que esta versión aún no implementa (RF-1.3 y RF-5.2 múltiple), por lo que los casos derivados de esos cambios se informan como hallazgos.</p>
 """
 
 
@@ -419,8 +414,9 @@ INC = [
     ('INC-11', 'Moderado', 'Dependencias vulnerables y bugs de frontend', 'Parcial', 'Trivy: 0 hallazgos (multer 2.x); los bugs de SonarQube no se re-midieron.'),
     ('INC-12', 'Leve', 'Cabecera X-Powered-By: Express', 'Abierto', 'PT-SEG-005 y ZAP (API).'),
     ('NUEVO', 'Alto (ZAP)', 'nginx con vulnerabilidades conocidas', 'Por verificar', 'ZAP en el frontend (nginx/1.31.7); contrastar con el aviso del proveedor.'),
-    ('ERS-1', 'Grave', 'Sin bloqueo tras intentos fallidos (RF-1.3)', 'Por verificar en el código del ET', 'PT-FUNC-012: la sexta solicitud con la contraseña correcta devuelve 200 en la versión del equipo.'),
-    ('ERS-2', 'Moderado', 'Un solo documento por contrato (RF-5.2)', 'Por verificar en el código del ET', 'PT-FUNC-013: dos archivos en la misma solicitud provocan HTTP 500 en la versión del equipo.'),
+    ('ERS-1', 'Grave', 'Sin bloqueo tras intentos fallidos (RF-1.3)', 'Abierto', 'PT-FUNC-012: la sexta solicitud con la contraseña correcta devuelve 200.'),
+    ('ERS-2', 'Moderado', 'Un solo documento por contrato (RF-5.2)', 'Abierto', 'PT-FUNC-013: dos archivos en la misma solicitud provocan HTTP 500.'),
+    ('ERS-3', 'Moderado', 'Validaciones sin mensajes por campo (NFR-USAB-4)', 'Abierto', 'PT-USAB-004: 0 campos con mensaje de error o aria-invalid; solo avisos generales y burbujas nativas del navegador; la contraseña débil avanza al paso 2.'),
 ]
 
 
@@ -437,7 +433,7 @@ def s6():
     return f"""
 <h1>6. Resultados, evidencias y capturas de pruebas efectuadas</h1>
 <h2>6.1 Resultados por caso</h2>
-<p>Resumen: <b>{cuenta(N, 'Aprobado')} aprobados, {cuenta(N, 'Fallido')} fallidos, {cuenta(N, 'No ejecutado')} no ejecutados</b>. El gate de liberación resulta <b>APROBADO</b>: los cuatro casos críticos (PT-SEG-001, 002, 008 y 009) pasaron de Fallido a Aprobado. Los 3 casos nuevos (PT-NEW-001 a 003) se informan aparte y también resultan aprobados. Los 2 casos del ERS v2.0 (PT-FUNC-012 y 013) resultan Fallidos sobre la versión del equipo, que no implementa RF-1.3 ni RF-5.2 múltiple, y no se suman a estos totales hasta ejecutarse sobre el código del ET.</p>
+<p>Resumen: <b>{cuenta(N, 'Aprobado')} aprobados, {cuenta(N, 'Fallido')} fallidos, {cuenta(N, 'No ejecutado')} no ejecutados</b>. El gate de liberación resulta <b>APROBADO</b>: los cuatro casos críticos (PT-SEG-001, 002, 008 y 009) pasaron de Fallido a Aprobado. Los 3 casos nuevos (PT-NEW-001 a 003) se informan aparte y también resultan aprobados. Los 3 casos del ERS v2.0 (PT-FUNC-012, PT-FUNC-013 y PT-USAB-004) resultan Fallidos porque la versión evaluada no implementa RF-1.3 ni RF-5.2 múltiple y no valida los campos con mensajes propios (NFR-USAB-4); se informan aparte de los 30 casos del plan base.</p>
 {tabla(['Caso', 'Título', 'Anterior', 'Actual', 'Criterios (antes → ahora)'], filas)}
 <p>Los casos de interfaz (PT-USAB-001, PT-PERF-002 y PT-COMP-001) se ejecutaron con Chrome headless, axe-core y Lighthouse y siguen fallando (sección 6.5). Los casos PT-USAB-002, PT-USAB-003 y PT-COMP-002 requieren personas y otros navegadores y quedan fuera de alcance: se informan como no ejecutados.</p>
 <h2>6.2 Evidencias y capturas</h2>
@@ -487,7 +483,8 @@ def s7():
     ['M11', 'Incorporar pruebas unitarias y de integración al repositorio y ejecutarlas en el pipeline de CI.', 'Sin pruebas en el código', 'ISO/IEC 25010 mantenibilidad; ISO 27001 A.8.29', 'Media'],
     ['M12', 'Encadenar la publicación de imágenes (ci-cd.yml) al resultado del gate de devsecops.yml y exigirlo como verificación obligatoria en la rama main.', 'Gate sin efecto sobre el CD', 'ISO 27001 A.8.32; A.8.29', 'Media'],
     ['M13', 'Implementar el bloqueo temporal de la cuenta tras 5 intentos fallidos durante 15 minutos, con mensaje claro y registro en auditoría.', 'ERS-1 (RF-1.3)', 'OWASP A07; ISO 27001 A.8.5', 'Alta'],
-    ['M14', 'Permitir varios documentos por contrato y validarlos uno a uno (tipo, tamaño, almacenamiento).', 'ERS-2 (RF-5.2)', 'RF-5.2, 5.3', 'Media']])}
+    ['M14', 'Permitir varios documentos por contrato y validarlos uno a uno (tipo, tamaño, almacenamiento).', 'ERS-2 (RF-5.2)', 'RF-5.2, 5.3', 'Media'],
+    ['M15', 'Mostrar errores por campo en los formularios (texto de ayuda y aria-invalid) y advertir la contraseña débil antes de avanzar.', 'ERS-3 (NFR-USAB-4)', 'WCAG 3.3.1 y 3.3.3; Ley 20.422', 'Media']])}
 <h2>7.2 Plan de mantenimiento</h2>
 <p>El mantenimiento preserva la calidad, la seguridad y el cumplimiento durante el ciclo de vida del producto. Se organiza según los cuatro tipos de mantenimiento de ISO/IEC 14764 y el proceso de mantenimiento de ISO/IEC/IEEE 12207, y se apoya en los controles automatizados descritos en la sección 5, de modo que cada cambio se verifique con el mismo plan de pruebas.</p>
 {tabla(['Tipo', 'Actividad', 'Frecuencia / plazo', 'Control automatizado', 'Estándar'], [
@@ -523,8 +520,8 @@ def s8():
 <p><b>Seguridad.</b> Los cuatro riesgos críticos de la iteración anterior (contraseñas en texto plano, ausencia de control de rol, falta de aislamiento entre empresas y secreto JWT por defecto) están cerrados y verificados con casos de regresión. Los escáneres de secretos, SAST y dependencias no reportan hallazgos. Persisten brechas de severidad grave o inferior: comunicación sin TLS, datos bancarios sin cifrar en reposo, cabeceras de seguridad ausentes, validación insuficiente de archivos y un hallazgo alto de ZAP sobre la versión de nginx.</p>
 <p><b>Cumplimiento normativo.</b> Se cumple el deber de cuidado en lo relativo al almacenamiento de credenciales y al control de acceso (Ley 19.628 art. 11), pero el cumplimiento sigue incompleto en cifrado de datos bancarios, comunicación segura, política de privacidad y consentimiento, y procedimiento de respaldo. En accesibilidad (Ley 20.422) no hay evidencia suficiente.</p>
 <p><b>Decisión.</b> Con los críticos cerrados el gate de liberación no bloquea, pero se recomienda una <b>liberación condicionada</b>: antes de operar con datos reales deben resolverse TLS, cifrado en reposo y cabeceras de seguridad (M1 a M3) y la validación de archivos (M4). Las pruebas automatizadas permiten repetir esta verificación en cada cambio y sostener la calidad en el tiempo mediante el plan de mantenimiento propuesto.</p>
-<p><b>Limitaciones.</b> Sin pruebas con usuarios reales (PT-USAB-002 y 003), sin compatibilidad en otros navegadores (PT-COMP-002) y SonarQube sin repetir. Las pruebas se realizaron solo en el entorno local, con datos ficticios, conforme a la Ley 21.459.</p>
-{pend('Revisar las conclusiones con los resultados sobre CodigoFuenteETA y las funcionalidades nuevas.')}
+<p><b>Limitaciones.</b> La ejecución se hizo sobre la versión disponible del equipo, no sobre un código distinto publicado por el docente. Sin pruebas con usuarios reales (PT-USAB-002 y 003), sin compatibilidad en otros navegadores (PT-COMP-002) y SonarQube sin repetir. Las pruebas se realizaron solo en el entorno local, con datos ficticios, conforme a la Ley 21.459.</p>
+<p><b>Frente al ERS v2.0.</b> La versión evaluada no implementa el bloqueo temporal tras 5 intentos fallidos (RF-1.3) ni acepta varios documentos por contrato (RF-5.2), y sus formularios no muestran errores por campo (NFR-USAB-4). Son brechas de conformidad con el ERS vigente y se priorizan en las mejoras M13, M14 y M15.</p>
 """
 
 
@@ -532,13 +529,12 @@ def s9():
     cobertura = [[k, N[k].get('titulo', '')[:50], N[k].get('req', ''), N[k].get('tipo', '')] for k in CASOS]
     cobertura += [[k + ' (nuevo)', v['titulo'][:50], v.get('req', ''), v.get('tipo', '')] for k, v in sorted(NUEVOS.items())]
     cobertura += [[k + ' (ERS v2.0)', v['titulo'][:50], v.get('req', ''), v.get('tipo', '')] for k, v in sorted(ERS2.items())]
-    cobertura += [['PT-USAB-004 (ERS v2.0)', 'Validaciones directas en los campos', 'NFR-USAB-4 (ERS v2.0)', 'Usabilidad']]
     return f"""
 <h1>9. Anexos</h1>
 <h2>Anexo A. Plan de casos y trazabilidad con requerimientos</h2>
 {tabla(['Caso', 'Título', 'Requerimientos', 'Tipo'], cobertura)}
 <h2>Anexo B. Reproducción de la ejecución</h2>
-<p>1) Levantar el sistema: copiar <code>.env.example</code> a <code>.env</code>, completar <code>JWT_SECRET</code> y <code>POSTGRES_PASSWORD</code> y ejecutar <code>docker compose up --build -d</code>. 2) Definir la carpeta de evidencias: <code>ATLAS_EV_DIR=04-ET_Examen_Transversal/Evidencias</code>. 3) Ejecutar <code>ejecutar_api.py</code>, las pruebas k6, los escáneres y <code>consolidar.py</code>. 4) Evaluar el gate: <code>python automatizacion/gate.py 04-ET_Examen_Transversal/Evidencias/resultados_ejecucion.json</code>.</p>
+<p>1) Levantar el sistema: copiar <code>.env.example</code> a <code>.env</code>, completar <code>JWT_SECRET</code> y <code>POSTGRES_PASSWORD</code> y ejecutar <code>docker compose up --build -d</code>. 2) Definir la carpeta de evidencias: <code>ATLAS_EV_DIR=04-ET_Examen_Transversal/Evidencias</code>. 3) Ejecutar <code>ejecutar_api.py</code>, <code>ejecutar_ui.py</code>, <code>ejecutar_dis.py</code>, las pruebas k6, los escáneres y <code>consolidar.py</code>; luego <code>ejecutar_nuevos.py</code> y <code>ejecutar_ers2.py</code> para los casos nuevos. 4) Evaluar el gate: <code>python automatizacion/gate.py 04-ET_Examen_Transversal/Evidencias/resultados_ejecucion.json</code>.</p>
 <h2>Anexo C. Fragmentos de código</h2>
 <p><b>C.1 Criterio de salida (<code>automatizacion/gate.py</code>).</b> Si algún caso P1 no está Aprobado, el programa termina con código 1 e imprime «GATE: RECHAZADO». En esta ejecución imprime «GATE: APROBADO (sin riesgos críticos abiertos)».</p>
 {codigo(extracto(GATE_PY, 'P1 = {', '}'))}

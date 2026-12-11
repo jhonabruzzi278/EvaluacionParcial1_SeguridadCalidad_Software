@@ -21,8 +21,8 @@ Sin cambios: stack (React 19.1.1, Express 4.19.2, PostgreSQL), política de cont
 |---|---|---|
 | RF-1.3 bloqueo tras 5 intentos | **No** | Sin lógica de intentos en `BACKEND/src`; PT-SEG-005: un solo `401`, sin `429` ni bloqueo |
 | RF-5.2 múltiples documentos por contrato | **No** | `contracts.js` usa `upload.single("file")` (un archivo) |
-| NFR-USAB-4 validaciones directas en campos | Sin evaluar | Requiere prueba de interfaz |
+| NFR-USAB-4 validaciones directas en campos | **No** | PT-USAB-004: 0 campos con mensaje de error o `aria-invalid`; solo avisos generales y burbujas nativas del navegador |
 
-**Casos creados:** PT-FUNC-012 (RF-1.3) y PT-FUNC-013 (RF-5.2), programados en `00-Comun/Herramientas/ejecucion/ejecutar_ers2.py`, y PT-USAB-004 (NFR-USAB-4), diseñado. Sobre `CodigoFuenteA` resultan Fallidos, como se esperaba; sirven como referencia hasta ejecutarlos sobre el código del ET.
+**Casos creados:** PT-FUNC-012 (RF-1.3) y PT-FUNC-013 (RF-5.2), programados en `00-Comun/Herramientas/ejecucion/ejecutar_ers2.py`, y PT-USAB-004 (NFR-USAB-4), diseñado. Los tres se ejecutaron sobre `CodigoFuenteA` y resultan Fallidos: son hallazgos de conformidad con el ERS v2.0 (mejoras M13, M14 y M15).
 
-Es esperable: el docente indica que **el código del ET (`CodigoFuenteETA.zip`) trae las funcionalidades nuevas y las correcciones**. Para el informe final hay que ejecutar sobre ese código; lo ejecutado hasta ahora sirve como base y ensayo.
+La guía del docente menciona un `CodigoFuenteETA.zip`, pero no está publicado en AVA. El equipo decidió usar `CodigoFuenteA` y el informe lo declara (sección 5.3).
