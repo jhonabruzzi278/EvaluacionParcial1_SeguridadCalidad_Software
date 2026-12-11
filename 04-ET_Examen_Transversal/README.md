@@ -26,7 +26,7 @@ Análisis completo de la pauta, indicadores y brechas: [`00_Analisis_Pauta_ET.md
 
 1. **ERS nuevo del ET** (funcionalidades nuevas, alcances, casos de uso y arquitectura actualizada): completa §1, §2 y el diseño de casos nuevos de §4. En el informe aparecen como recuadros **PENDIENTE**.
 2. **`CodigoFuenteETA.zip`**: el código a evaluar lo entrega el docente. Hay que descomprimirlo fuera de `CodigoFuenteA/`, levantarlo con la guía Docker (`docker-compose up -d`; puertos de ejemplo 3333 / 4444 / 15442) y volver a ejecutar. Las cifras del informe y de la presentación se leen de `Evidencias/`, así que se regeneran solas.
-3. **Apellidos completos** de los tres integrantes y **número de grupo** (para el nombre del PDF).
+3. **Número de grupo** (para el nombre del PDF). Los nombres de los integrantes se dejan como están, por indicación del equipo.
 
 ## Cómo regenerar todo
 

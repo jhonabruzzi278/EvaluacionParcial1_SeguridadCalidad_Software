@@ -32,7 +32,7 @@
 | Proyecto Atlas levantado con Docker Compose | ✅ atlas-frontend :3350, atlas-backend :4450, atlas-postgres y SonarQube :9000 en el equipo local (se construye desde una copia con `package-lock.json`; ver `00-Comun/Herramientas/ejecucion/README.md`) |
 | Guía de herramientas (todas ejecutadas) | ✅ `00-Comun/Herramientas/` |
 | Análisis ético-normativo | ✅ sección 6 del informe (resultados frente a normativa, ética, recomendaciones y conclusión) |
-| Informe final Word sobre la **plantilla del docente** | ✅ Generado con resultados reales: `02-EP3_Informe/Entrega/EP3_ISY1102_Informe_Atlas.docx` (28 págs.; auditado contra la pauta en `02-EP3_Informe/Analisis/cumplimiento_informe_EP3.md`: alcance, objetivos, cronograma, 11 tipos de prueba clasificados, 10 casos detallados, análisis de cobertura/pertinencia/coherencia, ejecución con resultados reales, ético-normativo, matriz y capturas de SonarQube). Regenerable con `02-EP3_Informe/Generador_Informe/make.sh`. Falta: confirmar la fecha de portada (29-oct-2026) y los apellidos completos |
+| Informe final Word sobre la **plantilla del docente** | ✅ Generado con resultados reales: `02-EP3_Informe/Entrega/EP3_ISY1102_Informe_Atlas.docx` (28 págs.; auditado contra la pauta en `02-EP3_Informe/Analisis/cumplimiento_informe_EP3.md`: alcance, objetivos, cronograma, 11 tipos de prueba clasificados, 10 casos detallados, análisis de cobertura/pertinencia/coherencia, ejecución con resultados reales, ético-normativo, matriz y capturas de SonarQube). Regenerable con `02-EP3_Informe/Generador_Informe/make.sh`. Falta: confirmar la fecha de portada (29-oct-2026) y el formato de los nombres |
 | Diapositivas EP4 | 🟡 guion y **pautas para armar el Prezi** listos en `03-EP4_Presentacion/` (`guion_defensa.md`, `pautas_prezi.md`); presentación sin crear |
 
 ## Estructura (una carpeta por evaluación)
@@ -83,7 +83,7 @@ El informe usa la **plantilla oficial del docente** (`02-EP3_Informe/Entrega/EP3
 
 ## Siguientes pasos
 
-1. Completar en la portada del informe la **fecha de entrega** y los **apellidos completos** de los integrantes; abrir el .docx en Word y actualizar los índices (clic derecho → Actualizar campo).
+1. Completar en la portada del informe la **fecha de entrega** y los nombres de los integrantes; abrir el .docx en Word y actualizar los índices (clic derecho → Actualizar campo).
 2. Revisar el informe contra la evidencia (`02-EP3_Informe/Evidencias/ejecucion/`) y confirmar quién figura como ejecutor de las pruebas.
 3. Armar el Prezi siguiendo `03-EP4_Presentacion/pautas_prezi.md` y ensayar la defensa individual (10 min + 5 min de preguntas).
 4. Fuera del alcance del informe, para ampliarlo: pruebas con adultos mayores (PT-USAB-002/003) y compatibilidad en Firefox/Edge/Safari (PT-COMP-002), y los demás casos del plan completo.

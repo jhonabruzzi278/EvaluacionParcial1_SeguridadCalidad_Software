@@ -84,7 +84,7 @@ Aviso del docente: jueves **17-dic-2026**, 19:00–22:30, sala **LPC-1**; insumo
 
 - **Lo ejecutado hasta ahora fue sobre nuestro `CodigoFuenteA` corregido, no sobre el código del docente.** Sirve como ensayo y como base de arneses, pero el informe final debe reportar la ejecución sobre `CodigoFuenteETA`.
 - Sin el ERS nuevo no se pueden redactar con rigor §1, §2 ni los casos nuevos de §4. Esas partes quedaron marcadas como `[PENDIENTE: ERS ET]`.
-- Apellidos completos de los integrantes y número de grupo para el nombre del PDF (`ET_003V_GRUPO_X.pdf`) siguen sin confirmar.
+- Los nombres de los integrantes quedan como figuran en el repo (Victor Silva, Jonathan Guerra, Darlette Morales), por indicación del equipo. El número de grupo para el nombre del PDF (`ET_003V_GRUPO_X.pdf`) sigue sin confirmar.
 - Citar la Ley 21.719 solo con su fecha de entrada en vigor verificada.
 
 ## 8. Checklist de entrega (17-dic-2026, 23:59)

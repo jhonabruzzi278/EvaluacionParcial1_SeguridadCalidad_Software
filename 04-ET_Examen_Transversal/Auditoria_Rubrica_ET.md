@@ -12,7 +12,7 @@ Esta auditoría mide cobertura de la rúbrica, no predice la nota: la evaluació
 | Títulos en Arial 14 | Cumple | Medido en el PDF: todos los títulos y subtítulos a 14 pt, fuente Arial |
 | Cuerpo en Arial 11, interlineado 1,5 | Cumple | Texto corrido a 11 pt con interlineado 1,5. Las tablas están a 10 pt con interlineado 1,25 para mantenerlas legibles; es la única excepción |
 | Márgenes normales | Cumple | 2,54 cm en A4 |
-| Portada: nombre completo de cada integrante, carrera, sección, docente, fecha | Cumple con reserva | Están los cinco datos, pero **faltan los apellidos completos** de los tres integrantes |
+| Portada: nombre completo de cada integrante, carrera, sección, docente, fecha | Cumple | Están los cinco datos; los nombres figuran como los definió el equipo (Victor Silva, Jonathan Guerra, Darlette Morales) |
 | Lenguaje formal técnico | Cumple | Redacción en tercera persona, términos normativos y de ingeniería de software |
 | Formato PDF `ET_SECCION_GRUPO_X.pdf` | Cumple con reserva | El generador produce `ET_003V_GRUPO_X.pdf` con `ET_FINAL=1`; **falta el número de grupo** |
 | Entrega en AVA, apartado «examen transversal» | Pendiente | Acción del equipo, hasta el 17-dic 23:59 |
@@ -84,7 +84,7 @@ Lo que la rúbrica premia en la presentación y que el material no puede asegura
 |---|---|---|
 | ERS nuevo del ET | IE1, IE7 y los apartados 1, 2, 3 y 4 | Subirlo al repo; completar los 6 recuadros PENDIENTE |
 | `CodigoFuenteETA.zip` | Apartados 4, 5, 6 y 8; IE8 | Levantarlo con la guía Docker y repetir la ejecución; las cifras se regeneran solas |
-| Apellidos completos y número de grupo | Aspectos formales | Datos del equipo |
+| Número de grupo | Aspectos formales (nombre del PDF) | Dato del equipo |
 | SonarQube no repetido; PT-USAB-002, 003 y PT-COMP-002 sin ejecutar | Apartado 6 | Opcional; están declarados como limitaciones |
 | Pruebas con adultos mayores reales | PT-USAB-001 queda «no evaluado» en un criterio | No disponible; declarado |
 | Ensayo cronometrado con los tres | IE2 a IE12 (nota individual) | 10 min + 5 min de preguntas, con cronómetro |
