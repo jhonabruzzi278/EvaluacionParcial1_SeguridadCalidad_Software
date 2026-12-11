@@ -10,7 +10,7 @@ Seguridad y Calidad en el Desarrollo de Software · **40 % de la nota semestral*
 | **Nombre del informe** | `ET_SECCION_GRUPO_X.pdf` → `ET_003V_GRUPO_<n>.pdf` |
 | **Formato del informe** | Títulos Arial 14, cuerpo Arial 11, interlineado 1,5, márgenes normales, portada con nombre completo, carrera, sección, docente y fecha |
 
-Análisis completo de la pauta, indicadores y brechas: [`00_Analisis_Pauta_ET.md`](00_Analisis_Pauta_ET.md).
+Análisis completo de la pauta, indicadores y brechas: [`00_Analisis_Pauta_ET.md`](00_Analisis_Pauta_ET.md). **Auditoría indicador por indicador contra la rúbrica:** [`Auditoria_Rubrica_ET.md`](Auditoria_Rubrica_ET.md).
 
 ## Contenido de esta carpeta
 
@@ -18,9 +18,9 @@ Análisis completo de la pauta, indicadores y brechas: [`00_Analisis_Pauta_ET.md
 |---|---|---|
 | `Pautas/` | Pauta del encargo, pauta de la presentación y guía Docker del ET (PDF del docente) | listo |
 | `Informe/` | `generar_informe.py` → `ET_003V_GRUPO_X_BORRADOR.pdf` (9 apartados, 25 págs.), diagrama de controles automatizados y capturas | **borrador completo**; faltan las partes que dependen del ERS y del código del ET |
-| `Presentacion/` | `generar_presentacion.py` → `ET_Presentacion_Atlas.pptx` (12 láminas, notas del orador, 10 min) | listo para ensayar |
-| `Defensa/` | `documento_defensa.md` y su PDF: guion cronometrado, trazabilidad, 24 preguntas con respuesta, datos clave | listo |
-| `Evidencias/` | Un `.txt` por caso, `resultados_ejecucion.json`, `resumen_ejecucion.md`, `gate_resultado.txt`, ZAP, Gitleaks, Semgrep y Trivy | ejecución sobre la versión corregida de Atlas del equipo |
+| `Presentacion/` | `generar_presentacion.py` → `ET_Presentacion_Atlas.pptx` (13 láminas, notas del orador, 10 min) | listo para ensayar |
+| `Defensa/` | `documento_defensa.md` y su PDF: guion cronometrado, trazabilidad, 27 preguntas con respuesta, datos clave | listo |
+| `Evidencias/` | Un `.txt` por caso (30 del plan + 3 casos nuevos PT-NEW), `resultados_ejecucion.json`, `resumen_ejecucion.md`, `gate_resultado.txt`, ZAP, Gitleaks, Semgrep y Trivy | ejecución sobre la versión corregida de Atlas del equipo |
 
 ## Qué falta (depende de material que no está en el repo)
 

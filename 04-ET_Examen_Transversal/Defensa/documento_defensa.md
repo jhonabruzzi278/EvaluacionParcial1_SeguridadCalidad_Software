@@ -9,7 +9,7 @@ Integrantes: Victor Silva · Jonathan Guerra · Darlette Morales
 - **La nota de la presentación (32 % del ET) es individual:** depende de cómo expone y responde cada uno. Los tres deben dominar todo el flujo, no solo su tercio.
 - Contenidos obligatorios, en este orden: introducción, reajustes en la estrategia, reajustes de las pruebas, incidentes (funcionales, no funcionales, normativos y legales), propuestas de mejora y conclusión.
 
-## 2. Guion cronometrado (12 láminas)
+## 2. Guion cronometrado (13 láminas)
 
 | Min | Lámina | Orador | Qué decir | IE |
 |---|---|---|---|---|
@@ -18,13 +18,14 @@ Integrantes: Victor Silva · Jonathan Guerra · Darlette Morales
 | 1:15–3:15 | 3 Estrategia | Integrante 1 | Qué cambió frente a EP3: regresión de los 12 incidentes, ejecución automatizada y gate. Estrategia basada en riesgo: P1 = autenticación, roles, aislamiento y sesión, porque comprometen datos personales. Cada caso nace de un requerimiento y una norma. | IE4 |
 | 3:15–5:00 | 4 Tipos de prueba | Integrante 2 | Para cada tipo: origen (requerimiento o norma) e impacto si falla. Distinguir hallazgo estático (hipótesis) de vulnerabilidad confirmada. | IE6 |
 | 5:00–6:00 | 5 Herramientas | Integrante 2 | Cada herramienta responde una pregunta: Gitleaks (¿secretos?), Semgrep y SonarQube (¿patrones inseguros?), Trivy (¿dependencias con CVE?), ZAP (¿qué se ve mal desde afuera?), scripts de API (RBAC, IDOR, JWT), k6 (carga). Son complementarias. | IE10 |
-| 6:00–6:40 | 6 Diagrama | Integrante 2 | Pipeline: secretos → SAST → SCA → entorno efímero → API → DAST → carga → gate. Si falla un caso P1 se bloquea la publicación. | IE10 |
+| 6:00–6:40 | 6 Diagrama | Integrante 2 | Pipeline: secretos → SAST → SCA → entorno efímero → API → DAST → carga → gate. Si falla un caso P1 el gate rechaza el cambio (código 1); hoy la publicación de imágenes no depende de él, y encadenarla es la mejora M12. | IE10 |
 | 6:40–7:40 | 7 Trazabilidad | Integrante 2 | Una cadena completa: NFR-SEG-4 / RB-4 → PT-SEG-002 → el editor intenta 7 escrituras → EP3: 6 de 7 exitosas; ET: 0 de 7 (403) → evidencia → INC-01 cerrado → OWASP A01. Mostrar también un caso que falla (PT-SEG-003). | IE8 |
-| 7:40–8:20 | 8 Resultados | Integrante 3 | 30 casos: EP3 7 aprobados, 20 fallidos, 3 no ejecutados; ET 11, 16 y 3. Gate aprobado: los 4 críticos pasaron. Aclarar los 3 no ejecutados (requieren personas u otros navegadores). | IE8 |
-| 8:20–9:10 | 9 Incidentes | Integrante 3 | Agrupar: funcionales, no funcionales, seguridad, normativos y legales. Cerrados: INC-01 a 04 y 08. Abiertos: archivos, retardo de 4 s, TLS, cifrado de datos bancarios, cabeceras. Nuevo: nginx (ZAP). | IE4 / IE8 |
-| 9:10–9:50 | 10 Mejoras y mantenimiento | Integrante 3 | M1 a M5 priorizadas. Mantenimiento según ISO/IEC 14764: correctivo (críticos en 48 h con regresión), preventivo (Dependabot y escaneos), adaptativo (Ley 21.719), perfectivo (rendimiento y accesibilidad) y respaldo con restauración probada. | IE12 |
-| 9:50–10:00 | 11 Conclusión | Integrante 3 | Los 4 críticos cerrados y verificados; aún no apto para datos reales sin TLS, cifrado y cabeceras: liberación condicionada. | IE2 / IE4 |
-| 10:00–15:00 | 12 Preguntas | Quien reciba la pregunta | Responder en 30–45 s; si es de otra parte, igual se responde. | todos |
+| 7:40–8:15 | 8 Resultados | Integrante 3 | 30 casos: EP3 7 aprobados, 20 fallidos, 3 no ejecutados; ET 11, 16 y 3. Gate aprobado: los 4 críticos pasaron. Aclarar los 3 no ejecutados (requieren personas u otros navegadores). | IE8 |
+| 8:15–8:55 | 9 Incidentes | Integrante 3 | Agrupar: funcionales, no funcionales, seguridad, normativos y legales. Cerrados: INC-01 a 04 y 08. Abiertos: archivos, retardo de 4 s, TLS, cifrado de datos bancarios, cabeceras. Nuevo: nginx (ZAP). | IE4 / IE8 |
+| 8:55–9:20 | 10 Mejoras | Integrante 3 | M1 a M5 (prioridad alta) con su incidente y su norma; M11 pruebas unitarias (Atlas no tiene) y M12 encadenar la publicación al gate. | IE12 |
+| 9:20–9:45 | 11 Plan de mantenimiento | Integrante 3 | Cuatro tipos según ISO/IEC 14764: correctivo (críticos en 48 h con regresión), preventivo (Dependabot y escaneos en cada push), adaptativo (Ley 21.719) y perfectivo; respaldo diario con restauración probada (ISO 27001 A.8.13). Se mide con tiempo de remediación y vulnerabilidades abiertas. Los plazos son propuestas del equipo. | IE12 |
+| 9:45–10:00 | 12 Conclusión | Integrante 3 | Los 4 críticos cerrados y verificados; aún no apto para datos reales sin TLS, cifrado y cabeceras: liberación condicionada. | IE2 / IE4 |
+| 10:00–15:00 | 13 Preguntas | Quien reciba la pregunta | Responder en 30–45 s; si es de otra parte, igual se responde. | todos |
 
 Las notas del orador están dentro del PowerPoint (vista «Notas»).
 
@@ -37,6 +38,8 @@ Las notas del orador están dentro del PowerPoint (vista «Notas»).
 | RB-2 | PT-SEG-009 | Administrador de la empresa B intenta 9 accesos a la empresa A | accesibles → 0 de 9 | INC-03 cerrado | OWASP A01 |
 | NFR-SEG-9 | PT-SEG-008 | Token firmado con el secreto por defecto publicado | aceptado → rechazado (401) | INC-04 cerrado | OWASP A07 |
 | NFR-PERF-1 | PT-PERF-001 | k6, 20 usuarios, 2 min | p95 4,0 s → 4,14 s (sigue fallando) | INC-07 abierto | ISO/IEC 25010 |
+| NFR-SEG-2 (migración) | PT-NEW-001 | Usuario con contraseña en texto plano; reinicio del backend; hash e inicio de sesión | texto plano → hash bcrypt, el administrador no cambia, login 200 | INC-02 (regresión) | Ley 19.628 art. 11 |
+| NFR-SEG-9 | PT-NEW-002 | Backend sin secreto, con secreto corto y prohibido, y con uno robusto | los tres primeros no arrancan; el robusto sí | INC-04 (regresión) | OWASP A07 |
 | NFR-SEG-1 | PT-SEG-003 | Petición HTTP y HTTPS al frontend y a la API | sin TLS → sin TLS | abierto | Ley 19.628 art. 11 |
 
 ## 4. Preguntas probables y respuestas cortas
@@ -49,7 +52,7 @@ Las notas del orador están dentro del PowerPoint (vista «Notas»).
 
 **Estrategia (IE4)**
 
-4. *¿Qué cambió en la estrategia respecto de EP3?* Regresión de los 12 incidentes, automatización completa y un criterio de salida (gate) que bloquea si un caso P1 falla.
+4. *¿Qué cambió en la estrategia respecto de EP3?* Regresión de los 12 incidentes, automatización completa y un criterio de salida (gate) que rechaza el cambio si un caso P1 falla.
 5. *¿Por qué esos cuatro casos son P1?* Porque cubren autenticación, autorización, aislamiento entre empresas y sesión: si fallan, un tercero puede ver o alterar datos personales.
 6. *El gate está aprobado y hay 16 casos fallidos: ¿se puede liberar?* El gate solo mide los riesgos críticos. Se recomienda una liberación condicionada: antes de operar con datos reales hay que resolver TLS, cifrado en reposo, cabeceras de seguridad y validación de archivos.
 
@@ -74,17 +77,23 @@ Las notas del orador están dentro del PowerPoint (vista «Notas»).
 17. *¿Qué encontró ZAP y cómo lo interpretan?* Una alerta alta sobre la versión de nginx y alertas medias de cabeceras y CORS. La del nginx se deduce de la cabecera `Server` y puede tener correcciones retroportadas; se contrasta con el aviso del proveedor y se mitiga ocultando la versión.
 18. *¿Por qué Gitleaks, Semgrep y Trivy dan 0 y aun así hay fallos?* Porque esos escáneres miran código y dependencias; los fallos restantes son de configuración y comportamiento en ejecución (TLS, cabeceras, validación de archivos).
 
+**Casos nuevos y automatización**
+
+19. *¿Qué casos nuevos diseñaron y por qué?* PT-NEW-001 (migración de contraseñas legadas a bcrypt), PT-NEW-002 (el backend no arranca sin un JWT_SECRET robusto) y PT-NEW-003 (contenedores sin root). Verifican controles que no existían en EP3; los tres resultaron aprobados.
+20. *¿El gate bloquea la publicación?* Hoy el gate hace fallar el job de DevSecOps y rechaza el cambio, pero el workflow que publica las imágenes es independiente. Por eso proponemos la mejora M12: encadenar la publicación al gate y exigirlo como verificación obligatoria en `main`.
+21. *¿Por qué no hay pruebas unitarias?* El código de Atlas que se evalúa no las incluye (su `package.json` solo define `start` y `dev`); nuestras pruebas son de sistema y aceptación. La mejora M11 propone incorporarlas.
+
 **Plan de mantenimiento (IE12)**
 
-19. *¿Qué incluye su plan de mantenimiento?* Cuatro tipos (ISO/IEC 14764): correctivo (críticos en 48 h con caso de regresión), preventivo (Dependabot, escaneos en cada push, rotación de secretos), adaptativo (cambios normativos como la Ley 21.719) y perfectivo (rendimiento y accesibilidad), más respaldo diario con restauración probada.
-20. *¿Qué estándares respaldan el plan?* ISO/IEC 14764 y 12207 (mantenimiento y ciclo de vida), ISO 27001:2022 A.8.8 (vulnerabilidades), A.8.13 (respaldo), A.8.32 (cambios), y NFR-DIS-1 y 2 del ERS.
-21. *¿Cómo miden que el mantenimiento funciona?* Tiempo de remediación por criticidad, vulnerabilidades abiertas por severidad, porcentaje de casos aprobados y resultado de la restauración mensual.
-22. *¿Qué pasa con la disponibilidad del 99,5 %?* Son 3,6 horas de indisponibilidad al mes; se verificó el mecanismo de recuperación (reinicio, respaldo y restauración con conteos idénticos) pero no se puede medir la disponibilidad mensual en una ejecución puntual.
+22. *¿Qué incluye su plan de mantenimiento?* Cuatro tipos (ISO/IEC 14764): correctivo (críticos en 48 h con caso de regresión), preventivo (Dependabot, escaneos en cada push, rotación de secretos), adaptativo (cambios normativos como la Ley 21.719) y perfectivo (rendimiento y accesibilidad), más respaldo diario con restauración probada.
+23. *¿Qué estándares respaldan el plan?* ISO/IEC 14764 y 12207 (mantenimiento y ciclo de vida), ISO 27001:2022 A.8.8 (vulnerabilidades), A.8.13 (respaldo), A.8.32 (cambios), y NFR-DIS-1 y 2 del ERS.
+24. *¿Cómo miden que el mantenimiento funciona?* Tiempo de remediación por criticidad, vulnerabilidades abiertas por severidad, porcentaje de casos aprobados y resultado de la restauración mensual.
+25. *¿Qué pasa con la disponibilidad del 99,5 %?* Son 3,6 horas de indisponibilidad al mes; se verificó el mecanismo de recuperación (reinicio, respaldo y restauración con conteos idénticos) pero no se puede medir la disponibilidad mensual en una ejecución puntual.
 
 **Normativa**
 
-23. *¿Qué norma chilena aplica a los datos bancarios?* Ley 19.628 art. 11 (deber de cuidado) y, con su vigencia verificada, la Ley 21.719. Hoy el número de cuenta es legible en la base: queda como mejora M2.
-24. *¿Qué límites éticos tuvieron las pruebas?* Solo el entorno Docker local, con datos ficticios, sin explotar nada fuera del alcance (Ley 21.459).
+26. *¿Qué norma chilena aplica a los datos bancarios?* Ley 19.628 art. 11 (deber de cuidado) y, con su vigencia verificada, la Ley 21.719. Hoy el número de cuenta es legible en la base: queda como mejora M2.
+27. *¿Qué límites éticos tuvieron las pruebas?* Solo el entorno Docker local, con datos ficticios, sin explotar nada fuera del alcance (Ley 21.459).
 
 ## 5. Datos para memorizar
 
@@ -110,4 +119,4 @@ Las notas del orador están dentro del PowerPoint (vista «Notas»).
 - [ ] Atlas levantado en el equipo (`docker compose up -d`), frontend, `/docs` y una sesión de administrador abiertos como respaldo de demostración.
 - [ ] Capturas de las evidencias a mano por si falla la red o Docker.
 - [ ] Reparto de las láminas confirmado y ensayo completo con cronómetro (10 min).
-- [ ] Cada integrante repasó las 24 preguntas de la sección 4.
+- [ ] Cada integrante repasó las preguntas de la sección 4.

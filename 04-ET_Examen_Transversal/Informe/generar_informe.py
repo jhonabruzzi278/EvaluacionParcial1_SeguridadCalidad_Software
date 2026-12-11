@@ -29,6 +29,22 @@ CHROME = os.environ.get('CHROME_EXE', r'C:\Program Files\Google\Chrome\Applicati
 N = json.loads((ET / 'Evidencias/resultados_ejecucion.json').read_text(encoding='utf-8'))
 O = json.loads((REPO / '02-EP3_Informe/Evidencias/ejecucion/resultados_ejecucion.json').read_text(encoding='utf-8'))
 CASOS = sorted(k for k in N if k.startswith('PT-'))
+_nuevos = ET / 'Evidencias/resultados_nuevos.json'
+NUEVOS = json.loads(_nuevos.read_text(encoding='utf-8')) if _nuevos.exists() else {}
+AUTH_JS = (REPO / 'CodigoFuenteA/BACKEND/src/middleware/auth.js').read_text(encoding='utf-8')
+GATE_PY = (REPO / 'automatizacion/gate.py').read_text(encoding='utf-8')
+
+
+def extracto(texto, ini, fin):
+    """Fragmento de un archivo entre dos marcadores (ambos incluidos)."""
+    i = texto.index(ini)
+    j = texto.index(fin, i) + len(fin)
+    return texto[i:j].replace('\r\n', '\n')
+
+
+def codigo(txt):
+    return '<pre>' + esc(txt) + '</pre>'
+
 
 
 def esc(s):
@@ -73,7 +89,7 @@ def diagrama_pipeline():
         ('Commit / PR', 'Git + revisión', 'ISO 27001 A.8.32'),
         ('Compilación', 'npm ci · lint · build', 'ISO 25010'),
         ('Secretos', 'Gitleaks', 'Ley 19.628 art. 11'),
-        ('SAST', 'Semgrep · SonarQube', 'OWASP Top 10'),
+        ('SAST', 'Semgrep', 'OWASP Top 10'),
         ('SCA / imágenes', 'Trivy · Dependabot', 'OWASP A06'),
         ('Entorno efímero', 'Docker Compose', 'Datos ficticios'),
         ('Pruebas API', 'ejecutar_api.py', 'OWASP A01/A02/A07'),
@@ -98,7 +114,7 @@ def diagrama_pipeline():
         if pos < 4:
             ax.annotate('', xy=(x + 1.95, y + 0.62), xytext=(x + 1.72, y + 0.62), arrowprops=dict(arrowstyle='->', color='#0f766e', lw=1.6))
     ax.annotate('', xy=(0.15 + 0.85, 2.55 - 2.05 + 1.28), xytext=(0.15 + 4 * 1.98 + 0.85, 2.55 - 0.02), arrowprops=dict(arrowstyle='->', color='#0f766e', lw=1.6, connectionstyle='angle,angleA=0,angleB=90,rad=0'))
-    ax.text(5, 0.12, 'Si el gate encuentra un caso crítico (P1) sin aprobar, bloquea la publicación de las imágenes (CD).', ha='center', fontsize=9, color='#7f1d1d')
+    ax.text(5, 0.12, 'Si el gate encuentra un caso crítico (P1) sin aprobar, el job falla (código 1) y el cambio queda rechazado; encadenar la publicación a este gate es la mejora M12.', ha='center', fontsize=9, color='#7f1d1d')
     fig.savefig(IMG / 'diagrama_controles_automatizados.png', dpi=200, bbox_inches='tight')
     plt.close(fig)
 
@@ -122,7 +138,7 @@ body { font: 11pt/1.5 Arial, Helvetica, sans-serif; text-align: justify; color: 
 h1, h2, h3 { font-family: Arial, Helvetica, sans-serif; font-size: 14pt; font-weight: bold; line-height: 1.3; margin: 18pt 0 8pt; page-break-after: avoid; text-align: left; }
 h3 { font-weight: normal; font-style: italic; }
 p { margin: 0 0 8pt; }
-table { border-collapse: collapse; width: 100%; margin: 6pt 0 12pt; font-size: 9pt; line-height: 1.25; text-align: left; page-break-inside: auto; }
+table { border-collapse: collapse; width: 100%; margin: 6pt 0 12pt; font-size: 10pt; line-height: 1.25; text-align: left; page-break-inside: auto; }
 th, td { border: 0.6pt solid #555; padding: 3pt 4pt; vertical-align: top; }
 th { background: #dbeee9; }
 tr { page-break-inside: avoid; }
@@ -136,6 +152,7 @@ figcaption { font-size: 9.5pt; font-style: italic; text-align: center; }
 .portada td { border: none; border-bottom: 0.6pt solid #999; padding: 6pt; }
 .salto { page-break-before: always; }
 ul, ol { margin: 0 0 8pt; padding-left: 20pt; }
+pre { font: 8.5pt/1.3 Consolas, 'Courier New', monospace; background: #f4f4f4; border: 0.6pt solid #bbb; padding: 5pt 7pt; text-align: left; white-space: pre-wrap; page-break-inside: avoid; }
 code { font: 9.5pt Consolas, 'Courier New', monospace; }
 """
 
@@ -144,7 +161,7 @@ def portada():
     borrador = '' if FINAL else '<p style="color:#b45309;font-size:10pt">Versión de trabajo — pendiente: ERS y código fuente del ET</p>'
     return f"""
 <div class="portada">
-<p>Duoc UC · Escuela de Informática y Telecomunicaciones</p>
+<p>Duoc UC</p>
 <h1>ISY1102 — Seguridad y Calidad en el Desarrollo de Software</h1>
 <h1>Evaluación Final Transversal (ET) — Encargo</h1>
 <h1>Iteración de control de calidad, seguridad y cumplimiento normativo del sistema Atlas</h1>
@@ -189,6 +206,17 @@ def s1():
     ['Ley 20.422 (inclusión)', 'Accesibilidad universal.', 'Requisito de adultos mayores (NFR-USAB-1), evaluado con WCAG 2.1 AA.'],
     ['OWASP Top 10 2021 / ASVS', 'Catálogo de riesgos y controles de seguridad.', 'Clasificación de cada incidente (A01 control de acceso, A02 criptografía, A05 configuración, A07 autenticación).'],
     ['ISO/IEC 27001:2022 Anexo A', 'A.8.8 vulnerabilidades técnicas; A.8.13 respaldo; A.8.15 registros; A.8.28 codificación segura.', 'Fundamento de los controles automatizados y del plan de mantenimiento (secciones 5 y 7).']])}
+<h3>El cumplimiento en cada fase del ciclo de vida</h3>
+<p>El cumplimiento no se verifica una sola vez al final: cada fase del desarrollo tiene una actividad normativa concreta, y en Atlas cada una tiene un ejemplo verificable.</p>
+{tabla(['Fase', 'Actividad de cumplimiento legal y normativo', 'Ejemplo en Atlas'], [
+    ['Requisitos', 'Convertir las obligaciones legales en requerimientos verificables.', 'NFR-SEG-2 (hash de contraseñas) nace del art. 11 de la Ley 19.628; NFR-USAB-1 de la Ley 20.422.'],
+    ['Diseño', 'Privacidad y seguridad desde el diseño; minimización de datos.', 'El número de cuenta bancaria debería cifrarse o no almacenarse completo (mejora M2).'],
+    ['Implementación', 'Codificación segura y revisión de código.', 'bcrypt, middleware de roles y secreto JWT obligatorio (ISO 27001 A.8.28).'],
+    ['Pruebas', 'Casos con origen normativo y criterio de salida.', 'PT-SEG-001 a 009 y gate que rechaza el cambio si falla un caso P1.'],
+    ['Despliegue y operación', 'Configuración segura, registros y respaldo.', 'Contenedores sin root (PT-NEW-003), auditoría (A.8.15) y respaldo (A.8.13).'],
+    ['Mantenimiento', 'Gestión de vulnerabilidades y de cambios normativos.', 'Dependabot, escaneos en cada cambio y revisión semestral del marco legal (sección 7.2).']])}
+<h3>Importancia de la calidad, la seguridad y el cumplimiento legal</h3>
+<p>Los tres aspectos están encadenados. Un defecto de calidad, como no validar el rol en el backend, es a la vez una vulnerabilidad (escalada de privilegios, OWASP A01) y un posible incumplimiento legal del deber de cuidado de los datos personales (Ley 19.628 art. 11), con consecuencias para CreaLab: sanciones, pérdida de confianza de las pymes clientes y costo de remediación. La iteración anterior lo mostró con cuatro defectos críticos de Atlas; corregirlos antes de operar con datos reales costó una iteración de desarrollo y pruebas, mientras que en producción habrían podido significar exposición de datos de terceros. Por eso los tres aspectos se evalúan con las mismas pruebas y el mismo criterio de salida.</p>
 <h2>1.4 Qué cambió respecto de la versión anterior</h2>
 <p>En la iteración anterior (EP3) se ejecutó el plan sobre la versión original: 7 casos aprobados, 20 fallidos y 12 incidentes, 4 de ellos críticos (contraseñas sin hash, ausencia de control de rol en el backend, falta de aislamiento entre empresas y secreto JWT por defecto). La versión actual corrige esos incidentes e incorpora controles de calidad automatizados (CI/CD y escaneos de seguridad en cada cambio).</p>
 {pend('Incorporar las nuevas funcionalidades, alcances, casos de uso y arquitectura actualizada que detalla el ERS del ET.')}
@@ -224,10 +252,13 @@ def s2():
 def s3():
     return f"""
 <h1>3. Ajustes del plan de pruebas</h1>
-<h2>3.1 Alcance, objetivos y estrategia</h2>
+<h2>3.1 Introducción, alcance, objetivos y estrategia</h2>
+<p><b>Introducción.</b> Este plan ajusta el plan de pruebas de EP1 y EP3 a la versión modificada de Atlas. Su propósito es que cada requerimiento del ERS y cada norma aplicable tenga al menos una prueba que lo verifique, que cada incidente corregido tenga una prueba de regresión y que la ejecución sea repetible y automatizada. Documentos base: ERS de Atlas, matriz de trazabilidad v2 (Anexo A) y pauta del ET.</p>
+<p><b>Vinculación con requerimientos y normas.</b> Los 30 casos del plan se asocian a los 42 requerimientos del ERS con una cobertura de diseño del 100 % (17 de 17 funcionales, 9 de 9 de seguridad, 3 de 3 de rendimiento, 4 de 4 de usabilidad, 2 de 2 de disponibilidad, 2 de 2 de compatibilidad y 5 de 5 reglas de negocio), y cada caso cita la norma que lo origina (secciones 2 y 3.2).</p>
 <p><b>Alcance.</b> Los 30 casos del plan completo sobre los 42 requerimientos del ERS, en el entorno Docker local con datos ficticios. <b>Objetivos:</b> (1) verificar que los incidentes críticos y graves de la iteración anterior quedaron corregidos (regresión); (2) detectar nuevas vulnerabilidades introducidas por los cambios; (3) comprobar la conformidad con los requerimientos y la normativa; (4) automatizar la ejecución para que sea repetible en cada cambio.</p>
 <p><b>Estrategia.</b> Basada en riesgo: los casos que cubren riesgos que comprometen datos personales (autenticación, autorización, aislamiento entre empresas, sesión) tienen prioridad P1 y bloquean la liberación si no se aprueban. Se combina análisis estático (SAST) y de dependencias (SCA) sobre el código, análisis dinámico (DAST) y pruebas de API sobre el sistema en ejecución, y pruebas de carga. Se agrega, respecto de la iteración anterior, la <b>prueba de regresión</b> de cada incidente corregido y un <b>criterio de salida automatizado</b> (gate).</p>
 <h2>3.2 Tipos de prueba y su propósito</h2>
+<p>Las pruebas se clasifican según cuatro criterios. <b>Por objetivo:</b> las <i>funcionales</i> verifican qué hace el sistema (flujos, validaciones, reglas de negocio) y las <i>no funcionales</i> verifican cómo lo hace (seguridad, rendimiento, usabilidad, compatibilidad, disponibilidad); ambas importan porque un sistema que cumple sus funciones pero filtra datos o es inaccesible incumple su finalidad y la norma. <b>Por técnica:</b> caja negra (API y pantallas sin mirar el código), caja blanca (SAST sobre el código) y caja gris (scripts que conocen el modelo de roles y empresas). <b>Por ejecución:</b> estáticas (sin ejecutar el sistema: Semgrep, SonarQube, Trivy, Gitleaks) y dinámicas (con el sistema en marcha: ZAP, k6, scripts). <b>Por nivel:</b> el repositorio de Atlas no incluye pruebas unitarias ni de integración (su <code>package.json</code> solo define <code>start</code> y <code>dev</code>), por lo que las pruebas de este plan son de sistema y de aceptación sobre el sistema desplegado; incorporar pruebas unitarias es la mejora M11.</p>
 {tabla(['Tipo', 'Propósito', 'Origen (requerimiento / norma)', 'Casos', 'Herramienta'], [
     ['Funcional', 'Verificar que cada función cumple lo especificado (flujos, validaciones, reglas de negocio).', 'RF-1.1 a 6.1; RB-1, 3', 'PT-FUNC-001 a 011', 'Script de API (Python), OpenAPI'],
     ['Regresión', 'Comprobar que los incidentes corregidos no reaparecen y que lo corregido no rompe lo existente.', 'Incidentes INC-01 a 12', 'Casos P1 en cada ciclo', 'Gate automatizado'],
@@ -239,14 +270,14 @@ def s3():
     ['Compatibilidad', 'Verificar el funcionamiento en distintos dispositivos y navegadores.', 'NFR-COMPAT-1, 2', 'PT-COMP-001, 002', 'Chrome (emulación de viewport)'],
     ['Disponibilidad y recuperación', 'Verificar reinicio automático, respaldo y restauración de datos.', 'NFR-DIS-1, 2; NFR-SEG-7; ISO 27001 A.8.13', 'PT-DIS-001', 'Docker, pg_dump']])}
 <h2>3.3 Herramientas de seguridad y su función</h2>
-{tabla(['Herramienta', 'Enfoque', 'Qué detecta', 'Norma de referencia'], [
-    ['Gitleaks', 'Detección de secretos', 'Credenciales y claves versionadas en el código.', 'Ley 19.628 art. 11; OWASP A05'],
-    ['Semgrep', 'SAST (reglas OWASP Top 10, Node.js, JWT)', 'Patrones inseguros: SQL por concatenación, JWT mal configurado, XSS.', 'OWASP Top 10; ISO 27001 A.8.28'],
-    ['SonarQube Community', 'SAST y calidad de código', 'Vulnerabilidades, bugs de confiabilidad y code smells.', 'ISO/IEC 25010'],
-    ['Trivy', 'SCA e imágenes/IaC', 'Dependencias y configuraciones con CVE de severidad alta o crítica.', 'OWASP A06; ISO 27001 A.8.8'],
-    ['OWASP ZAP baseline', 'DAST pasivo', 'Cabeceras ausentes, CORS, divulgación de versiones, cookies.', 'OWASP A05'],
-    ['k6', 'Carga y estrés', 'Latencia p95, tasa de errores y estabilidad bajo carga.', 'ISO 25010 eficiencia'],
-    ['Scripts de API (Python)', 'Pruebas funcionales y de seguridad automatizadas', 'RBAC, aislamiento entre empresas, política de contraseñas, JWT, validaciones.', 'OWASP A01/A02/A07']])}
+{tabla(['Herramienta', 'Enfoque', 'Qué detecta', 'Ejemplo en Atlas', 'Norma'], [
+    ['Gitleaks', 'Detección de secretos', 'Credenciales y claves versionadas en el código.', 'Esta iteración: 0 hallazgos sobre una copia limpia del código.', 'Ley 19.628 art. 11; OWASP A05'],
+    ['Semgrep', 'SAST (reglas OWASP Top 10, Node.js, JWT)', 'Patrones inseguros: SQL por concatenación, JWT mal configurado, XSS.', 'Iteración anterior: 2 hallazgos; ahora 0.', 'OWASP Top 10; ISO 27001 A.8.28'],
+    ['SonarQube Community', 'SAST y calidad de código', 'Vulnerabilidades, bugs de confiabilidad y code smells.', 'Iteración anterior: credencial de BD por defecto (Blocker) y 25 bugs de promesas sin manejo de errores.', 'ISO/IEC 25010'],
+    ['Trivy', 'SCA e imágenes/IaC', 'Dependencias y configuraciones con CVE de severidad alta o crítica.', 'Iteración anterior: 15 hallazgos (p. ej. multer 1.x); ahora 0.', 'OWASP A06; ISO 27001 A.8.8'],
+    ['OWASP ZAP baseline', 'DAST pasivo', 'Cabeceras ausentes, CORS, divulgación de versiones, cookies.', 'Sin CSP, CORS abierto y nginx con versión vulnerable (alerta alta).', 'OWASP A05'],
+    ['k6', 'Carga y estrés', 'Latencia p95, tasa de errores y estabilidad bajo carga.', 'GET /clientes p95 de 4,14 s frente a 300 ms; 200 usuarios sin fallos.', 'ISO 25010 eficiencia'],
+    ['Scripts de API (Python)', 'Pruebas funcionales y de seguridad automatizadas', 'RBAC, aislamiento entre empresas, política de contraseñas, JWT, validaciones.', 'El editor ejecutaba 6 de 7 escrituras; ahora 0 de 7.', 'OWASP A01/A02/A07']])}
 <p>Los enfoques son complementarios: el SAST encuentra defectos sin ejecutar el sistema pero produce falsos positivos; el DAST confirma si el defecto es explotable pero solo ve lo que el sistema expone; el SCA cubre el código de terceros. Por eso un hallazgo estático se trata como hipótesis hasta que una prueba dinámica lo confirma.</p>
 <h2>3.4 Criterios de aceptación</h2>
 <ul>
@@ -281,6 +312,9 @@ def s3():
 
 
 PROC = {
+    'PT-NEW-001': 'Insertar un usuario ficticio con la contraseña en texto plano; reiniciar el backend; consultar el hash; comparar el hash del administrador antes y después; iniciar sesión con la contraseña original.',
+    'PT-NEW-002': 'Iniciar el contenedor del backend sin JWT_SECRET, con un secreto corto, con un secreto prohibido y con uno robusto de 64 caracteres; revisar estado de salida y registro.',
+    'PT-NEW-003': 'Ejecutar <code>id -u</code> dentro de los contenedores del backend y del frontend y revisar los puertos en escucha de nginx.',
     'PT-SEG-001': 'Revisar la dependencia de hashing en el backend; consultar los hashes de la tabla de usuarios; registrar tres usuarios por API (contraseña débil «abc», sin símbolo y conforme a la política).',
     'PT-SEG-002': 'Iniciar sesión como editor; inspeccionar el JWT; intentar 7 operaciones de escritura (crear, editar y eliminar clientes, contratos y usuarios).',
     'PT-SEG-008': 'Leer el secreto JWT efectivo del contenedor; firmar un token con el secreto por defecto publicado; probar firma alterada, alg=none y token expirado.',
@@ -295,7 +329,15 @@ PROC = {
 
 def s4():
     out = ['<h1>4. Diseño de casos de pruebas</h1>',
-           '<p>Se presentan los casos priorizados de esta iteración. Cada caso indica el requerimiento que lo origina, las entradas o pasos, y los criterios con su resultado esperado y el obtenido en la ejecución. El plan completo (30 casos) está en el Anexo A.</p>']
+           '<p>Se presentan los casos nuevos diseñados en esta iteración y los casos priorizados del plan base, actualizados con criterios de regresión. Cada caso indica el requerimiento que lo origina, las entradas o pasos, y los criterios con su resultado esperado y el obtenido en la ejecución. El plan completo (30 casos) está en el Anexo A.</p>',
+           '<h2>4.1 Casos nuevos de esta iteración</h2>',
+           '<p>Verifican controles que no existían en la versión evaluada en EP3 y que se introdujeron con la corrección. No forman parte de los 30 casos del plan base.</p>']
+    for cid, c in sorted(NUEVOS.items()):
+        filas = [[x['texto'], str(x['detalle']).replace('\n', ' ')[:150] or '—', '✔' if x['cumple'] else '✘'] for x in c['criterios']]
+        out.append(f"<h3>{cid} — {esc(c['titulo'])} · {ver(c['veredicto'])}</h3>")
+        out.append(f"<p><b>Requerimiento:</b> {esc(c.get('req', ''))} · <b>Tipo:</b> {esc(c.get('tipo', ''))}.<br><b>Entradas / pasos:</b> {PROC[cid]}</p>")
+        out.append(tabla(['Resultado esperado (criterio)', 'Resultado obtenido', 'Cumple'], filas))
+    out.append('<h2>4.2 Casos del plan base actualizados (regresión)</h2>')
     for cid in ['PT-SEG-001', 'PT-SEG-002', 'PT-SEG-008', 'PT-SEG-009', 'PT-FUNC-010', 'PT-FUNC-001', 'PT-SEG-005', 'PT-PERF-001', 'PT-DIS-001']:
         c = N[cid]
         filas = []
@@ -323,10 +365,11 @@ def s5():
     ['k6 — PT-PERF-003 (200 usuarios, 5 min)', '5 min 10 s', '32.602 peticiones, 0 % de fallos'],
     ['Gitleaks, Semgrep y Trivy sobre el código', 'segundos por escáner', '0, 0 y 0 hallazgos'],
     ['OWASP ZAP baseline (frontend y API)', 'minutos', '1 alerta alta, 5 medias'],
-    ['Interfaz: axe-core, Lighthouse y emulación de 4 resoluciones (3 casos)', '3 min 28 s', '3 fallidos']])}
+    ['Interfaz: axe-core, Lighthouse y emulación de 4 resoluciones (3 casos)', '3 min 28 s', '3 fallidos'],
+    ['Casos nuevos PT-NEW-001 a 003 (migración, JWT_SECRET, contenedores sin root)', 'pocos minutos', '3 aprobados']])}
 <p>Durante la ejecución se corrigieron aspectos del arnés de pruebas que no corresponden a defectos del sistema: los scripts se adaptaron para ejecutarse en Windows, y los casos PT-SEG-008 y PT-SEG-009 se ajustaron para medir el ataque real (token firmado con el secreto por defecto publicado) y la fuga real de datos entre empresas. Cada ajuste se versionó en el repositorio.</p>
 <h2>5.3 Registro de resultados</h2>
-<p>Cada caso genera un archivo de evidencia con los pasos, los datos de entrada y los criterios evaluados; el consolidador produce <code>resultados_ejecucion.json</code> y <code>resumen_ejecucion.md</code>. Resultado de la ejecución: <b>{cuenta(N, 'Aprobado')} casos aprobados, {cuenta(N, 'Fallido')} fallidos y {cuenta(N, 'No ejecutado')} no ejecutados</b>, de 30 (en la iteración anterior: {cuenta(O, 'Aprobado')}, {cuenta(O, 'Fallido')} y {cuenta(O, 'No ejecutado')}).</p>
+<p>Cada caso genera un archivo de evidencia con los pasos, los datos de entrada y los criterios evaluados; el consolidador produce <code>resultados_ejecucion.json</code> y <code>resumen_ejecucion.md</code>. Resultado de la ejecución: <b>{cuenta(N, 'Aprobado')} casos aprobados, {cuenta(N, 'Fallido')} fallidos y {cuenta(N, 'No ejecutado')} no ejecutados</b>, de 30 (en la iteración anterior: {cuenta(O, 'Aprobado')}, {cuenta(O, 'Fallido')} y {cuenta(O, 'No ejecutado')}). Además se ejecutaron los 3 casos nuevos de la sección 4.1: {sum(1 for c in NUEVOS.values() if c['veredicto'] == 'Aprobado')} aprobados.</p>
 {pend('Repetir la ejecución sobre CodigoFuenteETA (puertos y variables de la guía Docker del ET) e incorporar sus resultados.')}
 """
 
@@ -361,7 +404,7 @@ def s6():
     return f"""
 <h1>6. Resultados, evidencias y capturas de pruebas efectuadas</h1>
 <h2>6.1 Resultados por caso</h2>
-<p>Resumen: <b>{cuenta(N, 'Aprobado')} aprobados, {cuenta(N, 'Fallido')} fallidos, {cuenta(N, 'No ejecutado')} no ejecutados</b>. El gate de liberación resulta <b>APROBADO</b>: los cuatro casos críticos (PT-SEG-001, 002, 008 y 009) pasaron de Fallido a Aprobado.</p>
+<p>Resumen: <b>{cuenta(N, 'Aprobado')} aprobados, {cuenta(N, 'Fallido')} fallidos, {cuenta(N, 'No ejecutado')} no ejecutados</b>. El gate de liberación resulta <b>APROBADO</b>: los cuatro casos críticos (PT-SEG-001, 002, 008 y 009) pasaron de Fallido a Aprobado. Los 3 casos nuevos (PT-NEW-001 a 003) se informan aparte y también resultan aprobados.</p>
 {tabla(['Caso', 'Título', 'Anterior', 'Actual', 'Criterios (antes → ahora)'], filas)}
 <p>Los casos de interfaz (PT-USAB-001, PT-PERF-002 y PT-COMP-001) se ejecutaron con Chrome headless, axe-core y Lighthouse y siguen fallando (sección 6.5). Los casos PT-USAB-002, PT-USAB-003 y PT-COMP-002 requieren personas y otros navegadores y quedan fuera de alcance: se informan como no ejecutados.</p>
 <h2>6.2 Evidencias y capturas</h2>
@@ -407,15 +450,33 @@ def s7():
     ['M7', 'Paginación del listado y eliminación lógica de clientes; manejo de errores sin detalle interno.', 'INC-09; PT-SEG-006', 'RF-4.2; OWASP A09', 'Media'],
     ['M8', 'Publicar política de privacidad y consentimiento; documentar la gestión de derechos de los titulares.', 'PT-SEG-007', 'Ley 19.628 art. 4; Ley 21.719', 'Media'],
     ['M9', 'Corregir la accesibilidad (nombres en botones, contraste, objetivos táctiles ≥ 44 px) y evaluar con adultos mayores.', 'INC-10', 'Ley 20.422; WCAG 2.1 AA', 'Media'],
-    ['M10', 'Definir y probar el procedimiento de respaldo y recuperación (RPO y RTO).', 'PT-DIS-001', 'ISO 27001 A.8.13; NFR-DIS-1, 2', 'Media']])}
+    ['M10', 'Definir y probar el procedimiento de respaldo y recuperación (RPO y RTO).', 'PT-DIS-001', 'ISO 27001 A.8.13; NFR-DIS-1, 2', 'Media'],
+    ['M11', 'Incorporar pruebas unitarias y de integración al repositorio y ejecutarlas en el pipeline de CI.', 'Sin pruebas en el código', 'ISO/IEC 25010 mantenibilidad; ISO 27001 A.8.29', 'Media'],
+    ['M12', 'Encadenar la publicación de imágenes (ci-cd.yml) al resultado del gate de devsecops.yml y exigirlo como verificación obligatoria en la rama main.', 'Gate sin efecto sobre el CD', 'ISO 27001 A.8.32; A.8.29', 'Media']])}
 <h2>7.2 Plan de mantenimiento</h2>
 <p>El mantenimiento preserva la calidad, la seguridad y el cumplimiento durante el ciclo de vida del producto. Se organiza según los cuatro tipos de mantenimiento de ISO/IEC 14764 y el proceso de mantenimiento de ISO/IEC/IEEE 12207, y se apoya en los controles automatizados descritos en la sección 5, de modo que cada cambio se verifique con el mismo plan de pruebas.</p>
 {tabla(['Tipo', 'Actividad', 'Frecuencia / plazo', 'Control automatizado', 'Estándar'], [
     ['Correctivo', 'Corregir incidentes según criticidad: críticos en 48 h, graves en 7 días, moderados en 30 días; cada corrección se cierra con su caso de regresión.', 'Por incidente', 'Gate (gate.py) y pipeline de CI', 'ISO 27001 A.8.8; ISO/IEC 14764'],
-    ['Preventivo', 'Actualizar dependencias e imágenes base, rotar secretos y claves, escanear secretos, SAST y SCA.', 'Dependabot semanal; escaneos en cada push o PR; rotación trimestral', 'Dependabot, Gitleaks, Semgrep, Trivy', 'ISO 27001 A.8.8, A.8.28; OWASP A06'],
+    ['Preventivo', 'Actualizar dependencias e imágenes base, rotar secretos y claves, escanear secretos, SAST y SCA.', 'Dependabot semanal (npm) y mensual (Docker y Actions); escaneos en cada push o PR; rotación trimestral', 'Dependabot, Gitleaks, Semgrep, Trivy', 'ISO 27001 A.8.8, A.8.28; OWASP A06'],
     ['Adaptativo', 'Adecuar el sistema a cambios del entorno: normativa (Ley 21.719), versiones de navegadores y de Node.js, ventanas de mantenimiento y migraciones seguras (NFR-DIS-2).', 'Semestral y ante cambios normativos', 'Pruebas de compatibilidad y de migración', 'ISO 27001 A.8.32; NFR-DIS-2'],
     ['Perfectivo', 'Mejorar rendimiento, accesibilidad y usabilidad según métricas.', 'Por iteración', 'k6, Lighthouse, axe', 'ISO/IEC 25010'],
     ['Continuidad', 'Respaldo diario de la base, prueba de restauración mensual y registro de resultados; objetivo propuesto: RPO ≤ 24 h y RTO ≤ 2 h, coherente con la disponibilidad del 99,5 % (3,6 h al mes).', 'Diario / mensual', 'Prueba de restauración automatizada (PT-DIS-001)', 'ISO 27001 A.8.13; NFR-DIS-1']])}
+<h3>Análisis del plan frente a calidad, seguridad y cumplimiento</h3>
+{tabla(['Dimensión', 'Cómo la preserva el plan', 'Indicador', 'Riesgo si no se mantiene'], [
+    ['Calidad', 'Regresión automatizada en cada cambio y mejoras perfectivas de rendimiento y accesibilidad.', '% de casos aprobados; p95 de la API; puntaje de accesibilidad', 'Degradación progresiva (hoy el p95 ya es 14 veces el umbral) y regresiones de defectos corregidos.'],
+    ['Seguridad', 'Gestión de vulnerabilidades, rotación de secretos y escaneos continuos de código, dependencias e imágenes.', 'Vulnerabilidades abiertas por severidad; tiempo de remediación', 'Dependencias con CVE sin parchar (p. ej. multer 1.x en la iteración anterior) y secretos antiguos.'],
+    ['Cumplimiento normativo', 'Revisión semestral del marco legal, auditoría de registros y respaldo con restauración probada.', 'Casos normativos aprobados (PT-SEG-004 y 007); resultado de la restauración', 'Cambios legales no incorporados y datos personales sin protección o sin posibilidad de recuperación.']])}
+{tabla(['Fase del ciclo de vida', 'Qué mantiene el plan'], [
+    ['Desarrollo y pruebas', 'Pipeline de CI con compilación, escaneos y regresión en cada pull request.'],
+    ['Despliegue', 'Gate que rechaza el cambio si falla un caso P1; hoy la publicación de imágenes no depende de él (mejora M12).'],
+    ['Operación', 'Respaldo diario, restauración mensual, registros de auditoría y vigilancia de disponibilidad.'],
+    ['Retiro de datos', 'Eliminación y conservación de datos de clientes según la política de privacidad y los derechos de los titulares.']])}
+{tabla(['Rol', 'Responsabilidad'], [
+    ['Desarrollo', 'Corregir incidentes y escribir el caso de regresión de cada corrección.'],
+    ['Calidad y seguridad', 'Ejecutar el plan, evaluar el gate y mantener la matriz de trazabilidad.'],
+    ['Operaciones', 'Respaldos, parches de imágenes, rotación de secretos y disponibilidad.'],
+    ['Responsable de cumplimiento', 'Revisión del marco legal y de los registros de tratamiento de datos personales.']])}
+<p><b>Evaluación del plan.</b> Fortalezas: se apoya en controles que ya existen en el repositorio (workflows de CI, Dependabot, gate y scripts de prueba), cada actividad tiene un indicador y cada plazo se vincula a la criticidad del incidente. Limitaciones: el código de Atlas no tiene pruebas unitarias, la prueba de restauración existe como script (PT-DIS-001) pero aún no se ejecuta de forma programada y los roles deben asignarse a personas concretas; los plazos y los objetivos de RPO y RTO son propuestas del equipo, no exigencias de una norma, y deben validarse con el cliente.</p>
 <p><b>Gobierno del cambio.</b> Todo cambio entra por pull request con revisión; el versionado es semántico y existe un registro de cambios; la matriz de trazabilidad se actualiza con cada requerimiento nuevo y se agrega al menos un caso por cada defecto corregido. <b>Métricas de seguimiento:</b> tiempo medio de remediación por criticidad, número de vulnerabilidades abiertas por severidad, porcentaje de casos aprobados, cobertura de requerimientos, disponibilidad mensual y resultado de la prueba de restauración. <b>Cumplimiento normativo:</b> revisión semestral del marco legal y registro de actividades de tratamiento de datos personales.</p>
 """
 
@@ -434,14 +495,19 @@ def s8():
 
 def s9():
     cobertura = [[k, N[k].get('titulo', '')[:50], N[k].get('req', ''), N[k].get('tipo', '')] for k in CASOS]
+    cobertura += [[k + ' (nuevo)', v['titulo'][:50], v.get('req', ''), v.get('tipo', '')] for k, v in sorted(NUEVOS.items())]
     return f"""
 <h1>9. Anexos</h1>
 <h2>Anexo A. Plan de casos y trazabilidad con requerimientos</h2>
 {tabla(['Caso', 'Título', 'Requerimientos', 'Tipo'], cobertura)}
 <h2>Anexo B. Reproducción de la ejecución</h2>
 <p>1) Levantar el sistema: copiar <code>.env.example</code> a <code>.env</code>, completar <code>JWT_SECRET</code> y <code>POSTGRES_PASSWORD</code> y ejecutar <code>docker compose up --build -d</code>. 2) Definir la carpeta de evidencias: <code>ATLAS_EV_DIR=04-ET_Examen_Transversal/Evidencias</code>. 3) Ejecutar <code>ejecutar_api.py</code>, las pruebas k6, los escáneres y <code>consolidar.py</code>. 4) Evaluar el gate: <code>python automatizacion/gate.py 04-ET_Examen_Transversal/Evidencias/resultados_ejecucion.json</code>.</p>
-<h2>Anexo C. Criterio de salida (gate.py, extracto)</h2>
-<p><code>P1 = {{PT-SEG-001, PT-SEG-002, PT-SEG-008, PT-SEG-009}}</code>. Si algún caso P1 no está en estado Aprobado, el programa termina con código 1 e imprime «GATE: RECHAZADO». En esta ejecución: «GATE: APROBADO (sin riesgos críticos abiertos)».</p>
+<h2>Anexo C. Fragmentos de código</h2>
+<p><b>C.1 Criterio de salida (<code>automatizacion/gate.py</code>).</b> Si algún caso P1 no está Aprobado, el programa termina con código 1 e imprime «GATE: RECHAZADO». En esta ejecución imprime «GATE: APROBADO (sin riesgos críticos abiertos)».</p>
+{codigo(extracto(GATE_PY, 'P1 = {', '}'))}
+<p><b>C.2 Autenticación y autorización del backend (<code>CodigoFuenteA/BACKEND/src/middleware/auth.js</code>).</b> Corrige INC-01 (rol exigido en toda escritura) e INC-04 (secreto obligatorio y robusto, solo HS256).</p>
+{codigo(extracto(AUTH_JS, 'const JWT_SECRET', 'expiresIn: "2h" });\n}'))}
+{codigo(extracto(AUTH_JS, 'function requireAdminForWrites', '  });\n}'))}
 <h2>Anexo D. Referencias</h2>
 <ul>
 <li>Ley 19.628 sobre protección de la vida privada; Ley 21.719 que regula la protección y el tratamiento de los datos personales; Ley 21.459 sobre delitos informáticos; Ley 20.422 sobre igualdad de oportunidades e inclusión de personas con discapacidad.</li>

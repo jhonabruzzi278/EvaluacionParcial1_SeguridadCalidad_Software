@@ -1,0 +1,90 @@
+# Auditoría de cumplimiento de la rúbrica del ET
+
+Se contrastó cada indicador de las pautas (`Pautas/ET_Pauta_Encargo_384771413.pdf` y `Pautas/ET_Pauta_Presentacion_384771418.pdf`) con el borrador del informe (`Informe/ET_003V_GRUPO_X_BORRADOR.pdf`, 31 páginas), la presentación (`Presentacion/ET_Presentacion_Atlas.pptx`, 13 láminas) y el documento de defensa.
+
+**Escala usada:** *Cumple* = el contenido cubre todos los aspectos del nivel «Muy buen desempeño». *Cumple con reserva* = cubierto, pero con un punto que depende de material que aún no está en el repo. *Pendiente* = no se puede cubrir todavía.
+Esta auditoría mide cobertura de la rúbrica, no predice la nota: la evaluación de la presentación es individual y depende de la exposición y las respuestas.
+
+## 1. Aspectos formales del informe
+
+| Requisito de la pauta | Estado | Verificación |
+|---|---|---|
+| Títulos en Arial 14 | Cumple | Medido en el PDF: todos los títulos y subtítulos a 14 pt, fuente Arial |
+| Cuerpo en Arial 11, interlineado 1,5 | Cumple | Texto corrido a 11 pt con interlineado 1,5. Las tablas están a 10 pt con interlineado 1,25 para mantenerlas legibles; es la única excepción |
+| Márgenes normales | Cumple | 2,54 cm en A4 |
+| Portada: nombre completo de cada integrante, carrera, sección, docente, fecha | Cumple con reserva | Están los cinco datos, pero **faltan los apellidos completos** de los tres integrantes |
+| Lenguaje formal técnico | Cumple | Redacción en tercera persona, términos normativos y de ingeniería de software |
+| Formato PDF `ET_SECCION_GRUPO_X.pdf` | Cumple con reserva | El generador produce `ET_003V_GRUPO_X.pdf` con `ET_FINAL=1`; **falta el número de grupo** |
+| Entrega en AVA, apartado «examen transversal» | Pendiente | Acción del equipo, hasta el 17-dic 23:59 |
+
+## 2. Los 9 apartados obligatorios del informe
+
+| # | Apartado exigido | Dónde | Estado |
+|---|---|---|---|
+| 1 | Introducción y contexto (empresa, objetivos, arquitectura) | §1, p. 3–6 | Cumple con reserva: falta la arquitectura actualizada del ERS del ET |
+| 2 | Clasificación de requerimientos (funcionales, no funcionales, seguridad, normativos) | §2, p. 6–7 | Cumple con reserva: clasificados los 42 del ERS vigente; faltan los nuevos del ERS del ET |
+| 3 | Ajustes del plan (estrategia, tipos de prueba, criterios de aceptación, herramientas) | §3, p. 7–11 | Cumple con reserva: falta reajustar con las funcionalidades nuevas |
+| 4 | Diseño de casos (entradas, salidas esperadas, resultados), casos **nuevos** | §4, p. 11–16 | Cumple con reserva: 3 casos nuevos diseñados y ejecutados (PT-NEW-001 a 003) y 9 casos del plan actualizados; faltan los de las funcionalidades nuevas |
+| 5 | Ejecución (pruebas diseñadas y automatizadas, registro de resultados) | §5, p. 16–18 | Cumple con reserva: ejecutado sobre la versión corregida del equipo, no sobre `CodigoFuenteETA` |
+| 6 | Resultados, evidencias y capturas (análisis de hallazgos) | §6, p. 18–24 | Cumple: resultados por caso, 7 figuras, herramientas, rendimiento, interfaz e incidentes |
+| 7 | Propuesta de mejora | §7, p. 24–27 | Cumple: 12 mejoras priorizadas con norma y plan de mantenimiento |
+| 8 | Conclusiones sobre calidad, seguridad y cumplimiento normativo | §8, p. 27–28 | Cumple con reserva: debe revisarse con los resultados sobre `CodigoFuenteETA` |
+| 9 | Anexos (referencias, fragmentos de código, evidencias) | §9, p. 28–31 | Cumple: matriz de 33 casos, reproducción, 2 fragmentos de código, referencias y evidencias |
+
+## 3. Indicadores del informe (grupal, 8 %)
+
+| IE | Peso | Qué exige el nivel «Muy buen desempeño» | Evidencia en el informe | Estado |
+|---|---|---|---|---|
+| IE1 | 12 % | Identificar con claridad y precisión el cumplimiento legal y normativo, explicando su rol en el proceso de desarrollo, con ejemplos pertinentes | §1.3 (p. 4–5): tabla de 6 normas con ejemplo en Atlas y tabla del cumplimiento **en cada fase del ciclo de vida**; §2.1 requerimientos con fundamento normativo | Cumple |
+| IE3 | 14 % | Importancia de la calidad, la seguridad y el cumplimiento legal, con ejemplos y lenguaje técnico | §1.3 (p. 5): relación calidad → vulnerabilidad → incumplimiento legal con el caso del control de roles; modelo ISO/IEC 25010 | Cumple |
+| IE5 | 19 % | Clasificar y describir **todos** los tipos de prueba, justificando propósito y aplicación | §3.2 (p. 7–8): clasificación por objetivo, técnica, ejecución y nivel; tabla de 9 tipos con propósito, origen, casos y herramienta | Cumple |
+| IE7 | **24 %** | Plan con introducción, alcance, objetivos, estrategia, recursos y cronograma, con coherencia y vinculación a requerimientos y normas | §3.1 (introducción, alcance, objetivos, estrategia, cobertura 42/42), §3.4 criterios, §3.5 recursos y cronograma, §3.6 reajustes, Anexo A (trazabilidad) | Cumple con reserva: reajuste con el ERS del ET pendiente |
+| IE9 | 19 % | Enfoques y herramientas de seguridad, función en la detección de vulnerabilidades, con ejemplos | §3.3 (p. 9): 7 herramientas con enfoque, qué detecta, **ejemplo real en Atlas** y norma; §6.3 resultados; Figuras 5 y 6 | Cumple |
+| IE11 | 12 % | Analizar planes de mantenimiento relacionados con la continuidad de calidad, seguridad y cumplimiento en el ciclo de vida | §7.2 (p. 25–27): 5 tipos con frecuencia, control y estándar; análisis por dimensión; fases del ciclo de vida; roles; evaluación de fortalezas y limitaciones | Cumple con reserva: plazos, RPO y RTO son propuestas del equipo |
+
+## 4. Contenidos obligatorios de la presentación
+
+| # | Contenido exigido | Láminas | Orador | Minutos |
+|---|---|---|---|---|
+| 1 | Introducción | 1–2 | Integrante 1 | 0:00–1:15 |
+| 2 | Reajustes en la estrategia y enfoque del plan | 3 | Integrante 1 | 1:15–3:15 |
+| 3 | Reajustes de las pruebas efectuadas | 4–7 | Integrante 2 | 3:15–7:40 |
+| 4 | Incidentes funcionales, no funcionales, normativos y legales | 8–9 | Integrante 3 | 7:40–8:55 |
+| 5 | Resumen de las propuestas de mejora | 10–11 | Integrante 3 | 8:55–9:45 |
+| 6 | Conclusión de calidad, seguridad y cumplimiento normativo | 12 | Integrante 3 | 9:45–10:00 |
+
+La lámina 13 es la ronda de 5 minutos de preguntas. Duración total de la exposición: 10 minutos, el máximo permitido; los tres integrantes hablan.
+
+## 5. Indicadores de la presentación (individual, 32 %)
+
+| IE | Peso | Qué exige | Dónde se cubre | Estado |
+|---|---|---|---|---|
+| IE2 | 12 % | Rol de la calidad en el desarrollo, relación con el éxito del proyecto, ejemplos y lenguaje técnico | Lámina 2 y notas; documento de defensa, preguntas 1 a 3 | Cumple |
+| IE4 | 14 % | Estrategia de pruebas con justificación de seguridad y normativa, con ejemplos | Lámina 3 (antes/ahora, por qué seguridad primero) y preguntas 4 a 6 | Cumple |
+| IE6 | 19 % | Tipos de prueba, su **origen** e **impacto**, con ejemplos | Lámina 4 (tabla con origen, impacto y ejemplo en Atlas) y preguntas 7 a 10 | Cumple |
+| IE8 | **24 %** | Proceso de ejecución con lógica, secuencia y **trazabilidad** con los requerimientos | Láminas 7 y 8 (cadena requerimiento → caso → ejecución → evidencia → incidente) y tabla de trazabilidad del documento de defensa | Cumple |
+| IE10 | 19 % | Enfoques y herramientas de seguridad: finalidad y relevancia | Láminas 5 y 6 (SAST, DAST, SCA, secretos, carga; diagrama del pipeline) y preguntas 15 a 18 | Cumple |
+| IE12 | 12 % | Elementos del plan de mantenimiento relacionados con estándares y buenas prácticas | **Lámina 11 dedicada** (5 tipos con estándar) y preguntas sobre mantenimiento | Cumple con reserva: son plazos propuestos |
+
+Lo que la rúbrica premia en la presentación y que el material no puede asegurar por sí solo: fluidez, dominio sin leer, ejemplos propios y respuestas a preguntas de cualquier parte. Eso se prepara con ensayo.
+
+## 6. Qué se corrigió durante esta auditoría
+
+- Se agregó el análisis del cumplimiento por fase del ciclo de vida y la importancia de calidad, seguridad y cumplimiento (IE1, IE3).
+- Se agregó la clasificación de las pruebas por objetivo, técnica, ejecución y nivel (IE5), y una introducción y vinculación con los requerimientos al plan (IE7).
+- La tabla de herramientas ahora incluye un ejemplo real de Atlas por herramienta (IE9).
+- Se diseñaron y ejecutaron 3 **casos nuevos** (la pauta pide «nuevos casos»): migración de contraseñas, JWT_SECRET obligatorio y contenedores sin root; los 3 aprobados.
+- El plan de mantenimiento pasó de una tabla a un análisis con dimensiones, fases del ciclo de vida, roles y evaluación (IE11), y tiene una lámina propia (IE12).
+- Se agregaron fragmentos de código reales a los anexos y las mejoras M11 (pruebas unitarias) y M12 (encadenar la publicación al gate).
+- **Se corrigió una afirmación incorrecta:** el gate no bloquea hoy la publicación de imágenes, porque `ci-cd.yml` es independiente de `devsecops.yml`. Informe, diagrama, presentación y defensa lo dicen ahora con exactitud.
+
+## 7. Brechas que siguen abiertas
+
+| Brecha | Impacto en la rúbrica | Qué hace falta |
+|---|---|---|
+| ERS nuevo del ET | IE1, IE7 y los apartados 1, 2, 3 y 4 | Subirlo al repo; completar los 6 recuadros PENDIENTE |
+| `CodigoFuenteETA.zip` | Apartados 4, 5, 6 y 8; IE8 | Levantarlo con la guía Docker y repetir la ejecución; las cifras se regeneran solas |
+| Apellidos completos y número de grupo | Aspectos formales | Datos del equipo |
+| SonarQube no repetido; PT-USAB-002, 003 y PT-COMP-002 sin ejecutar | Apartado 6 | Opcional; están declarados como limitaciones |
+| Pruebas con adultos mayores reales | PT-USAB-001 queda «no evaluado» en un criterio | No disponible; declarado |
+| Ensayo cronometrado con los tres | IE2 a IE12 (nota individual) | 10 min + 5 min de preguntas, con cronómetro |

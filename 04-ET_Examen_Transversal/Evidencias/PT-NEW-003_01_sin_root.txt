@@ -1,0 +1,18 @@
+Caso: PT-NEW-003 — Los contenedores no se ejecutan como root
+Requerimiento(s): NFR-SEG-4 (mínimo privilegio); ISO 27001 A.8.2
+Tipo: Seguridad (configuración de contenedores)
+Inicio: 2026-12-11 10:13:39   Fin: 2026-12-11 10:13:41
+Entorno: Docker local (atlas-backend/atlas-frontend/atlas-postgres), datos ficticios
+
+1) atlas-backend: id -u = 1000 (usuario node)
+2) atlas-frontend: id -u = 101 (usuario nginx)
+3) Puertos en escucha del frontend:
+     Active Internet connections (only servers)
+     Proto Recv-Q Send-Q Local Address           Foreign Address         State       
+     tcp        0      0 0.0.0.0:8080            0.0.0.0:*               LISTEN      
+     tcp        0      0 127.0.0.11:40873        0.0.0.0:*               LISTEN
+  [CUMPLE] El backend no se ejecuta como root (uid ≠ 0) — uid 1000
+  [CUMPLE] El frontend (nginx) no se ejecuta como root (uid ≠ 0) — uid 101
+  [CUMPLE] nginx escucha en un puerto no privilegiado (8080), no en 80 — puertos: 0.0.0.0:8080 127.0.0.11:40873
+
+VEREDICTO: Aprobado  (3/3 criterios cumplidos)

@@ -1,0 +1,23 @@
+Caso: PT-NEW-001 — Migración de contraseñas legadas a bcrypt al arrancar
+Requerimiento(s): NFR-SEG-2; corrección de INC-02
+Tipo: Seguridad (regresión / migración)
+Inicio: 2026-12-11 10:12:53   Fin: 2026-12-11 10:13:05
+Entorno: Docker local (atlas-backend/atlas-frontend/atlas-postgres), datos ficticios
+
+1) Se inserta un usuario ficticio con la contraseña en texto plano (estado de las bases anteriores a la corrección)
+   4
+INSERT 0 1
+   contrasena_hash antes del reinicio: Legado#Plano-2026
+2) Se reinicia el backend (docker restart atlas-backend) y se espera a que responda
+   API disponible tras el reinicio: True
+3) contrasena_hash después del reinicio: $2b$12$DX9fbE5OZRD6x… (60 caracteres)
+   Registro del backend: Migradas 1 contraseña(s) a bcrypt
+Migradas 1 contraseña(s) a bcrypt
+  [CUMPLE] El backend vuelve a estar disponible tras el reinicio
+  [CUMPLE] La contraseña en texto plano se convierte en un hash bcrypt ($2a$/$2b$/$2y$) — prefijo: $2b$
+  [CUMPLE] La migración es idempotente: el hash ya existente del administrador no cambia — hash del administrador idéntico antes y después
+4) Inicio de sesión con la contraseña original tras la migración -> HTTP 200
+  [CUMPLE] El usuario migrado inicia sesión con su contraseña original — HTTP 200
+5) Limpieza: DELETE 1
+
+VEREDICTO: Aprobado  (4/4 criterios cumplidos)

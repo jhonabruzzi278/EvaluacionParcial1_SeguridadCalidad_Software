@@ -41,12 +41,14 @@ def convert(md):
             out.append(f'<h{len(m.group(1))}>{inline(m.group(2))}</h{len(m.group(1))}>')
         elif re.match(r'\s*- ', l) or re.match(r'\d+\. ', l):
             tag = 'ul' if l.lstrip().startswith('- ') else 'ol'
+            inicio = re.match(r'(\d+)\. ', l)
+            attr = f' start="{inicio.group(1)}"' if inicio else ''
             items = []
             while i < len(lines) and (re.match(r'\s*- ', lines[i]) or re.match(r'\d+\. ', lines[i])):
                 t = re.sub(r'^\s*(- |\d+\. )', '', lines[i])
                 items.append('<li>' + inline(re.sub(r'^\[( |x)\] ', lambda mm: '☐ ' if mm.group(1) == ' ' else '☑ ', t)) + '</li>')
                 i += 1
-            out.append(f'<{tag}>' + ''.join(items) + f'</{tag}>')
+            out.append(f'<{tag}{attr}>' + ''.join(items) + f'</{tag}>')
             continue
         elif l.strip():
             out.append(f'<p>{inline(l)}</p>')

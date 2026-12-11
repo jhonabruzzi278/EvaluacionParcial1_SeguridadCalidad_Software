@@ -85,6 +85,22 @@ def caja(slide, x, y, w, h, titulo, cuerpo, fill=LIGHT, tcolor=TEAL, size=15):
     return s
 
 
+def tabla_ppt(s, filas, x, y, w, h, anchos, size=14):
+    tb = s.shapes.add_table(len(filas), len(filas[0]), Inches(x), Inches(y), Inches(w), Inches(h)).table
+    for c, a in enumerate(anchos):
+        tb.columns[c].width = Inches(a)
+    for r, f in enumerate(filas):
+        for c, v in enumerate(f):
+            cell = tb.cell(r, c)
+            cell.text = v
+            for p in cell.text_frame.paragraphs:
+                for run in p.runs:
+                    run.font.size, run.font.name, run.font.bold = Pt(size), 'Arial', r == 0
+                    run.font.color.rgb = WHITE if r == 0 else DARK
+            cell.fill.solid()
+            cell.fill.fore_color.rgb = TEAL if r == 0 else (LIGHT if r % 2 else WHITE)
+
+
 def slide(titulo, bloque, orador, notas, min_ini=None):
     global N_SLIDES
     N_SLIDES += 1
@@ -126,7 +142,7 @@ bullets(s, 0.6, 1.4, 6.3, 5.4, [
     'Acceso desde PC, tablet y móvil; usuarios adultos mayores',
     'Arquitectura: React + nginx · API Node/Express · PostgreSQL · Docker Compose',
     'Esta iteración: versión con correcciones y controles automatizados'], size=19)
-caja(s, 7.3, 1.5, 5.5, 2.5, 'Calidad (ISO/IEC 25010)', ['Seguridad, fiabilidad, eficiencia, usabilidad, compatibilidad y mantenibilidad: se verifican en todo el ciclo de vida.'], size=18)
+caja(s, 7.3, 1.5, 5.5, 2.5, 'Calidad (ISO/IEC 25010)', ['Seguridad, fiabilidad, eficiencia, usabilidad, compatibilidad y mantenibilidad: se verifican en todo el ciclo de vida.', 'Éxito del proyecto: menos retrabajo, confianza de las pymes y sin sanciones.'], size=18)
 caja(s, 7.3, 4.2, 5.5, 2.5, 'Cumplimiento legal como parte del proceso', ['Ley 19.628 (art. 11) · Ley 21.719 · Ley 21.459 · Ley 20.422', 'Ej.: contraseñas en texto plano = incumplir el deber de cuidado.'], size=18)
 
 # ------------------------------------------------------------------ 3 estrategia
@@ -140,7 +156,7 @@ caja(s, 8.9, 1.4, 3.9, 2.55, 'Por qué seguridad primero', ['Datos personales y 
 bullets(s, 0.6, 4.3, 12.2, 2.6, [
     'Estrategia basada en riesgo: P1 = riesgos que comprometen datos personales',
     'Combina SAST + SCA + secretos (código) con DAST + API + carga (sistema en ejecución)',
-    'Criterio de salida automatizado: si un caso P1 falla, se bloquea la liberación',
+    'Criterio de salida automatizado: si un caso P1 falla, el gate rechaza el cambio',
     'Cada caso se vincula a un requerimiento del ERS y a una norma'], size=18)
 
 # ------------------------------------------------------------------ 4 tipos de prueba
@@ -148,26 +164,14 @@ s = slide('3. Reajustes de las pruebas: tipos, origen e impacto', 'Pruebas', 'In
           '[3:15–5:00] Para cada tipo: de dónde sale (origen) y qué pasa si falla (impacto). Funcional: RF del ERS; impacto: el usuario no puede operar. Seguridad: NFR-SEG, RB y OWASP; impacto: fuga de datos '
           'personales y sanciones. Rendimiento: NFR-PERF; impacto: pérdida de usuarios; vimos p95 de 4 s frente a 300 ms. Usabilidad: NFR-USAB y Ley 20.422; impacto: se excluye a adultos mayores. '
           'Disponibilidad: NFR-DIS; impacto: pérdida de datos sin respaldo. Regresión: incidentes de EP3; impacto: reintroducir fallas ya corregidas. Distinguir hallazgo estático (hipótesis) de vulnerabilidad confirmada (prueba dinámica).')
-filas = [('Tipo', 'Origen', 'Impacto si falla'),
-         ('Funcional', 'RF-1.1 a 6.1, RB-1 y RB-3', 'El usuario no puede operar'),
-         ('Seguridad (SAST/DAST)', 'NFR-SEG, RB-2/4, OWASP', 'Fuga de datos y sanciones legales'),
-         ('Regresión', 'Incidentes INC-01 a 12', 'Reaparecen fallas corregidas'),
-         ('Rendimiento', 'NFR-PERF-1 y 3', 'Lentitud y caídas (p95 4 s vs 300 ms)'),
-         ('Usabilidad / accesibilidad', 'NFR-USAB, Ley 20.422', 'Se excluye a adultos mayores'),
-         ('Disponibilidad / recuperación', 'NFR-DIS, NFR-SEG-7', 'Pérdida de datos sin respaldo')]
-tb = s.shapes.add_table(len(filas), 3, Inches(0.6), Inches(1.45), Inches(12.1), Inches(4.4)).table
-for c, w in enumerate((3.4, 4.1, 4.6)):
-    tb.columns[c].width = Inches(w)
-for r, f in enumerate(filas):
-    for c, v in enumerate(f):
-        cell = tb.cell(r, c)
-        cell.text = v
-        for p in cell.text_frame.paragraphs:
-            for run in p.runs:
-                run.font.size, run.font.name, run.font.bold = Pt(17), 'Arial', r == 0
-                run.font.color.rgb = WHITE if r == 0 else DARK
-        cell.fill.solid()
-        cell.fill.fore_color.rgb = TEAL if r == 0 else (LIGHT if r % 2 else WHITE)
+filas = [('Tipo', 'Origen', 'Impacto si falla', 'Ejemplo en Atlas'),
+         ('Funcional', 'RF-1.1 a 6.1, RB-1 y RB-3', 'El usuario no puede operar', 'Se acepta un .exe de 30 MB'),
+         ('Seguridad (SAST/DAST)', 'NFR-SEG, RB-2/4, OWASP', 'Fuga de datos y sanciones', 'Editor creaba administradores'),
+         ('Regresión', 'Incidentes INC-01 a 12', 'Reaparecen fallas corregidas', 'Gate con los 4 casos P1'),
+         ('Rendimiento', 'NFR-PERF-1 y 3', 'Lentitud y caídas', 'p95 4 s vs 300 ms'),
+         ('Usabilidad / accesibilidad', 'NFR-USAB, Ley 20.422', 'Se excluye a adultos mayores', 'Lighthouse 89; menú móvil'),
+         ('Disponibilidad / recuperación', 'NFR-DIS, NFR-SEG-7', 'Pérdida de datos', 'Sin política de respaldo')]
+tabla_ppt(s, filas, 0.5, 1.45, 12.3, 4.4, (2.9, 3.1, 3.2, 3.1), size=15)
 txt(s, 0.6, 6.15, 12.1, 0.8, 'Un hallazgo estático es una hipótesis; la prueba dinámica lo confirma o lo descarta.', 17, True, TEAL)
 
 # ------------------------------------------------------------------ 5 herramientas
@@ -185,10 +189,10 @@ txt(s, 0.6, 5.5, 12.1, 1.2, 'Los enfoques se complementan: el SAST ve el código
 # ------------------------------------------------------------------ 6 diagrama
 s = slide('Controles de seguridad automatizados en el ciclo de desarrollo', 'Pruebas', 'Integrante 2',
           '[6:00–6:40] El pipeline ejecuta, en cada cambio, secretos, SAST, SCA, entorno efímero, pruebas de API, DAST, carga y finalmente el gate. Cada etapa verifica una norma. '
-          'Si un caso P1 no pasa, se bloquea la publicación de las imágenes. Está definido en GitHub Actions (ci-cd.yml y devsecops.yml) y como script local que mide el tiempo de cada etapa.')
+          'Si un caso P1 no pasa, el job falla y el cambio queda rechazado (código de salida 1); hoy la publicación de imágenes no depende del gate y encadenarla es la mejora M12. Está definido en GitHub Actions (ci-cd.yml y devsecops.yml) y como script local que mide el tiempo de cada etapa.')
 img = HERE.parent / 'Informe/img/diagrama_controles_automatizados.png'
 s.shapes.add_picture(str(img), Inches(0.7), Inches(1.4), width=Inches(11.9))
-txt(s, 0.7, 6.0, 12, 0.9, 'Mismo flujo en GitHub Actions y en el script local; cada etapa cita la norma que verifica.', 17, True, TEAL)
+txt(s, 0.7, 6.0, 12, 0.9, 'Mismo flujo en GitHub Actions y en el script local; el gate rechaza el cambio si falla un caso P1.', 17, True, TEAL)
 
 # ------------------------------------------------------------------ 7 ejecución y trazabilidad
 s = slide('Ejecución de pruebas y trazabilidad con los requerimientos', 'Pruebas', 'Integrante 2',
@@ -201,14 +205,16 @@ for i, (t, b) in enumerate(pasos):
     caja(s, 0.5 + i * 2.5, 1.7, 2.3, 2.2, t, b.split('\n'), size=17)
     if i < 4:
         txt(s, 2.78 + i * 2.5, 2.4, 0.3, 0.6, '→', 26, True, TEAL)
-bullets(s, 0.6, 4.4, 12.1, 2.5, [
+bullets(s, 0.6, 4.2, 12.1, 2.8, [
+    'Secuencia: levantar con Docker → reiniciar a datos semilla → ejecutar API, k6 y escáneres → consolidar → gate → incidentes',
     'Cada caso: requerimiento → entrada → resultado esperado → resultado obtenido → evidencia',
     'Se informan también los casos fallidos (p. ej. PT-SEG-003: sin TLS ni redirección HTTPS)',
-    'Reinicio a datos semilla entre tandas; datos ficticios y solo entorno local (Ley 21.459)'], size=18)
+    '3 casos nuevos (migración de contraseñas, JWT_SECRET obligatorio, contenedores sin root): 3 aprobados',
+    'Datos ficticios y solo entorno local (Ley 21.459)'], size=17)
 
 # ------------------------------------------------------------------ 8 resultados
 s = slide('Resultados de la ejecución: EP3 frente a ET', 'Incidentes', 'Integrante 3',
-          f'[7:40–8:20] De 30 casos: EP3 {cnt(O, "Aprobado")} aprobados, {cnt(O, "Fallido")} fallidos y {cnt(O, "No ejecutado")} no ejecutados; ET {cnt(N, "Aprobado")}, {cnt(N, "Fallido")} y {cnt(N, "No ejecutado")}. '
+          f'[7:40–8:15] De 30 casos: EP3 {cnt(O, "Aprobado")} aprobados, {cnt(O, "Fallido")} fallidos y {cnt(O, "No ejecutado")} no ejecutados; ET {cnt(N, "Aprobado")}, {cnt(N, "Fallido")} y {cnt(N, "No ejecutado")}. '
           'Los 4 críticos (SEG-001, 002, 008 y 009) pasaron a Aprobado y el gate resulta APROBADO. Los 3 casos de interfaz se ejecutaron y siguen fallando. Aclarar que 3 casos no se ejecutaron porque requieren personas (USAB-002 y 003) u otros navegadores (COMP-002). '
           'No se esconde: no ejecutado no es aprobado.')
 cd = CategoryChartData()
@@ -230,12 +236,12 @@ pl.series[0].format.fill.solid()
 pl.series[0].format.fill.fore_color.rgb = RGBColor(0x94, 0xA3, 0xB8)
 pl.series[1].format.fill.solid()
 pl.series[1].format.fill.fore_color.rgb = TEAL
-caja(s, 8.2, 1.5, 4.6, 2.3, 'Gate de liberación', ['Antes: RECHAZADO (4 críticos)', 'Ahora: APROBADO', 'SEG-001, 002, 008 y 009 → Aprobado'], size=18)
+caja(s, 8.2, 1.5, 4.6, 2.3, 'Gate de liberación', ['Antes: RECHAZADO (4 críticos)', 'Ahora: APROBADO', 'SEG-001, 002, 008 y 009 → Aprobado', '+3 casos nuevos aprobados'], size=17)
 caja(s, 8.2, 4.0, 4.6, 2.7, 'No ejecutados (3)', ['USAB-002 y 003: requieren personas', 'COMP-002: otros navegadores', 'No ejecutado ≠ aprobado'], size=18)
 
 # ------------------------------------------------------------------ 9 incidentes
 s = slide('4. Incidentes funcionales, no funcionales, normativos y legales', 'Incidentes', 'Integrante 3',
-          '[8:20–9:10] Agrupar por tipo. Cerrados: los 4 críticos (INC-01 a 04) y las credenciales por defecto (INC-08). Abiertos funcionales: archivos sin validación y guardados en la BD (INC-06), sin paginación y borrado físico (INC-09), '
+          '[8:15–8:55] Agrupar por tipo. Cerrados: los 4 críticos (INC-01 a 04) y las credenciales por defecto (INC-08). Abiertos funcionales: archivos sin validación y guardados en la BD (INC-06), sin paginación y borrado físico (INC-09), '
           'auditoría sin registrar descargas (INC-05 parcial). No funcional: retardo artificial de 4 s (INC-07). Normativos y legales: datos bancarios legibles en la BD y sin TLS (Ley 19.628 art. 11), sin política de privacidad (art. 4), accesibilidad insuficiente (Ley 20.422). '
           'Nuevo: ZAP reporta nginx con vulnerabilidades conocidas; se contrasta con el aviso del proveedor.')
 caja(s, 0.5, 1.4, 3.0, 5.3, 'Funcionales', ['INC-06 archivos sin validar; binarios en la BD', 'INC-09 sin paginación; borrado físico', 'INC-05 descargas sin auditar (parcial)', 'Sin cierre de sesión en servidor'], size=17)
@@ -243,41 +249,41 @@ caja(s, 3.65, 1.4, 3.0, 5.3, 'No funcionales', ['INC-07 retardo artificial: p95 
 caja(s, 6.8, 1.4, 3.0, 5.3, 'Seguridad', ['Cerrados: INC-01 a 04 y INC-08', 'Abiertos: sin TLS, cabeceras, CORS abierto, X-Powered-By', 'Nuevo: nginx con CVE (ZAP)'], size=17)
 caja(s, 9.95, 1.4, 2.9, 5.3, 'Normativos y legales', ['Datos bancarios legibles y sin TLS: Ley 19.628 art. 11', 'Sin política de privacidad: art. 4', 'Accesibilidad insuficiente: Ley 20.422'], size=17)
 
-# ------------------------------------------------------------------ 10 mejoras + mantenimiento
-s = slide('5. Propuestas de mejora y plan de mantenimiento', 'Mejoras', 'Integrante 3',
-          '[9:10–9:50] Mejoras priorizadas: M1 TLS y HSTS; M2 cifrar datos bancarios en reposo; M3 cabeceras de seguridad y CORS restringido; M4 validar archivos y sacarlos de la BD; M5 quitar el retardo de 4 s. '
-          'Plan de mantenimiento según ISO/IEC 14764: correctivo (críticos en 48 h con caso de regresión), preventivo (Dependabot semanal, escaneos en cada push, rotación de secretos), adaptativo (cambios normativos como la Ley 21.719) '
-          'y perfectivo (rendimiento y accesibilidad), más respaldo diario con prueba de restauración mensual (ISO 27001 A.8.13). Se vigila con métricas: tiempo de remediación y vulnerabilidades abiertas.')
-filas = [('#', 'Mejora', 'Norma'),
-         ('M1', 'TLS 1.2+, redirección HTTPS y HSTS', 'Ley 19.628; OWASP A02'),
-         ('M2', 'Cifrar datos bancarios en reposo', 'Ley 19.628; Ley 21.719'),
-         ('M3', 'Cabeceras de seguridad y CORS restringido', 'OWASP A05'),
-         ('M4', 'Validar archivos y sacarlos de la BD', 'RF-5.2, 5.3'),
-         ('M5', 'Eliminar el retardo de 4 s', 'ISO/IEC 25010')]
-tb = s.shapes.add_table(len(filas), 3, Inches(0.5), Inches(1.4), Inches(6.9), Inches(3.4)).table
-for c, w in enumerate((0.7, 3.8, 2.4)):
-    tb.columns[c].width = Inches(w)
-for r, f in enumerate(filas):
-    for c, v in enumerate(f):
-        cell = tb.cell(r, c)
-        cell.text = v
-        for p in cell.text_frame.paragraphs:
-            for run in p.runs:
-                run.font.size, run.font.name, run.font.bold = Pt(13), 'Arial', r == 0
-                run.font.color.rgb = WHITE if r == 0 else DARK
-        cell.fill.solid()
-        cell.fill.fore_color.rgb = TEAL if r == 0 else (LIGHT if r % 2 else WHITE)
-caja(s, 7.7, 1.4, 5.1, 5.4, 'Plan de mantenimiento (ISO/IEC 14764)', [
-    'Correctivo: críticos en 48 h, con caso de regresión',
-    'Preventivo: Dependabot semanal; Gitleaks, Semgrep y Trivy en cada push; rotación de secretos',
-    'Adaptativo: cambios normativos (Ley 21.719), versiones de Node y navegadores',
-    'Perfectivo: rendimiento y accesibilidad con k6 y axe',
-    'Continuidad: respaldo diario y restauración probada cada mes (ISO 27001 A.8.13)'], size=14)
-txt(s, 0.5, 5.1, 6.9, 1.7, 'Métricas: tiempo de remediación, vulnerabilidades abiertas por severidad, % de casos aprobados y resultado de la prueba de restauración.', 15, True, TEAL)
+# ------------------------------------------------------------------ 10 mejoras
+s = slide('5. Propuestas de mejora', 'Mejoras', 'Integrante 3',
+          '[8:55–9:20] Mejoras priorizadas con su norma: M1 TLS y HSTS; M2 cifrar datos bancarios en reposo; M3 cabeceras de seguridad y CORS restringido; M4 validar archivos y sacarlos de la BD; M5 quitar el retardo de 4 s; '
+          'M11 incorporar pruebas unitarias (Atlas no tiene) y M12 encadenar la publicación de imágenes al gate, que hoy no depende de él. Prioridad alta: M1 a M5. Cada una se vincula a un incidente y a una norma.')
+filas = [('#', 'Mejora', 'Incidente', 'Norma', 'Prioridad'),
+         ('M1', 'TLS 1.2+, redirección HTTPS y HSTS', 'PT-SEG-003', 'Ley 19.628; OWASP A02', 'Alta'),
+         ('M2', 'Cifrar datos bancarios en reposo', 'PT-SEG-004', 'Ley 19.628; Ley 21.719', 'Alta'),
+         ('M3', 'Cabeceras de seguridad y CORS restringido', 'PT-SEG-005; ZAP', 'OWASP A05', 'Alta'),
+         ('M4', 'Validar archivos y sacarlos de la BD', 'INC-06', 'RF-5.2 y 5.3', 'Alta'),
+         ('M5', 'Eliminar el retardo artificial de 4 s', 'INC-07', 'ISO/IEC 25010', 'Alta'),
+         ('M11', 'Pruebas unitarias e integración en el repositorio y en CI', 'Sin pruebas', 'ISO/IEC 25010; ISO 27001 A.8.29', 'Media'),
+         ('M12', 'Encadenar la publicación de imágenes al gate', 'Gate sin efecto en CD', 'ISO 27001 A.8.32', 'Media')]
+tabla_ppt(s, filas, 0.5, 1.4, 12.3, 5.0, (0.8, 4.5, 2.4, 3.2, 1.4), size=15)
+txt(s, 0.5, 6.45, 12.3, 0.5, 'Prioridad alta: resolver M1 a M5 antes de operar con datos reales.', 17, True, TEAL)
+
+# ------------------------------------------------------------------ 11 mantenimiento
+s = slide('Plan de mantenimiento: calidad, seguridad y cumplimiento en el tiempo', 'Mejoras', 'Integrante 3',
+          '[9:20–9:45] El mantenimiento preserva calidad, seguridad y cumplimiento durante todo el ciclo de vida. Cuatro tipos según ISO/IEC 14764: correctivo (críticos en 48 h, cada corrección con su caso de regresión), '
+          'preventivo (Dependabot semanal en npm, escaneos de secretos, SAST y SCA en cada push, rotación trimestral de secretos), adaptativo (cambios normativos como la Ley 21.719, versiones de Node y navegadores) y perfectivo '
+          '(rendimiento y accesibilidad con k6 y axe). Continuidad: respaldo diario y restauración probada cada mes, ISO 27001 A.8.13; objetivo propuesto RPO 24 h y RTO 2 h, coherente con 99,5 % de disponibilidad. '
+          'Se mide con el tiempo de remediación y las vulnerabilidades abiertas. Limitación honesta: son plazos propuestos por el equipo y Atlas aún no tiene pruebas unitarias.')
+filas = [('Tipo', 'Actividad', 'Estándar'),
+         ('Correctivo', 'Críticos en 48 h, graves en 7 días; cada corrección con su caso de regresión', 'ISO 27001 A.8.8; ISO/IEC 14764'),
+         ('Preventivo', 'Dependabot semanal; Gitleaks, Semgrep y Trivy en cada push; rotación de secretos', 'ISO 27001 A.8.8, A.8.28'),
+         ('Adaptativo', 'Cambios normativos (Ley 21.719), versiones de Node y navegadores', 'ISO 27001 A.8.32'),
+         ('Perfectivo', 'Rendimiento y accesibilidad medidos con k6, Lighthouse y axe', 'ISO/IEC 25010'),
+         ('Continuidad', 'Respaldo diario y restauración probada cada mes (RPO 24 h, RTO 2 h propuestos)', 'ISO 27001 A.8.13; NFR-DIS-1')]
+tabla_ppt(s, filas, 0.5, 1.35, 12.3, 3.5, (2.0, 6.9, 3.4), size=14)
+caja(s, 0.5, 5.05, 4.0, 1.85, 'Calidad', ['Regresión en cada cambio; % de casos aprobados y p95'], size=14)
+caja(s, 4.65, 5.05, 4.0, 1.85, 'Seguridad', ['Vulnerabilidades abiertas por severidad y tiempo de remediación'], size=14)
+caja(s, 8.8, 5.05, 4.0, 1.85, 'Cumplimiento', ['Revisión semestral del marco legal y restauración probada'], size=14)
 
 # ------------------------------------------------------------------ 11 conclusión
 s = slide('6. Conclusión: calidad, seguridad y cumplimiento normativo', 'Conclusión', 'Integrante 3',
-          '[9:50–10:00] Mensaje final: los 4 riesgos críticos están cerrados y verificados con regresión; el sistema aún no está listo para datos reales sin resolver TLS, cifrado en reposo y cabeceras. '
+          '[9:45–10:00] Mensaje final: los 4 riesgos críticos están cerrados y verificados con regresión; el sistema aún no está listo para datos reales sin resolver TLS, cifrado en reposo y cabeceras. '
           'Recomendación: liberación condicionada. La automatización permite repetir la verificación en cada cambio. Cerrar invitando a preguntas.')
 caja(s, 0.6, 1.5, 4.0, 3.6, 'Calidad', ['Casos aprobados: 7 → 11 de 30', 'Rendimiento aún incumple (4 s vs 300 ms)', 'Soporta 200 usuarios sin fallos'], size=19)
 caja(s, 4.75, 1.5, 4.0, 3.6, 'Seguridad', ['4 críticos cerrados y verificados', 'Gitleaks, Semgrep y Trivy sin hallazgos', 'Pendiente: TLS, cifrado, cabeceras'], size=19)

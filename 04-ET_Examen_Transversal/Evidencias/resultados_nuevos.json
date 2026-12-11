@@ -1,0 +1,87 @@
+{
+  "PT-NEW-001": {
+    "titulo": "Migración de contraseñas legadas a bcrypt al arrancar",
+    "req": "NFR-SEG-2; corrección de INC-02",
+    "tipo": "Seguridad (regresión / migración)",
+    "veredicto": "Aprobado",
+    "criterios": [
+      {
+        "texto": "El backend vuelve a estar disponible tras el reinicio",
+        "cumple": true,
+        "detalle": ""
+      },
+      {
+        "texto": "La contraseña en texto plano se convierte en un hash bcrypt ($2a$/$2b$/$2y$)",
+        "cumple": true,
+        "detalle": "prefijo: $2b$"
+      },
+      {
+        "texto": "La migración es idempotente: el hash ya existente del administrador no cambia",
+        "cumple": true,
+        "detalle": "hash del administrador idéntico antes y después"
+      },
+      {
+        "texto": "El usuario migrado inicia sesión con su contraseña original",
+        "cumple": true,
+        "detalle": "HTTP 200"
+      }
+    ],
+    "evidencia": "04-ET_Examen_Transversal/Evidencias/PT-NEW-001_01_migracion_contrasenas.txt",
+    "fecha": "2026-12-11 10:12"
+  },
+  "PT-NEW-002": {
+    "titulo": "El backend no arranca sin un JWT_SECRET robusto",
+    "req": "NFR-SEG-9; corrección de INC-04",
+    "tipo": "Seguridad (configuración)",
+    "veredicto": "Aprobado",
+    "criterios": [
+      {
+        "texto": "No arranca sin JWT_SECRET",
+        "cumple": true,
+        "detalle": "estado: exited 1"
+      },
+      {
+        "texto": "No arranca JWT_SECRET corto («corto»)",
+        "cumple": true,
+        "detalle": "estado: exited 1"
+      },
+      {
+        "texto": "No arranca JWT_SECRET prohibido de 36 caracteres («your-secret-key-change-in-production»)",
+        "cumple": true,
+        "detalle": "estado: exited 1"
+      },
+      {
+        "texto": "Sí arranca con JWT_SECRET robusto (64 caracteres hexadecimales)",
+        "cumple": true,
+        "detalle": "estado: running 0"
+      }
+    ],
+    "evidencia": "04-ET_Examen_Transversal/Evidencias/PT-NEW-002_01_jwt_secret_obligatorio.txt",
+    "fecha": "2026-12-11 10:13"
+  },
+  "PT-NEW-003": {
+    "titulo": "Los contenedores no se ejecutan como root",
+    "req": "NFR-SEG-4 (mínimo privilegio); ISO 27001 A.8.2",
+    "tipo": "Seguridad (configuración de contenedores)",
+    "veredicto": "Aprobado",
+    "criterios": [
+      {
+        "texto": "El backend no se ejecuta como root (uid ≠ 0)",
+        "cumple": true,
+        "detalle": "uid 1000"
+      },
+      {
+        "texto": "El frontend (nginx) no se ejecuta como root (uid ≠ 0)",
+        "cumple": true,
+        "detalle": "uid 101"
+      },
+      {
+        "texto": "nginx escucha en un puerto no privilegiado (8080), no en 80",
+        "cumple": true,
+        "detalle": "puertos: 0.0.0.0:8080 127.0.0.11:40873"
+      }
+    ],
+    "evidencia": "04-ET_Examen_Transversal/Evidencias/PT-NEW-003_01_sin_root.txt",
+    "fecha": "2026-12-11 10:13"
+  }
+}
