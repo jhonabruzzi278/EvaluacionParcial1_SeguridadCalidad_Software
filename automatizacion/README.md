@@ -24,7 +24,7 @@ cd .. && bash automatizacion/pipeline_local.sh
 ```
 
 Notas:
-- Si el backend no compila por falta de `package-lock.json`, levantar desde una copia como en EP3 (`03-Anexos/Herramientas/ejecucion/README.md`).
+- Si el backend no compila por falta de `package-lock.json`, levantar desde una copia como en EP3 (`00-Comun/Herramientas/ejecucion/README.md`).
 - Que Gitleaks, Semgrep o Trivy terminen con código ≠ 0 **es lo esperado**: significa que encontraron hallazgos. El gate final debe salir **RECHAZADO** mientras existan los 4 críticos.
 - Los casos de interfaz (`ejecutar_ui.py`, Lighthouse/axe) y de recuperación (`ejecutar_dis.py`) se corren aparte porque necesitan Chrome y reinician contenedores.
 

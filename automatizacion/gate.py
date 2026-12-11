@@ -4,7 +4,7 @@
 Lee resultados_ejecucion.json (generado por consolidar.py) y falla (exit 1) si algún caso
 que cubre un riesgo crítico (P1) no está Aprobado. Imprime un resumen para el log del pipeline.
 
-Uso: python3 gate.py 06-Evidencias/ejecucion/resultados_ejecucion.json
+Uso: python3 gate.py 02-EP3_Informe/Evidencias/ejecucion/resultados_ejecucion.json
 """
 import json
 import sys
@@ -39,4 +39,4 @@ def main(path):
 
 
 if __name__ == '__main__':
-    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else '06-Evidencias/ejecucion/resultados_ejecucion.json'))
+    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else '02-EP3_Informe/Evidencias/ejecucion/resultados_ejecucion.json'))

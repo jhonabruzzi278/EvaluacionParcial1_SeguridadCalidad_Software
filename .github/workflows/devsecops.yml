@@ -43,7 +43,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: semgrep, path: semgrep.json }
-      # SonarQube requiere un servidor: se ejecuta con 03-Anexos/Herramientas/sonarqube (ver README).
+      # SonarQube requiere un servidor: se ejecuta con 00-Comun/Herramientas/sonarqube (ver README).
 
   # 3 · SCA: dependencias e imagen — OWASP A06, ISO/IEC 27001 A.8.8 (vulnerabilidades técnicas)
   sca:
@@ -80,7 +80,7 @@ jobs:
 
       # 4a · Casos funcionales y de seguridad por API — Ley 19.628 art. 11, OWASP A01/A02/A07, RB-2, RB-4
       - name: Suite API (ejecutar_api.py)
-        run: python3 03-Anexos/Herramientas/ejecucion/ejecutar_api.py
+        run: python3 00-Comun/Herramientas/ejecucion/ejecutar_api.py
 
       # 4b · DAST pasivo — OWASP A05 (configuración insegura)
       - name: OWASP ZAP baseline (frontend y API)
@@ -95,16 +95,16 @@ jobs:
       - name: k6 (latencia CRUD)
         continue-on-error: true   # el resultado lo evalúa el gate final
         run: |
-          docker run --rm --network host -v "$PWD/03-Anexos/Herramientas/k6:/k6" grafana/k6 \
+          docker run --rm --network host -v "$PWD/00-Comun/Herramientas/k6:/k6" grafana/k6 \
             run -e API=$API --summary-export /k6/k6_summary.json /k6/crud_latencia.js
 
       - name: Consolidar resultados
         if: always()
-        run: python3 03-Anexos/Herramientas/ejecucion/consolidar.py
+        run: python3 00-Comun/Herramientas/ejecucion/consolidar.py
 
       # 5 · Gate de liberación — no se libera con incidentes críticos (criterio de salida del plan)
       - name: Gate de calidad y seguridad
-        run: python3 automatizacion/gate.py 06-Evidencias/ejecucion/resultados_ejecucion.json
+        run: python3 automatizacion/gate.py 02-EP3_Informe/Evidencias/ejecucion/resultados_ejecucion.json
 
       # 6 · Evidencia trazable — Ley 21.719 (responsabilidad), ISO/IEC 27001 A.8.15 (registros)
       - uses: actions/upload-artifact@v4
@@ -112,7 +112,7 @@ jobs:
         with:
           name: evidencias-ejecucion
           path: |
-            06-Evidencias/ejecucion/
+            02-EP3_Informe/Evidencias/ejecucion/
             zap/
-            03-Anexos/Herramientas/k6/k6_summary.json
+            00-Comun/Herramientas/k6/k6_summary.json
           retention-days: 90

@@ -38,17 +38,17 @@ etapa "3 SCA"       "Trivy"               "OWASP A06; ISO 27001 A.8.8" \
   docker run --rm -v "$REPO:/src" aquasec/trivy:latest fs --scanners vuln,misconfig --severity HIGH,CRITICAL \
   --format json -o /src/automatizacion/salida/trivy_fs.json /src/CodigoFuenteA
 etapa "4 API"       "ejecutar_api.py"     "Ley 19.628; OWASP A01/A02/A07" \
-  "$PY" "$PYREPO/03-Anexos/Herramientas/ejecucion/ejecutar_api.py"
+  "$PY" "$PYREPO/00-Comun/Herramientas/ejecucion/ejecutar_api.py"
 etapa "5 DAST"      "OWASP ZAP baseline"  "OWASP A05" \
   docker run --rm --network host -v "$OUT:/zap/wrk" zaproxy/zap-stable zap-baseline.py -t "$WEB" \
   -J zap_frontend.json -r zap_frontend.html -I
 etapa "6 Carga"     "k6"                  "ISO 25010 eficiencia; NFR-PERF-1" \
-  docker run --rm --network host -v "$REPO/03-Anexos/Herramientas/k6:/k6" grafana/k6 run -e API="$API" \
+  docker run --rm --network host -v "$REPO/00-Comun/Herramientas/k6:/k6" grafana/k6 run -e API="$API" \
   --summary-export /k6/k6_summary.json /k6/crud_latencia.js
 etapa "7 Consolidar" "consolidar.py"      "ISO 27001 A.8.15 (registros)" \
-  "$PY" "$PYREPO/03-Anexos/Herramientas/ejecucion/consolidar.py"
+  "$PY" "$PYREPO/00-Comun/Herramientas/ejecucion/consolidar.py"
 etapa "8 Gate"      "gate.py"             "Criterio de salida: sin críticos abiertos" \
-  "$PY" "$PYREPO/automatizacion/gate.py" "$PYREPO/06-Evidencias/ejecucion/resultados_ejecucion.json"
+  "$PY" "$PYREPO/automatizacion/gate.py" "$PYREPO/02-EP3_Informe/Evidencias/ejecucion/resultados_ejecucion.json"
 
 TOTAL=$(awk -F, 'NR>1{s+=$4} END{print s}' "$CSV")
 {
