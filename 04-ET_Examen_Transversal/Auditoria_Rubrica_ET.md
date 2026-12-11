@@ -21,15 +21,15 @@ Esta auditoría mide cobertura de la rúbrica, no predice la nota: la evaluació
 
 | # | Apartado exigido | Dónde | Estado |
 |---|---|---|---|
-| 1 | Introducción y contexto (empresa, objetivos, arquitectura) | §1, p. 3–6 | Cumple con reserva: falta la arquitectura actualizada del ERS del ET |
-| 2 | Clasificación de requerimientos (funcionales, no funcionales, seguridad, normativos) | §2, p. 6–7 | Cumple con reserva: clasificados los 42 del ERS vigente; faltan los nuevos del ERS del ET |
-| 3 | Ajustes del plan (estrategia, tipos de prueba, criterios de aceptación, herramientas) | §3, p. 7–11 | Cumple con reserva: falta reajustar con las funcionalidades nuevas |
-| 4 | Diseño de casos (entradas, salidas esperadas, resultados), casos **nuevos** | §4, p. 11–16 | Cumple con reserva: 3 casos nuevos diseñados y ejecutados (PT-NEW-001 a 003) y 9 casos del plan actualizados; faltan los de las funcionalidades nuevas |
-| 5 | Ejecución (pruebas diseñadas y automatizadas, registro de resultados) | §5, p. 16–18 | Cumple con reserva: ejecutado sobre la versión corregida del equipo, no sobre `CodigoFuenteETA` |
-| 6 | Resultados, evidencias y capturas (análisis de hallazgos) | §6, p. 18–24 | Cumple: resultados por caso, 7 figuras, herramientas, rendimiento, interfaz e incidentes |
-| 7 | Propuesta de mejora | §7, p. 24–27 | Cumple: 12 mejoras priorizadas con norma y plan de mantenimiento |
-| 8 | Conclusiones sobre calidad, seguridad y cumplimiento normativo | §8, p. 27–28 | Cumple con reserva: debe revisarse con los resultados sobre `CodigoFuenteETA` |
-| 9 | Anexos (referencias, fragmentos de código, evidencias) | §9, p. 28–31 | Cumple: matriz de 33 casos, reproducción, 2 fragmentos de código, referencias y evidencias |
+| 1 | Introducción y contexto (empresa, objetivos, arquitectura) | §1, p. 3–6; §1.5 cambios del ERS v2.0 y arquitectura actualizada (p. 5) | Cumple |
+| 2 | Clasificación de requerimientos (funcionales, no funcionales, seguridad, normativos) | §2, p. 6–7: 42 requerimientos del ERS v2.0 (se suma RF-1.3 y se retira RF-5.5) | Cumple |
+| 3 | Ajustes del plan (estrategia, tipos de prueba, criterios de aceptación, herramientas) | §3, p. 7–11, con los reajustes derivados del ERS v2.0 | Cumple |
+| 4 | Diseño de casos (entradas, salidas esperadas, resultados), casos **nuevos** | §4, p. 11–18: 3 casos nuevos de las correcciones (ejecutados), 2 casos del ERS v2.0 programados (PT-FUNC-012 y 013), 1 diseñado (PT-USAB-004) y 9 casos del plan actualizados | Cumple con reserva: los casos del ERS v2.0 se corrieron solo sobre la versión del equipo; falta ejecutarlos sobre el código del ET |
+| 5 | Ejecución (pruebas diseñadas y automatizadas, registro de resultados) | §5, p. 18–20 | Cumple con reserva: ejecutado sobre la versión corregida del equipo, no sobre `CodigoFuenteETA` |
+| 6 | Resultados, evidencias y capturas (análisis de hallazgos) | §6, p. 20–26 | Cumple: resultados por caso, 7 figuras, herramientas, rendimiento, interfaz e incidentes |
+| 7 | Propuesta de mejora | §7, p. 26–30 | Cumple: 14 mejoras priorizadas con norma y plan de mantenimiento |
+| 8 | Conclusiones sobre calidad, seguridad y cumplimiento normativo | §8, p. 30 | Cumple con reserva: debe revisarse con los resultados sobre `CodigoFuenteETA` |
+| 9 | Anexos (referencias, fragmentos de código, evidencias) | §9, p. 30–33 | Cumple: matriz de 36 casos, reproducción, 2 fragmentos de código, referencias (con ERS v2.0) y evidencias |
 
 ## 3. Indicadores del informe (grupal, 8 %)
 
@@ -38,9 +38,9 @@ Esta auditoría mide cobertura de la rúbrica, no predice la nota: la evaluació
 | IE1 | 12 % | Identificar con claridad y precisión el cumplimiento legal y normativo, explicando su rol en el proceso de desarrollo, con ejemplos pertinentes | §1.3 (p. 4–5): tabla de 6 normas con ejemplo en Atlas y tabla del cumplimiento **en cada fase del ciclo de vida**; §2.1 requerimientos con fundamento normativo | Cumple |
 | IE3 | 14 % | Importancia de la calidad, la seguridad y el cumplimiento legal, con ejemplos y lenguaje técnico | §1.3 (p. 5): relación calidad → vulnerabilidad → incumplimiento legal con el caso del control de roles; modelo ISO/IEC 25010 | Cumple |
 | IE5 | 19 % | Clasificar y describir **todos** los tipos de prueba, justificando propósito y aplicación | §3.2 (p. 7–8): clasificación por objetivo, técnica, ejecución y nivel; tabla de 9 tipos con propósito, origen, casos y herramienta | Cumple |
-| IE7 | **24 %** | Plan con introducción, alcance, objetivos, estrategia, recursos y cronograma, con coherencia y vinculación a requerimientos y normas | §3.1 (introducción, alcance, objetivos, estrategia, cobertura 42/42), §3.4 criterios, §3.5 recursos y cronograma, §3.6 reajustes, Anexo A (trazabilidad) | Cumple con reserva: reajuste con el ERS del ET pendiente |
+| IE7 | **24 %** | Plan con introducción, alcance, objetivos, estrategia, recursos y cronograma, con coherencia y vinculación a requerimientos y normas | §3.1 (introducción, alcance, objetivos, estrategia, cobertura 42/42), §3.4 criterios, §3.5 recursos y cronograma, §3.6 reajustes, Anexo A (trazabilidad) | Cumple: reajustado con el ERS v2.0 (§3.6 y §1.5) |
 | IE9 | 19 % | Enfoques y herramientas de seguridad, función en la detección de vulnerabilidades, con ejemplos | §3.3 (p. 9): 7 herramientas con enfoque, qué detecta, **ejemplo real en Atlas** y norma; §6.3 resultados; Figuras 5 y 6 | Cumple |
-| IE11 | 12 % | Analizar planes de mantenimiento relacionados con la continuidad de calidad, seguridad y cumplimiento en el ciclo de vida | §7.2 (p. 25–27): 5 tipos con frecuencia, control y estándar; análisis por dimensión; fases del ciclo de vida; roles; evaluación de fortalezas y limitaciones | Cumple con reserva: plazos, RPO y RTO son propuestas del equipo |
+| IE11 | 12 % | Analizar planes de mantenimiento relacionados con la continuidad de calidad, seguridad y cumplimiento en el ciclo de vida | §7.2 (p. 27–29): 5 tipos con frecuencia, control y estándar; análisis por dimensión; fases del ciclo de vida; roles; evaluación de fortalezas y limitaciones | Cumple con reserva: plazos, RPO y RTO son propuestas del equipo |
 
 ## 4. Contenidos obligatorios de la presentación
 
@@ -82,9 +82,12 @@ Lo que la rúbrica premia en la presentación y que el material no puede asegura
 
 | Brecha | Impacto en la rúbrica | Qué hace falta |
 |---|---|---|
-| ERS nuevo del ET | IE1, IE7 y los apartados 1, 2, 3 y 4 | Subirlo al repo; completar los 6 recuadros PENDIENTE |
-| `CodigoFuenteETA.zip` | Apartados 4, 5, 6 y 8; IE8 | Levantarlo con la guía Docker y repetir la ejecución; las cifras se regeneran solas |
+| `CodigoFuenteETA.zip` | Apartados 4, 5, 6 y 8; IE8. Quedan 3 recuadros PENDIENTE en el informe | Levantarlo con la guía Docker y repetir la ejecución, incluidos PT-FUNC-012, 013 y PT-USAB-004; las cifras se regeneran solas. Los endpoints pueden variar: se configuran con variables (`RUTA_LOGIN`, `RUTA_CONTRATOS`...) |
 | Número de grupo | Aspectos formales (nombre del PDF) | Dato del equipo |
 | SonarQube no repetido; PT-USAB-002, 003 y PT-COMP-002 sin ejecutar | Apartado 6 | Opcional; están declarados como limitaciones |
 | Pruebas con adultos mayores reales | PT-USAB-001 queda «no evaluado» en un criterio | No disponible; declarado |
 | Ensayo cronometrado con los tres | IE2 a IE12 (nota individual) | 10 min + 5 min de preguntas, con cronómetro |
+
+## 8. Incorporación del ERS v2.0
+
+El ERS v2.0 (24-jun-2026) se recibió después de la primera auditoría. Se incorporó así: sección 1.5 del informe con los 5 cambios y la arquitectura actualizada; clasificación de requerimientos actualizada (RF-1.3 nuevo, RF-5.5 retirado, NFR-USAB-4 modificado); reajustes del plan; casos PT-FUNC-012 (RF-1.3) y PT-FUNC-013 (RF-5.2) programados y validados contra la versión del equipo, y PT-USAB-004 (NFR-USAB-4) diseñado; mejoras M13 y M14; y los cambios reflejados en la presentación y el documento de defensa. Detalle de la comparación con la v1.1: `ERS_v2_cambios.md`.

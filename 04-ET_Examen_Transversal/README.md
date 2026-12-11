@@ -17,15 +17,15 @@ Análisis completo de la pauta, indicadores y brechas: [`00_Analisis_Pauta_ET.md
 | Carpeta | Qué hay | Estado |
 |---|---|---|
 | `Pautas/` | Pauta del encargo, pauta de la presentación y guía Docker del ET (PDF del docente) | listo |
-| `Informe/` | `generar_informe.py` → `ET_003V_GRUPO_X_BORRADOR.pdf` (9 apartados, 25 págs.), diagrama de controles automatizados y capturas | **borrador completo**; faltan las partes que dependen del ERS y del código del ET |
+| `Informe/` | `generar_informe.py` → `ET_003V_GRUPO_X_BORRADOR.pdf` (9 apartados, 33 págs.), diagrama de controles automatizados y capturas | **borrador completo**; faltan las partes que dependen del ERS y del código del ET |
 | `Presentacion/` | `generar_presentacion.py` → `ET_Presentacion_Atlas.pptx` (13 láminas, notas del orador, 10 min) | listo para ensayar |
 | `Defensa/` | `documento_defensa.md` y su PDF: guion cronometrado, trazabilidad, 27 preguntas con respuesta, datos clave | listo |
-| `Evidencias/` | Un `.txt` por caso (30 del plan + 3 casos nuevos PT-NEW), `resultados_ejecucion.json`, `resumen_ejecucion.md`, `gate_resultado.txt`, ZAP, Gitleaks, Semgrep y Trivy | ejecución sobre la versión corregida de Atlas del equipo |
+| `Evidencias/` | Un `.txt` por caso (30 del plan + 3 casos nuevos PT-NEW + 2 del ERS v2.0), `resultados_ejecucion.json`, `resumen_ejecucion.md`, `gate_resultado.txt`, ZAP, Gitleaks, Semgrep y Trivy | ejecución sobre la versión corregida de Atlas del equipo |
 
 ## Qué falta (depende de material que no está en el repo)
 
-1. **ERS nuevo del ET** (funcionalidades nuevas, alcances, casos de uso y arquitectura actualizada): completa §1, §2 y el diseño de casos nuevos de §4. En el informe aparecen como recuadros **PENDIENTE**.
-2. **`CodigoFuenteETA.zip`**: el código a evaluar lo entrega el docente. Hay que descomprimirlo fuera de `CodigoFuenteA/`, levantarlo con la guía Docker (`docker-compose up -d`; puertos de ejemplo 3333 / 4444 / 15442) y volver a ejecutar. Las cifras del informe y de la presentación se leen de `Evidencias/`, así que se regeneran solas.
+1. ~~ERS nuevo del ET~~ **Recibido y ya incorporado**: es el ERS v2.0 del 24-jun-2026 (`00-Comun/ERS/ERS_Atlas_v2.0_384771415.pdf`). Cambios y su efecto en las pruebas: [`ERS_v2_cambios.md`](ERS_v2_cambios.md).
+2. **`CodigoFuenteETA.zip`**: el código a evaluar lo entrega el docente; es lo que hoy deja **3 recuadros PENDIENTE** en el informe (ejecución, resultados de PT-FUNC-012, 013 y PT-USAB-004, y conclusiones). Hay que descomprimirlo fuera de `CodigoFuenteA/`, levantarlo con la guía Docker (`docker-compose up -d`; puertos de ejemplo 3333 / 4444 / 15442) y volver a ejecutar. Las cifras del informe y de la presentación se leen de `Evidencias/`, así que se regeneran solas.
 3. **Número de grupo** (para el nombre del PDF). Los nombres de los integrantes se dejan como están, por indicación del equipo.
 
 ## Cómo regenerar todo

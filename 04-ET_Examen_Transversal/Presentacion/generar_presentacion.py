@@ -134,14 +134,14 @@ s.notes_slide.notes_text_frame.text = ('[0:00–0:15] Presentación del grupo. A
 s = slide('1. Introducción: el sistema y por qué importa la calidad', 'Introducción', 'Integrante 1',
           '[0:15–1:15] Atlas es una plataforma de CreaLab para pymes en Chile; guarda RUT, direcciones, contratos y datos financieros. '
           'Calidad = que el sistema haga lo especificado, sea seguro, rápido y accesible; no es una etapa final. Ejemplo concreto: en la versión anterior las contraseñas '
-          'estaban en texto plano; no era solo un bug, era incumplir el deber de cuidado del art. 11 de la Ley 19.628. Esta iteración repite el control sobre la versión corregida.')
+          'estaban en texto plano; no era solo un bug, era incumplir el deber de cuidado del art. 11 de la Ley 19.628. Esta iteración repite el control sobre la versión corregida y sobre los cambios del ERS v2.0 del 24 de junio de 2026: bloqueo de la cuenta tras 5 intentos fallidos, varios documentos por contrato y validaciones directas en los campos.')
 bullets(s, 0.6, 1.4, 6.3, 5.4, [
     'Atlas (CreaLab): gestión de clientes y contratos para pymes en Chile',
     'Datos sensibles: nombre, RUT, dirección, contratos y datos financieros',
     '4 módulos: autenticación, clientes, contratos con PDF y auditoría',
     'Acceso desde PC, tablet y móvil; usuarios adultos mayores',
     'Arquitectura: React + nginx · API Node/Express · PostgreSQL · Docker Compose',
-    'Esta iteración: versión con correcciones y controles automatizados'], size=19)
+    'ERS v2.0 (jun-2026): bloqueo de intentos (RF-1.3) y varios documentos por contrato (RF-5.2)'], size=19)
 caja(s, 7.3, 1.5, 5.5, 2.5, 'Calidad (ISO/IEC 25010)', ['Seguridad, fiabilidad, eficiencia, usabilidad, compatibilidad y mantenibilidad: se verifican en todo el ciclo de vida.', 'Éxito del proyecto: menos retrabajo, confianza de las pymes y sin sanciones.'], size=18)
 caja(s, 7.3, 4.2, 5.5, 2.5, 'Cumplimiento legal como parte del proceso', ['Ley 19.628 (art. 11) · Ley 21.719 · Ley 21.459 · Ley 20.422', 'Ej.: contraseñas en texto plano = incumplir el deber de cuidado.'], size=18)
 
@@ -151,7 +151,7 @@ s = slide('2. Reajustes en la estrategia y enfoque del plan de pruebas', 'Estrat
           'Justificación de seguridad: Atlas maneja datos personales, por eso los casos de autenticación, autorización, aislamiento y sesión son P1 y bloquean la liberación. '
           'Justificación normativa: cada caso nace de un requerimiento del ERS y de una norma (Ley 19.628, OWASP, ISO 27001). Estrategia basada en riesgo: se prueba primero lo que más daño causa.')
 caja(s, 0.6, 1.4, 4.0, 2.55, 'Antes (EP3)', ['Plan ejecutado una vez', 'Sin regresión formal', 'Ejecución con apoyo manual', 'Resultado: 7 aprobados, 20 fallidos'], size=18)
-caja(s, 4.75, 1.4, 4.0, 2.55, 'Ahora (ET)', ['Regresión de los 12 incidentes', 'Ejecución automatizada y repetible', 'Gate: sin críticos abiertos', f'Resultado: {cnt(N, "Aprobado")} aprobados, {cnt(N, "Fallido")} fallidos'], size=18)
+caja(s, 4.75, 1.4, 4.0, 2.55, 'Ahora (ET)', ['Regresión de los 12 incidentes', 'Automatizada; casos del ERS v2.0', 'Gate: sin críticos abiertos', f'Resultado: {cnt(N, "Aprobado")} aprobados, {cnt(N, "Fallido")} fallidos'], size=18)
 caja(s, 8.9, 1.4, 3.9, 2.55, 'Por qué seguridad primero', ['Datos personales y bancarios', 'Casos P1: autenticación, roles, aislamiento y sesión', 'Normas: Ley 19.628, OWASP, ISO 27001'], size=18)
 bullets(s, 0.6, 4.3, 12.2, 2.6, [
     'Estrategia basada en riesgo: P1 = riesgos que comprometen datos personales',
@@ -209,7 +209,7 @@ bullets(s, 0.6, 4.2, 12.1, 2.8, [
     'Secuencia: levantar con Docker → reiniciar a datos semilla → ejecutar API, k6 y escáneres → consolidar → gate → incidentes',
     'Cada caso: requerimiento → entrada → resultado esperado → resultado obtenido → evidencia',
     'Se informan también los casos fallidos (p. ej. PT-SEG-003: sin TLS ni redirección HTTPS)',
-    '3 casos nuevos (migración de contraseñas, JWT_SECRET obligatorio, contenedores sin root): 3 aprobados',
+    '3 casos nuevos de las correcciones: 3 aprobados · 3 casos del ERS v2.0 (RF-1.3, RF-5.2, NFR-USAB-4) listos para el código del ET',
     'Datos ficticios y solo entorno local (Ley 21.459)'], size=17)
 
 # ------------------------------------------------------------------ 8 resultados
@@ -246,7 +246,7 @@ s = slide('4. Incidentes funcionales, no funcionales, normativos y legales', 'In
           'Nuevo: ZAP reporta nginx con vulnerabilidades conocidas; se contrasta con el aviso del proveedor.')
 caja(s, 0.5, 1.4, 3.0, 5.3, 'Funcionales', ['INC-06 archivos sin validar; binarios en la BD', 'INC-09 sin paginación; borrado físico', 'INC-05 descargas sin auditar (parcial)', 'Sin cierre de sesión en servidor'], size=17)
 caja(s, 3.65, 1.4, 3.0, 5.3, 'No funcionales', ['INC-07 retardo artificial: p95 4,1 s vs 300 ms', 'INC-10 accesibilidad: Lighthouse 89; menú móvil de 239 px', 'Sin respaldo documentado (PT-DIS-001)'], size=17)
-caja(s, 6.8, 1.4, 3.0, 5.3, 'Seguridad', ['Cerrados: INC-01 a 04 y INC-08', 'Abiertos: sin TLS, cabeceras, CORS abierto, X-Powered-By', 'Nuevo: nginx con CVE (ZAP)'], size=17)
+caja(s, 6.8, 1.4, 3.0, 5.3, 'Seguridad', ['Cerrados: INC-01 a 04 y INC-08', 'Abiertos: sin TLS, cabeceras, CORS abierto', 'ERS v2.0: sin bloqueo de intentos (RF-1.3)', 'Nuevo: nginx con CVE (ZAP)'], size=17)
 caja(s, 9.95, 1.4, 2.9, 5.3, 'Normativos y legales', ['Datos bancarios legibles y sin TLS: Ley 19.628 art. 11', 'Sin política de privacidad: art. 4', 'Accesibilidad insuficiente: Ley 20.422'], size=17)
 
 # ------------------------------------------------------------------ 10 mejoras
@@ -259,10 +259,11 @@ filas = [('#', 'Mejora', 'Incidente', 'Norma', 'Prioridad'),
          ('M3', 'Cabeceras de seguridad y CORS restringido', 'PT-SEG-005; ZAP', 'OWASP A05', 'Alta'),
          ('M4', 'Validar archivos y sacarlos de la BD', 'INC-06', 'RF-5.2 y 5.3', 'Alta'),
          ('M5', 'Eliminar el retardo artificial de 4 s', 'INC-07', 'ISO/IEC 25010', 'Alta'),
+         ('M13', 'Bloqueo de cuenta tras 5 intentos fallidos (15 min)', 'RF-1.3 (ERS v2.0)', 'OWASP A07; ISO 27001 A.8.5', 'Alta'),
          ('M11', 'Pruebas unitarias e integración en el repositorio y en CI', 'Sin pruebas', 'ISO/IEC 25010; ISO 27001 A.8.29', 'Media'),
          ('M12', 'Encadenar la publicación de imágenes al gate', 'Gate sin efecto en CD', 'ISO 27001 A.8.32', 'Media')]
-tabla_ppt(s, filas, 0.5, 1.4, 12.3, 5.0, (0.8, 4.5, 2.4, 3.2, 1.4), size=15)
-txt(s, 0.5, 6.45, 12.3, 0.5, 'Prioridad alta: resolver M1 a M5 antes de operar con datos reales.', 17, True, TEAL)
+tabla_ppt(s, filas, 0.5, 1.35, 12.3, 5.0, (0.8, 4.5, 2.4, 3.2, 1.4), size=14)
+txt(s, 0.5, 6.45, 12.3, 0.5, 'Prioridad alta: resolver M1 a M5 y M13 antes de operar con datos reales.', 17, True, TEAL)
 
 # ------------------------------------------------------------------ 11 mantenimiento
 s = slide('Plan de mantenimiento: calidad, seguridad y cumplimiento en el tiempo', 'Mejoras', 'Integrante 3',

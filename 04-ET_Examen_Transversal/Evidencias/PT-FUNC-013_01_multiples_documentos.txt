@@ -1,0 +1,15 @@
+Caso: PT-FUNC-013 — Múltiples documentos por contrato
+Requerimiento(s): RF-5.2 (ERS v2.0)
+Tipo: Funcional
+Inicio: 2026-12-11 10:28:17   Fin: 2026-12-11 10:28:21
+Entorno: Docker local, API http://localhost:4450; caso derivado del ERS v2.0 (24-jun-2026)
+
+1) Cliente de prueba -> HTTP 201, id 4
+2) POST /contratos con dos archivos en el campo «file» -> HTTP 500, contrato None, documentos guardados: -
+2) POST /contratos con dos archivos en el campo «files» -> HTTP 500, contrato None, documentos guardados: -
+2) POST /contratos con dos archivos en el campo «documentos» -> HTTP 500, contrato None, documentos guardados: -
+  [NO CUMPLE] La creación del contrato con dos archivos es aceptada (201) — códigos: file=500, files=500, documentos=500
+  [NO CUMPLE] Quedan 2 documentos asociados al mismo contrato — máximo de documentos guardados en un contrato: 0
+  [NO EVALUADO] Cada documento es descargable por separado — no evaluado: depende del endpoint de descarga del sistema evaluado
+
+VEREDICTO: Fallido  (0/2 criterios evaluados cumplidos; 1 no evaluados)

@@ -75,21 +75,22 @@ Aviso del docente: jueves **17-dic-2026**, 19:00–22:30, sala **LPC-1**; insumo
 | Plan de mantenimiento (IE11/IE12) | **Redactado** | Revisar con el equipo |
 | Presentación PPT | **Generada** (10 min, 6 bloques) | Ensayar y repartir bloques |
 | Documento de defensa y preguntas | **Redactado** | Estudiar |
-| **ERS nuevo del ET** | **Falta** | Subirlo al repo |
+| **ERS nuevo del ET** | **Recibido: ERS v2.0 del 24-jun-2026** (`00-Comun/ERS/`); cambios en `ERS_v2_cambios.md` | Incorporado al informe, la presentación y la defensa |
 | **`CodigoFuenteETA.zip`** | **Falta** | Descomprimir en una carpeta fuera de `CodigoFuenteA/` y re-ejecutar |
-| Casos de las funcionalidades nuevas | **Pendiente** (dependen del ERS nuevo) | Diseñarlos al conocer el ERS |
+| Casos de los cambios del ERS v2.0 | PT-FUNC-012 y 013 programados; PT-USAB-004 diseñado | Ejecutarlos sobre `CodigoFuenteETA` |
 | Casos de interfaz (USAB-001, PERF-002, COMP-001) | Ejecutados con `ejecutar_ui.py` (adaptado a Windows): los 3 fallan | Repetir sobre el código ET |
 
 ## 7. Riesgos
 
 - **Lo ejecutado hasta ahora fue sobre nuestro `CodigoFuenteA` corregido, no sobre el código del docente.** Sirve como ensayo y como base de arneses, pero el informe final debe reportar la ejecución sobre `CodigoFuenteETA`.
-- Sin el ERS nuevo no se pueden redactar con rigor §1, §2 ni los casos nuevos de §4. Esas partes quedaron marcadas como `[PENDIENTE: ERS ET]`.
+- El ERS v2.0 ya está incorporado. Lo que sigue pendiente depende del código del ET: la ejecución (§5), los resultados de los casos nuevos de §4.3 y las conclusiones (§8), marcados como PENDIENTE en el informe.
 - Los nombres de los integrantes quedan como figuran en el repo (Victor Silva, Jonathan Guerra, Darlette Morales), por indicación del equipo. El número de grupo para el nombre del PDF (`ET_003V_GRUPO_X.pdf`) sigue sin confirmar.
 - Citar la Ley 21.719 solo con su fecha de entrada en vigor verificada.
 
 ## 8. Checklist de entrega (17-dic-2026, 23:59)
 
-- [ ] ERS nuevo y `CodigoFuenteETA` incorporados al repo
+- [x] ERS v2.0 incorporado al repo
+- [ ] `CodigoFuenteETA` incorporado al repo
 - [ ] Re-ejecución sobre el código ET con evidencia en `Evidencias/`
 - [ ] Informe actualizado, exportado como **`ET_003V_GRUPO_X.pdf`** y subido a AVA (apartado examen transversal)
 - [ ] Presentación PPT subida junto con los insumos

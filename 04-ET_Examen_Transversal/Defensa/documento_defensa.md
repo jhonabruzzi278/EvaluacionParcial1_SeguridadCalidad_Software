@@ -40,6 +40,8 @@ Las notas del orador están dentro del PowerPoint (vista «Notas»).
 | NFR-PERF-1 | PT-PERF-001 | k6, 20 usuarios, 2 min | p95 4,0 s → 4,14 s (sigue fallando) | INC-07 abierto | ISO/IEC 25010 |
 | NFR-SEG-2 (migración) | PT-NEW-001 | Usuario con contraseña en texto plano; reinicio del backend; hash e inicio de sesión | texto plano → hash bcrypt, el administrador no cambia, login 200 | INC-02 (regresión) | Ley 19.628 art. 11 |
 | NFR-SEG-9 | PT-NEW-002 | Backend sin secreto, con secreto corto y prohibido, y con uno robusto | los tres primeros no arrancan; el robusto sí | INC-04 (regresión) | OWASP A07 |
+| RF-1.3 (ERS v2.0) | PT-FUNC-012 | 5 inicios de sesión incorrectos y un sexto con la contraseña correcta | se espera bloqueo; la versión del equipo responde 200 (no implementa RF-1.3) | M13 | OWASP A07 |
+| RF-5.2 (ERS v2.0) | PT-FUNC-013 | Contrato con dos archivos en la misma solicitud | se esperan 2 documentos; la versión del equipo responde 500 | M14 | RF-5.2 |
 | NFR-SEG-1 | PT-SEG-003 | Petición HTTP y HTTPS al frontend y a la API | sin TLS → sin TLS | abierto | Ley 19.628 art. 11 |
 
 ## 4. Preguntas probables y respuestas cortas
@@ -83,6 +85,10 @@ Las notas del orador están dentro del PowerPoint (vista «Notas»).
 20. *¿El gate bloquea la publicación?* Hoy el gate hace fallar el job de DevSecOps y rechaza el cambio, pero el workflow que publica las imágenes es independiente. Por eso proponemos la mejora M12: encadenar la publicación al gate y exigirlo como verificación obligatoria en `main`.
 21. *¿Por qué no hay pruebas unitarias?* El código de Atlas que se evalúa no las incluye (su `package.json` solo define `start` y `dev`); nuestras pruebas son de sistema y aceptación. La mejora M11 propone incorporarlas.
 
+**ERS v2.0**
+
+*¿Qué cambió en el ERS v2.0 y cómo lo probaron?* La versión 2.0 del 24 de junio de 2026 agrega el bloqueo temporal tras 5 intentos fallidos (RF-1.3), permite varios documentos por contrato (RF-5.2), elimina el requerimiento del enlace compartido (RF-5.5) y cambia NFR-USAB-4 a validaciones directas en los campos. Diseñamos PT-FUNC-012, PT-FUNC-013 y PT-USAB-004; los dos primeros están programados y los validamos sobre nuestra versión, que no implementa esos requerimientos (por eso salen Fallidos); el resultado final es el de la ejecución sobre el código del ET.
+
 **Plan de mantenimiento (IE12)**
 
 22. *¿Qué incluye su plan de mantenimiento?* Cuatro tipos (ISO/IEC 14764): correctivo (críticos en 48 h con caso de regresión), preventivo (Dependabot, escaneos en cada push, rotación de secretos), adaptativo (cambios normativos como la Ley 21.719) y perfectivo (rendimiento y accesibilidad), más respaldo diario con restauración probada.
@@ -103,6 +109,7 @@ Las notas del orador están dentro del PowerPoint (vista «Notas»).
 - Semgrep 2 → 0 · Trivy 15 → 0 · Gitleaks 0 · ZAP: 1 alta (nginx), 5 medias.
 - Interfaz: Lighthouse accesibilidad 89 a 96 (umbral 90), menú móvil de 239 px, 52 de 75 elementos < 44 px.
 - k6: GET /clientes p95 4,14 s (umbral 300 ms) · 200 usuarios: 32.602 peticiones, 0 % de fallos.
+- ERS v2.0: RF-1.3 (bloqueo tras 5 intentos, 15 min) y RF-5.2 (varios documentos) nuevos; RF-5.5 eliminado.
 - Gate: antes RECHAZADO, ahora APROBADO.
 
 ## 6. Errores a evitar

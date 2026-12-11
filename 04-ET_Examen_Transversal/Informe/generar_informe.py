@@ -31,6 +31,8 @@ O = json.loads((REPO / '02-EP3_Informe/Evidencias/ejecucion/resultados_ejecucion
 CASOS = sorted(k for k in N if k.startswith('PT-'))
 _nuevos = ET / 'Evidencias/resultados_nuevos.json'
 NUEVOS = json.loads(_nuevos.read_text(encoding='utf-8')) if _nuevos.exists() else {}
+_ers2 = ET / 'Evidencias/resultados_ers2.json'
+ERS2 = json.loads(_ers2.read_text(encoding='utf-8')) if _ers2.exists() else {}
 AUTH_JS = (REPO / 'CodigoFuenteA/BACKEND/src/middleware/auth.js').read_text(encoding='utf-8')
 GATE_PY = (REPO / 'automatizacion/gate.py').read_text(encoding='utf-8')
 
@@ -219,7 +221,15 @@ def s1():
 <p>Los tres aspectos están encadenados. Un defecto de calidad, como no validar el rol en el backend, es a la vez una vulnerabilidad (escalada de privilegios, OWASP A01) y un posible incumplimiento legal del deber de cuidado de los datos personales (Ley 19.628 art. 11), con consecuencias para CreaLab: sanciones, pérdida de confianza de las pymes clientes y costo de remediación. La iteración anterior lo mostró con cuatro defectos críticos de Atlas; corregirlos antes de operar con datos reales costó una iteración de desarrollo y pruebas, mientras que en producción habrían podido significar exposición de datos de terceros. Por eso los tres aspectos se evalúan con las mismas pruebas y el mismo criterio de salida.</p>
 <h2>1.4 Qué cambió respecto de la versión anterior</h2>
 <p>En la iteración anterior (EP3) se ejecutó el plan sobre la versión original: 7 casos aprobados, 20 fallidos y 12 incidentes, 4 de ellos críticos (contraseñas sin hash, ausencia de control de rol en el backend, falta de aislamiento entre empresas y secreto JWT por defecto). La versión actual corrige esos incidentes e incorpora controles de calidad automatizados (CI/CD y escaneos de seguridad en cada cambio).</p>
-{pend('Incorporar las nuevas funcionalidades, alcances, casos de uso y arquitectura actualizada que detalla el ERS del ET.')}
+<h2>1.5 Cambios del ERS v2.0 (24 de junio de 2026)</h2>
+<p>El ERS vigente para esta iteración es la versión 2.0 de CreaLab SpA, que según su historial «modifica el alcance y adapta los requerimientos a nuevas decisiones del área de negocios». Respecto de la versión 1.1 en que se basó EP3, cambian cinco aspectos:</p>
+{tabla(['#', 'Cambio', 'Requerimiento', 'Efecto en las pruebas'], [
+    ['1', 'Nuevo: bloqueo temporal tras N intentos fallidos de inicio de sesión (criterio: 5 intentos, 15 minutos).', 'RF-1.3', 'Caso nuevo PT-FUNC-012'],
+    ['2', 'Se permiten múltiples documentos por contrato (antes uno).', 'RF-5.2', 'Caso nuevo PT-FUNC-013 y ajuste de PT-FUNC-001'],
+    ['3', 'Se elimina el requerimiento del enlace para compartir el documento; el alcance menciona compartir el acceso mediante invitación.', 'ex RF-5.5', 'PT-FUNC-009 deja de medir el enlace'],
+    ['4', 'Validaciones directas en los campos, con errores visibles que eviten equivocaciones (antes: flujo clientes → contratos).', 'NFR-USAB-4', 'Caso nuevo PT-USAB-004'],
+    ['5', 'Se quita «backups» de la lista de seguridad del alcance; el respaldo sigue exigido por NFR-SEG-7.', 'NFR-SEG-7', 'Sin cambio en PT-DIS-001']])}
+<p><b>Arquitectura actualizada.</b> El ERS v2.0 fija las tecnologías de la solución. Cliente: React 19.1.1, Material UI 7.3.4, Tailwind 3.4.14 y axios 1.13.1. Servidor: Express 4.19.2, pg 8.12.0, jsonwebtoken 9.0.2 y CORS 2.8.5, sobre PostgreSQL. Restricciones relevantes para las pruebas: política de contraseñas por defecto de 12 caracteres con mayúscula, minúscula, número y símbolo; hash con bcrypt; TLS en todas las comunicaciones; documentos en almacenamiento interno referenciado en la base de datos; accesibilidad con fuente mínima de 12 px, contraste suficiente, etiquetas ARIA, navegación por teclado y objetivos táctiles mínimos.</p>
 """
 
 
@@ -228,24 +238,25 @@ def s2():
 <h1>2. Clasificación de requerimientos</h1>
 <p>Los requerimientos del ERS se clasifican en funcionales, no funcionales, de seguridad y normativos. Un mismo requerimiento puede tener además un fundamento legal; por eso la clasificación normativa se presenta como una vista transversal.</p>
 {tabla(['Clase', 'Requerimientos', 'Cantidad', 'Casos de prueba'], [
-    ['Funcionales (RF)', 'RF-1.1 a RF-6.1: autenticación, empresas, usuarios y roles, clientes, contratos y documentos, auditoría', '17', 'PT-FUNC-001 a 011'],
+    ['Funcionales (RF)', 'RF-1.1 a RF-6.1: autenticación y bloqueo de intentos, empresas, usuarios y roles, clientes, contratos con múltiples documentos, auditoría', '17', 'PT-FUNC-001 a 013'],
     ['No funcionales: rendimiento', 'NFR-PERF-1 (CRUD < 300 ms), NFR-PERF-2 (página < 2 s), NFR-PERF-3 (200 usuarios)', '3', 'PT-PERF-001 a 004'],
-    ['No funcionales: usabilidad', 'NFR-USAB-1 a 4 (legibilidad, flujos claros, ayuda contextual, navegación cliente → contratos)', '4', 'PT-USAB-001 a 003'],
+    ['No funcionales: usabilidad', 'NFR-USAB-1 a 4 (legibilidad, flujos claros, ayuda contextual, validaciones directas en los campos)', '4', 'PT-USAB-001 a 004'],
     ['No funcionales: disponibilidad y mantenimiento', 'NFR-DIS-1 (99,5 % mensual), NFR-DIS-2 (ventana de mantenimiento y migración segura)', '2', 'PT-DIS-001'],
     ['No funcionales: compatibilidad', 'NFR-COMPAT-1 (últimas 2 versiones de navegadores), NFR-COMPAT-2 (responsivo)', '2', 'PT-COMP-001, 002'],
     ['De seguridad', 'NFR-SEG-1 a 9: TLS, hashing, cifrado en reposo, RBAC, CSRF/XSS/SQLi, logs, respaldo, datos personales, JWT', '9', 'PT-SEG-001 a 009, PT-DIS-001'],
     ['Reglas de negocio', 'RB-1 a RB-5: unicidad de correo, aislamiento por empresa, contrato con un cliente, permisos de editor y administrador', '5', 'PT-FUNC-001, 004; PT-SEG-002, 009']])}
-<p>Total del ERS de referencia: <b>42 requerimientos</b> (17 funcionales, 20 no funcionales y 5 reglas de negocio) más 2 criterios de aceptación de interfaz. Los 30 casos del plan cubren el 100 % de ellos (matriz de trazabilidad, Anexo A).</p>
+<p>Total del ERS de referencia: <b>42 requerimientos</b> (17 funcionales, 20 no funcionales y 5 reglas de negocio) más 2 criterios de aceptación de interfaz. Con el ERS v2.0 se suma RF-1.3 y se retira RF-5.5, por lo que el total se mantiene. Los 30 casos del plan base y los casos nuevos PT-FUNC-012, PT-FUNC-013 y PT-USAB-004 cubren el 100 % de ellos (matriz de trazabilidad, Anexo A).</p>
 <h2>2.1 Requerimientos con fundamento normativo</h2>
 {tabla(['Requerimiento', 'Fundamento legal o normativo', 'Riesgo si se incumple'], [
     ['NFR-SEG-2 hashing de contraseñas', 'Ley 19.628 art. 11; OWASP A02/A07', 'Un acceso a la base de datos expone credenciales reutilizables.'],
     ['NFR-SEG-3 cifrado de datos sensibles en reposo', 'Ley 19.628 art. 11; Ley 21.719 (seguridad y minimización)', 'Los datos bancarios de los clientes quedan legibles.'],
     ['NFR-SEG-1 TLS', 'Ley 19.628 art. 11; OWASP A02', 'Intercepción de credenciales y datos en tránsito.'],
+    ['RF-1.3 bloqueo tras intentos fallidos', 'OWASP A07 (fallos de identificación y autenticación); ISO 27001 A.8.5', 'Un atacante puede adivinar contraseñas por fuerza bruta sin freno.'],
     ['NFR-SEG-4 y RB-2, RB-4 control de acceso y aislamiento', 'Confidencialidad entre empresas; OWASP A01', 'Una empresa podría ver o alterar los datos de otra.'],
     ['NFR-SEG-6 y RF-6.1 logs y auditoría', 'ISO 27001 A.8.15; OWASP A09', 'Sin trazabilidad ni detección de abusos.'],
     ['NFR-USAB-1 accesibilidad', 'Ley 20.422; WCAG 2.1 AA', 'Exclusión de adultos mayores y usuarios con discapacidad.'],
     ['NFR-SEG-7 y NFR-DIS-1 respaldo y disponibilidad', 'ISO 27001 A.8.13; ISO 25010 fiabilidad', 'Pérdida de datos de clientes sin posibilidad de recuperación.']])}
-{pend('Agregar la clasificación de los requerimientos nuevos o modificados que incluya el ERS del ET.')}
+
 """
 
 
@@ -253,9 +264,9 @@ def s3():
     return f"""
 <h1>3. Ajustes del plan de pruebas</h1>
 <h2>3.1 Introducción, alcance, objetivos y estrategia</h2>
-<p><b>Introducción.</b> Este plan ajusta el plan de pruebas de EP1 y EP3 a la versión modificada de Atlas. Su propósito es que cada requerimiento del ERS y cada norma aplicable tenga al menos una prueba que lo verifique, que cada incidente corregido tenga una prueba de regresión y que la ejecución sea repetible y automatizada. Documentos base: ERS de Atlas, matriz de trazabilidad v2 (Anexo A) y pauta del ET.</p>
-<p><b>Vinculación con requerimientos y normas.</b> Los 30 casos del plan se asocian a los 42 requerimientos del ERS con una cobertura de diseño del 100 % (17 de 17 funcionales, 9 de 9 de seguridad, 3 de 3 de rendimiento, 4 de 4 de usabilidad, 2 de 2 de disponibilidad, 2 de 2 de compatibilidad y 5 de 5 reglas de negocio), y cada caso cita la norma que lo origina (secciones 2 y 3.2).</p>
-<p><b>Alcance.</b> Los 30 casos del plan completo sobre los 42 requerimientos del ERS, en el entorno Docker local con datos ficticios. <b>Objetivos:</b> (1) verificar que los incidentes críticos y graves de la iteración anterior quedaron corregidos (regresión); (2) detectar nuevas vulnerabilidades introducidas por los cambios; (3) comprobar la conformidad con los requerimientos y la normativa; (4) automatizar la ejecución para que sea repetible en cada cambio.</p>
+<p><b>Introducción.</b> Este plan ajusta el plan de pruebas de EP1 y EP3 a la versión modificada de Atlas. Su propósito es que cada requerimiento del ERS y cada norma aplicable tenga al menos una prueba que lo verifique, que cada incidente corregido tenga una prueba de regresión y que la ejecución sea repetible y automatizada. Documentos base: ERS de Atlas v2.0, matriz de trazabilidad (Anexo A) y pauta del ET.</p>
+<p><b>Vinculación con requerimientos y normas.</b> Los 30 casos del plan base y los 3 casos nuevos del ERS v2.0 se asocian a los 42 requerimientos con una cobertura de diseño del 100 % (17 de 17 funcionales, 9 de 9 de seguridad, 3 de 3 de rendimiento, 4 de 4 de usabilidad, 2 de 2 de disponibilidad, 2 de 2 de compatibilidad y 5 de 5 reglas de negocio), y cada caso cita la norma que lo origina (secciones 2 y 3.2).</p>
+<p><b>Alcance.</b> Los 30 casos del plan base más los casos nuevos de esta iteración (3 de verificación de correcciones y 3 de los cambios del ERS v2.0) sobre los 42 requerimientos del ERS v2.0, en el entorno Docker local con datos ficticios. <b>Objetivos:</b> (1) verificar que los incidentes críticos y graves de la iteración anterior quedaron corregidos (regresión); (2) detectar nuevas vulnerabilidades introducidas por los cambios; (3) comprobar la conformidad con los requerimientos y la normativa; (4) automatizar la ejecución para que sea repetible en cada cambio.</p>
 <p><b>Estrategia.</b> Basada en riesgo: los casos que cubren riesgos que comprometen datos personales (autenticación, autorización, aislamiento entre empresas, sesión) tienen prioridad P1 y bloquean la liberación si no se aprueban. Se combina análisis estático (SAST) y de dependencias (SCA) sobre el código, análisis dinámico (DAST) y pruebas de API sobre el sistema en ejecución, y pruebas de carga. Se agrega, respecto de la iteración anterior, la <b>prueba de regresión</b> de cada incidente corregido y un <b>criterio de salida automatizado</b> (gate).</p>
 <h2>3.2 Tipos de prueba y su propósito</h2>
 <p>Las pruebas se clasifican según cuatro criterios. <b>Por objetivo:</b> las <i>funcionales</i> verifican qué hace el sistema (flujos, validaciones, reglas de negocio) y las <i>no funcionales</i> verifican cómo lo hace (seguridad, rendimiento, usabilidad, compatibilidad, disponibilidad); ambas importan porque un sistema que cumple sus funciones pero filtra datos o es inaccesible incumple su finalidad y la norma. <b>Por técnica:</b> caja negra (API y pantallas sin mirar el código), caja blanca (SAST sobre el código) y caja gris (scripts que conocen el modelo de roles y empresas). <b>Por ejecución:</b> estáticas (sin ejecutar el sistema: Semgrep, SonarQube, Trivy, Gitleaks) y dinámicas (con el sistema en marcha: ZAP, k6, scripts). <b>Por nivel:</b> el repositorio de Atlas no incluye pruebas unitarias ni de integración (su <code>package.json</code> solo define <code>start</code> y <code>dev</code>), por lo que las pruebas de este plan son de sistema y de aceptación sobre el sistema desplegado; incorporar pruebas unitarias es la mejora M11.</p>
@@ -292,7 +303,7 @@ def s3():
     ['Equipo', 'Tres integrantes; todos ejecutan y defienden el flujo completo.'],
     ['Infraestructura', 'Equipo con Docker Desktop; stack atlas-frontend, atlas-backend y atlas-postgres; Chrome.'],
     ['Software de prueba', 'Python 3, k6, Semgrep, Gitleaks, Trivy, OWASP ZAP, SonarQube Community (contenedores Docker).'],
-    ['Documentos', 'ERS, pauta del ET, matriz de trazabilidad (30 casos / 42 requerimientos), guía de levantamiento Docker.']])}
+    ['Documentos', 'ERS v2.0, pauta del ET, matriz de trazabilidad (30 casos base / 42 requerimientos), guía de levantamiento Docker.']])}
 {tabla(['Fecha', 'Actividad', 'Responsable'], [
     ['11-dic', 'Corrección aplicada y re-ejecución del plan completo; consolidación y gate.', 'Equipo'],
     ['12-dic', 'Incorporar ERS y código fuente del ET; ajustar casos y ejecutar sobre esa versión.', 'Equipo'],
@@ -307,11 +318,18 @@ def s3():
 <li>Se automatizó la ejecución completa (scripts y pipeline) y se incorporó <b>SCA e imágenes</b> (Trivy) y detección de secretos (Gitleaks).</li>
 <li>Los datos de prueba y los secretos se generan por ejecución; la evidencia no incluye secretos.</li>
 </ul>
-{pend('Reajustar el plan con las funcionalidades nuevas y el alcance que defina el ERS del ET.')}
+<p>Reajustes derivados del ERS v2.0:</p>
+<ul>
+<li>Se agregan PT-FUNC-012 (bloqueo de intentos, RF-1.3), PT-FUNC-013 (múltiples documentos, RF-5.2) y PT-USAB-004 (validaciones directas, NFR-USAB-4).</li>
+<li>PT-FUNC-009 deja de medir el enlace compartido (RF-5.5 eliminado) y PT-FUNC-001 pasa a verificar varios archivos por contrato.</li>
+<li>El criterio de límite de intentos de PT-SEG-005 se complementa con PT-FUNC-012, que mide el requerimiento con su umbral exacto (5 intentos, 15 minutos).</li>
+</ul>
 """
 
 
 PROC = {
+    'PT-FUNC-012': 'Registrar un usuario ficticio; enviar 5 inicios de sesión con contraseña incorrecta; enviar el sexto con la contraseña correcta; verificar que otro usuario inicia sesión; el desbloqueo a los 15 minutos queda como verificación aparte.',
+    'PT-FUNC-013': 'Crear un cliente y un contrato con dos archivos PDF en la misma solicitud (probando los campos file, files y documentos); contar los documentos asociados al contrato en la base de datos.',
     'PT-NEW-001': 'Insertar un usuario ficticio con la contraseña en texto plano; reiniciar el backend; consultar el hash; comparar el hash del administrador antes y después; iniciar sesión con la contraseña original.',
     'PT-NEW-002': 'Iniciar el contenedor del backend sin JWT_SECRET, con un secreto corto, con un secreto prohibido y con uno robusto de 64 caracteres; revisar estado de salida y registro.',
     'PT-NEW-003': 'Ejecutar <code>id -u</code> dentro de los contenedores del backend y del frontend y revisar los puertos en escucha de nginx.',
@@ -347,7 +365,20 @@ def s4():
         out.append(f"<h3>{cid} — {esc(c['titulo'])} · {ver(c['veredicto'])}</h3>")
         out.append(f"<p><b>Requerimiento:</b> {esc(c.get('req', ''))} · <b>Tipo:</b> {esc(c.get('tipo', ''))}.<br><b>Entradas / pasos:</b> {PROC[cid]}</p>")
         out.append(tabla(['Resultado esperado (criterio)', 'Resultado obtenido', 'Cumple'], filas))
-    out.append(pend('Diseñar los casos de prueba para las funcionalidades nuevas del ERS del ET (entradas, salidas esperadas y resultados).'))
+    out.append('<h2>4.3 Casos para los cambios del ERS v2.0</h2>')
+    out.append('<p>Casos diseñados a partir de los requerimientos nuevos o modificados del ERS v2.0. Están programados y listos para ejecutarse sobre el código del ET. Como referencia se corrieron sobre la versión del equipo, que no implementa RF-1.3 ni RF-5.2 múltiple: el resultado «Fallido» demuestra que el caso detecta la ausencia del requerimiento y <b>no</b> es el resultado final de la iteración, que corresponde a la ejecución sobre el código del ET.</p>')
+    for cid, c in sorted(ERS2.items()):
+        filas = [[x['texto'], str(x['detalle']).replace('\n', ' ')[:150] or '—', '✔' if x['cumple'] else ('—' if x['cumple'] is None else '✘')] for x in c['criterios']]
+        out.append(f"<h3>{cid} — {esc(c['titulo'])} · referencia en versión del equipo: {ver(c['veredicto'])}</h3>")
+        out.append(f"<p><b>Requerimiento:</b> {esc(c.get('req', ''))} · <b>Tipo:</b> {esc(c.get('tipo', ''))}.<br><b>Entradas / pasos:</b> {PROC[cid]}</p>")
+        out.append(tabla(['Resultado esperado (criterio)', 'Resultado en la versión del equipo', 'Cumple'], filas))
+    out.append('<h3>PT-USAB-004 — Validaciones directas en los campos · diseñado, por ejecutar</h3>')
+    out.append('<p><b>Requerimiento:</b> NFR-USAB-4 (ERS v2.0) · <b>Tipo:</b> Usabilidad.<br><b>Entradas / pasos:</b> en los formularios de registro, cliente y contrato, ingresar un correo sin arroba, un teléfono con letras, un nombre vacío y una fecha de término anterior a la de inicio; observar el mensaje antes de enviar.</p>')
+    out.append(tabla(['Resultado esperado (criterio)', 'Cómo se mide'], [
+        ['El campo inválido muestra un mensaje de error junto al campo, sin esperar al servidor', 'Inspección del DOM y captura de pantalla'],
+        ['El botón de envío no deja guardar datos inválidos o el envío es rechazado con un mensaje claro', 'Intento de envío con datos inválidos'],
+        ['Los mensajes son comprensibles y están asociados al campo (etiquetas ARIA)', 'axe-core: reglas de etiquetas y de errores en formularios']]))
+    out.append(pend('Ejecutar los casos de la sección 4.3 sobre CodigoFuenteETA y reemplazar la referencia de la versión del equipo por el resultado de esa ejecución.'))
     return '\n'.join(out)
 
 
@@ -388,6 +419,8 @@ INC = [
     ('INC-11', 'Moderado', 'Dependencias vulnerables y bugs de frontend', 'Parcial', 'Trivy: 0 hallazgos (multer 2.x); los bugs de SonarQube no se re-midieron.'),
     ('INC-12', 'Leve', 'Cabecera X-Powered-By: Express', 'Abierto', 'PT-SEG-005 y ZAP (API).'),
     ('NUEVO', 'Alto (ZAP)', 'nginx con vulnerabilidades conocidas', 'Por verificar', 'ZAP en el frontend (nginx/1.31.7); contrastar con el aviso del proveedor.'),
+    ('ERS-1', 'Grave', 'Sin bloqueo tras intentos fallidos (RF-1.3)', 'Por verificar en el código del ET', 'PT-FUNC-012: la sexta solicitud con la contraseña correcta devuelve 200 en la versión del equipo.'),
+    ('ERS-2', 'Moderado', 'Un solo documento por contrato (RF-5.2)', 'Por verificar en el código del ET', 'PT-FUNC-013: dos archivos en la misma solicitud provocan HTTP 500 en la versión del equipo.'),
 ]
 
 
@@ -404,7 +437,7 @@ def s6():
     return f"""
 <h1>6. Resultados, evidencias y capturas de pruebas efectuadas</h1>
 <h2>6.1 Resultados por caso</h2>
-<p>Resumen: <b>{cuenta(N, 'Aprobado')} aprobados, {cuenta(N, 'Fallido')} fallidos, {cuenta(N, 'No ejecutado')} no ejecutados</b>. El gate de liberación resulta <b>APROBADO</b>: los cuatro casos críticos (PT-SEG-001, 002, 008 y 009) pasaron de Fallido a Aprobado. Los 3 casos nuevos (PT-NEW-001 a 003) se informan aparte y también resultan aprobados.</p>
+<p>Resumen: <b>{cuenta(N, 'Aprobado')} aprobados, {cuenta(N, 'Fallido')} fallidos, {cuenta(N, 'No ejecutado')} no ejecutados</b>. El gate de liberación resulta <b>APROBADO</b>: los cuatro casos críticos (PT-SEG-001, 002, 008 y 009) pasaron de Fallido a Aprobado. Los 3 casos nuevos (PT-NEW-001 a 003) se informan aparte y también resultan aprobados. Los 2 casos del ERS v2.0 (PT-FUNC-012 y 013) resultan Fallidos sobre la versión del equipo, que no implementa RF-1.3 ni RF-5.2 múltiple, y no se suman a estos totales hasta ejecutarse sobre el código del ET.</p>
 {tabla(['Caso', 'Título', 'Anterior', 'Actual', 'Criterios (antes → ahora)'], filas)}
 <p>Los casos de interfaz (PT-USAB-001, PT-PERF-002 y PT-COMP-001) se ejecutaron con Chrome headless, axe-core y Lighthouse y siguen fallando (sección 6.5). Los casos PT-USAB-002, PT-USAB-003 y PT-COMP-002 requieren personas y otros navegadores y quedan fuera de alcance: se informan como no ejecutados.</p>
 <h2>6.2 Evidencias y capturas</h2>
@@ -452,7 +485,9 @@ def s7():
     ['M9', 'Corregir la accesibilidad (nombres en botones, contraste, objetivos táctiles ≥ 44 px) y evaluar con adultos mayores.', 'INC-10', 'Ley 20.422; WCAG 2.1 AA', 'Media'],
     ['M10', 'Definir y probar el procedimiento de respaldo y recuperación (RPO y RTO).', 'PT-DIS-001', 'ISO 27001 A.8.13; NFR-DIS-1, 2', 'Media'],
     ['M11', 'Incorporar pruebas unitarias y de integración al repositorio y ejecutarlas en el pipeline de CI.', 'Sin pruebas en el código', 'ISO/IEC 25010 mantenibilidad; ISO 27001 A.8.29', 'Media'],
-    ['M12', 'Encadenar la publicación de imágenes (ci-cd.yml) al resultado del gate de devsecops.yml y exigirlo como verificación obligatoria en la rama main.', 'Gate sin efecto sobre el CD', 'ISO 27001 A.8.32; A.8.29', 'Media']])}
+    ['M12', 'Encadenar la publicación de imágenes (ci-cd.yml) al resultado del gate de devsecops.yml y exigirlo como verificación obligatoria en la rama main.', 'Gate sin efecto sobre el CD', 'ISO 27001 A.8.32; A.8.29', 'Media'],
+    ['M13', 'Implementar el bloqueo temporal de la cuenta tras 5 intentos fallidos durante 15 minutos, con mensaje claro y registro en auditoría.', 'ERS-1 (RF-1.3)', 'OWASP A07; ISO 27001 A.8.5', 'Alta'],
+    ['M14', 'Permitir varios documentos por contrato y validarlos uno a uno (tipo, tamaño, almacenamiento).', 'ERS-2 (RF-5.2)', 'RF-5.2, 5.3', 'Media']])}
 <h2>7.2 Plan de mantenimiento</h2>
 <p>El mantenimiento preserva la calidad, la seguridad y el cumplimiento durante el ciclo de vida del producto. Se organiza según los cuatro tipos de mantenimiento de ISO/IEC 14764 y el proceso de mantenimiento de ISO/IEC/IEEE 12207, y se apoya en los controles automatizados descritos en la sección 5, de modo que cada cambio se verifique con el mismo plan de pruebas.</p>
 {tabla(['Tipo', 'Actividad', 'Frecuencia / plazo', 'Control automatizado', 'Estándar'], [
@@ -496,6 +531,8 @@ def s8():
 def s9():
     cobertura = [[k, N[k].get('titulo', '')[:50], N[k].get('req', ''), N[k].get('tipo', '')] for k in CASOS]
     cobertura += [[k + ' (nuevo)', v['titulo'][:50], v.get('req', ''), v.get('tipo', '')] for k, v in sorted(NUEVOS.items())]
+    cobertura += [[k + ' (ERS v2.0)', v['titulo'][:50], v.get('req', ''), v.get('tipo', '')] for k, v in sorted(ERS2.items())]
+    cobertura += [['PT-USAB-004 (ERS v2.0)', 'Validaciones directas en los campos', 'NFR-USAB-4 (ERS v2.0)', 'Usabilidad']]
     return f"""
 <h1>9. Anexos</h1>
 <h2>Anexo A. Plan de casos y trazabilidad con requerimientos</h2>
@@ -513,7 +550,7 @@ def s9():
 <li>Ley 19.628 sobre protección de la vida privada; Ley 21.719 que regula la protección y el tratamiento de los datos personales; Ley 21.459 sobre delitos informáticos; Ley 20.422 sobre igualdad de oportunidades e inclusión de personas con discapacidad.</li>
 <li>ISO/IEC 25010:2011, modelo de calidad del producto; ISO/IEC 27001:2022, Anexo A; ISO/IEC 14764, mantenimiento del software; ISO/IEC/IEEE 12207, procesos del ciclo de vida.</li>
 <li>OWASP Top 10 (2021) y OWASP ASVS; WCAG 2.1 nivel AA.</li>
-<li>Documento de especificación de requerimientos (ERS) de Atlas; pauta de la Evaluación Final Transversal ISY1102.</li>
+<li>Documento de especificación de requerimientos (ERS) de Atlas, versión 2.0 del 24 de junio de 2026 (CreaLab SpA); versión 1.1 del 13 de abril de 2026; pauta de la Evaluación Final Transversal ISY1102.</li>
 </ul>
 <h2>Anexo E. Evidencias en el repositorio</h2>
 <p>Carpeta <code>04-ET_Examen_Transversal/Evidencias/</code>: un archivo de texto por caso, <code>resultados_ejecucion.json</code>, <code>resumen_ejecucion.md</code>, <code>gate_resultado.txt</code>, informes de ZAP (<code>zap/</code>) y de Gitleaks, Semgrep y Trivy (<code>estatico/herramientas/</code>).</p>

@@ -1,0 +1,25 @@
+Caso: PT-FUNC-012 — Bloqueo temporal tras 5 intentos fallidos de inicio de sesión
+Requerimiento(s): RF-1.3 (ERS v2.0)
+Tipo: Funcional / seguridad
+Inicio: 2026-12-11 10:27:47   Fin: 2026-12-11 10:28:17
+Entorno: Docker local, API http://localhost:4450; caso derivado del ERS v2.0 (24-jun-2026)
+
+1) Se registra el usuario ficticio lock_102747 -> HTTP 201
+  [CUMPLE] El usuario de prueba se crea correctamente — HTTP 201
+2) Cinco inicios de sesión con contraseña incorrecta
+   intento 1: HTTP 401 (4260 ms) {"error":"Credenciales inválidas"}
+   intento 2: HTTP 401 (4257 ms) {"error":"Credenciales inválidas"}
+   intento 3: HTTP 401 (4233 ms) {"error":"Credenciales inválidas"}
+   intento 4: HTTP 401 (4254 ms) {"error":"Credenciales inválidas"}
+   intento 5: HTTP 401 (4247 ms) {"error":"Credenciales inválidas"}
+  [CUMPLE] Los 5 intentos incorrectos son rechazados (401) — códigos: [401, 401, 401, 401, 401]
+3) Sexto intento con la contraseña CORRECTA -> HTTP 200: {"token":"<JWT redactado>"}
+  [NO CUMPLE] Con la cuenta bloqueada, la contraseña correcta no inicia sesión (no devuelve 200) — HTTP 200
+  [NO CUMPLE] La respuesta indica el bloqueo (423, 429 o 403, o un mensaje de bloqueo) — HTTP 200
+  [NO CUMPLE] El mensaje informa el tiempo de bloqueo (15 minutos) — {"token":"<JWT redactado>"}
+4) El bloqueo no debe afectar a otros usuarios: inicio de sesión de admin -> 200
+  [CUMPLE] El bloqueo de un usuario no afecta a los demás
+  [NO EVALUADO] La cuenta se desbloquea a los 15 minutos — requiere esperar 15 minutos; se verifica aparte con un reloj o con la configuración del tiempo de bloqueo
+5) Limpieza: DELETE 1
+
+VEREDICTO: Fallido  (3/6 criterios evaluados cumplidos; 1 no evaluados)
