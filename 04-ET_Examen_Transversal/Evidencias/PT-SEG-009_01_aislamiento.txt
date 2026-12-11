@@ -1,0 +1,22 @@
+Caso: PT-SEG-009 — Aislamiento entre empresas (IDOR)
+Requerimiento(s): RB-2
+Tipo: Seguridad (autorización)
+Inicio: 2026-12-11 09:26:53   Fin: 2026-12-11 09:26:54
+Entorno: Docker local (atlas-backend/atlas-frontend/atlas-postgres), API http://localhost:4450
+
+Recursos de la empresa A: cliente 3, contrato 3. Actor: usuario administrador de la empresa B.
+  GET /clientes/3 -> HTTP 404 (3 ms) [empresa B] '{"error":"No encontrado"}'
+  GET /contratos/3 -> HTTP 404 (23 ms) [empresa B] '{"error":"No encontrado"}'
+  GET /contratos/3/file -> HTTP 404 (14 ms) [empresa B] '{"error":"Documento no encontrado"}'
+  PUT /clientes/3 -> HTTP 404 (13 ms) [empresa B] '{"error":"No encontrado"}'
+  GET /auditoria -> HTTP 200 (17 ms) [empresa B] '[{"id":"4","usuario_id":"qa_b_1796991945","accion":"LOGIN: u'
+  GET /contratos/3/file -> HTTP 401 (13 ms) [sin token] '{"error":"No autorizado","glosa":"Token inválido o sin empre'
+  GET /contratos/3 -> HTTP 401 (15 ms) [sin token] '{"error":"No autorizado","glosa":"Token inválido o sin empre'
+  POST /contratos -> HTTP 404 (5 ms) [empresa B] '{"error":"Cliente no encontrado"}'
+  POST /contratos -> HTTP 401 (25 ms) [sin token] '{"error":"No autorizado","glosa":"Token inválido o sin empre'
+  Contratos "intruso" persistidos en la BD (creados por la empresa B y sin token): 0 (el POST sin token responde 500 al auditar, pero el INSERT ya se ejecutó)
+  /auditoria con token de B muestra acciones de otros usuarios: ['qa_b_1796991945']
+  Nombre actual del cliente de A tras el PUT de B: 'Cliente Base 1796991945'
+  [CUMPLE] 0 recursos de otra empresa accesibles o modificables — 0/9 accesos permitidos
+
+VEREDICTO: Aprobado  (1/1 criterios cumplidos)

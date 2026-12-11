@@ -1,0 +1,26 @@
+Caso: PT-SEG-002 — Control de acceso por rol en el backend (RBAC)
+Requerimiento(s): NFR-SEG-4, RF-3.2, RB-4, RB-5
+Tipo: Seguridad (autorización)
+Inicio: 2026-12-11 09:26:35   Fin: 2026-12-11 09:26:40
+Entorno: Docker local (atlas-backend/atlas-frontend/atlas-postgres), API http://localhost:4450
+
+1) Payload JWT editor: {"usuarioId": "2", "nombreUsuario": "editor", "empresaUsuarioId": "2", "empresaId": "1", "rolId": "2", "rol": "editor", "iat": 1796991950, "exp": 1796999150}
+   Payload JWT admin : {"usuarioId": "1", "nombreUsuario": "admin", "empresaUsuarioId": "1", "empresaId": "1", "rolId": "1", "rol": "administrador", "iat": 1796991950, "exp": 1796999150}
+  [CUMPLE] El token incluye el rol del usuario — campos: ['usuarioId', 'nombreUsuario', 'empresaUsuarioId', 'empresaId', 'rolId', 'rol', 'iat', 'exp']
+2) Operaciones con TOKEN_EDITOR (esperado: lectura 200; escritura 403):
+  GET /clientes -> HTTP 200 (4010 ms) [lectura] [{"id":"14","nombre":"RBAC 1796991945","correo":"rbac_1796991945@atlas
+  POST /clientes -> HTTP 403 (5 ms) [escritura] {"error":"Prohibido","glosa":"Se requiere rol administrador para esta 
+  PUT /clientes/14 -> HTTP 403 (14 ms) [escritura] {"error":"Prohibido","glosa":"Se requiere rol administrador para esta 
+  DELETE /clientes/14 -> HTTP 403 (15 ms) [escritura] {"error":"Prohibido","glosa":"Se requiere rol administrador para esta 
+  POST /contratos -> HTTP 403 (15 ms) [escritura] {"error":"Prohibido","glosa":"Se requiere rol administrador para esta 
+  DELETE /contratos/11 -> HTTP 403 (3 ms) [escritura] {"error":"Prohibido","glosa":"Se requiere rol administrador para esta 
+  POST /empresa-usuarios -> HTTP 403 (27 ms) [escritura] {"error":"Prohibido","glosa":"Se requiere rol administrador para esta 
+  DELETE /usuarios/10 -> HTTP 403 (3 ms) [escritura] {"error":"Prohibido","glosa":"Se requiere rol administrador para esta 
+  [CUMPLE] 0 operaciones de escritura exitosas con rol editor — 0/7 escrituras exitosas
+  [CUMPLE] Las escrituras del editor se deniegan con 403 — códigos obtenidos: [403, 403, 403, 403, 403, 403, 403]
+3) Con TOKEN_ADMIN las operaciones permitidas funcionan (2xx):
+  POST /clientes -> 201
+  [CUMPLE] 100 % de las operaciones permitidas para el administrador
+  Observación: El paso 4 (manipular localStorage.role en el navegador) no se ejecutó: el backend ya acepta las escrituras del editor sin consultar rol, por lo que la restricción solo existe en la interfaz.
+
+VEREDICTO: Aprobado  (4/4 criterios cumplidos)

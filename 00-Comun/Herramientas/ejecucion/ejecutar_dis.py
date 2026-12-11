@@ -6,15 +6,34 @@ Variable ATLAS_COMPOSE_DIR: carpeta con el docker-compose.yml con el que se leva
 import datetime
 import json
 import os
+import pathlib
 import re
+import shutil
 import subprocess
 import time
 import urllib.request
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
-EV = REPO / '02-EP3_Informe/Evidencias' / 'ejecucion'
+# Carpeta de salida (relativa a la raíz del repo). Para el ET: ATLAS_EV_DIR=04-ET_Examen_Transversal/Evidencias
+EV_REL = os.environ.get('ATLAS_EV_DIR', '02-EP3_Informe/Evidencias/ejecucion').replace('\\', '/')
+EV = REPO / EV_REL
+
+
+def _bash():
+    """bash para ejecutar los comandos. En Windows se usa Git Bash (el 'bash' de System32 es WSL y no sirve)."""
+    for c in (os.environ.get('BASH_EXE'), r'C:\Program Files\Git\bin\bash.exe', shutil.which('bash')):
+        if c and os.path.exists(c) and 'system32' not in c.lower():
+            return c
+    return 'bash'
+
+
+def _dk(cmd):
+    """Argumentos para ejecutar un comando docker. 'sg docker -c' solo existe en Linux (grupo docker);
+    en otros sistemas se ejecuta con bash directamente."""
+    return ['sg', 'docker', '-c', cmd] if shutil.which('sg') else [_bash(), '-c', cmd]
 COMPOSE_DIR = os.environ['ATLAS_COMPOSE_DIR']
+COMPOSE_POSIX = pathlib.PurePath(COMPOSE_DIR).as_posix()
 T0 = datetime.datetime.now()
 lines = []
 crit = []
@@ -26,7 +45,7 @@ def log(s=''):
 
 
 def sh(cmd, timeout=300):
-    r = subprocess.run(['sg', 'docker', '-c', cmd], capture_output=True, text=True, timeout=timeout)
+    r = subprocess.run(_dk(cmd), capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=timeout)
     return (r.stdout + r.stderr).strip()
 
 
@@ -87,9 +106,9 @@ else:
 log('2) docker compose down (sin -v) y up; persistencia de datos')
 antes = conteos()
 log(f'  Conteos antes: {antes}')
-log('  ' + sh(f'cd {COMPOSE_DIR} && docker compose down 2>&1 | tail -4'))
+log('  ' + sh(f'cd {COMPOSE_POSIX} && docker compose down 2>&1 | tail -4'))
 t1 = time.time()
-log('  ' + sh(f'cd {COMPOSE_DIR} && docker compose up -d 2>&1 | tail -3'))
+log('  ' + sh(f'cd {COMPOSE_POSIX} && docker compose up -d 2>&1 | tail -3'))
 rec2 = espera_api(300)
 time.sleep(3)
 despues = conteos()
@@ -98,7 +117,7 @@ log(f'  Stack operativo nuevamente en {rec2:.1f} s' if rec2 else '  El stack no 
 chk('100 % de los registros se conservan tras down/up', antes == despues, 'conteos idénticos por tabla' if antes == despues else f'antes {antes} / después {despues}')
 
 log('3) Respaldo: pg_dump atlas > respaldo.sql')
-r = subprocess.run(['sg', 'docker', '-c', 'docker exec atlas-postgres pg_dump -U postgres atlas'], capture_output=True, text=True)
+r = subprocess.run(_dk('docker exec atlas-postgres pg_dump -U postgres atlas'), capture_output=True, text=True, encoding='utf-8', errors='replace')
 tam = len(r.stdout) // 1024
 log(f'  Respaldo generado con pg_dump: {tam} KB, {len(r.stdout.splitlines())} líneas (archivo no versionado por su tamaño)')
 ref = conteos()
@@ -106,7 +125,7 @@ ref = conteos()
 log('4) Restauración en una BD vacía y comparación de conteos por tabla')
 psql('drop database if exists atlas_restore', 'postgres')
 log('  ' + sh('docker exec atlas-postgres psql -U postgres -d postgres -c "create database atlas_restore"'))
-r = subprocess.run(['sg', 'docker', '-c', 'docker exec -i atlas-postgres psql -U postgres -d atlas_restore -q -v ON_ERROR_STOP=1'], input=r.stdout, capture_output=True, text=True)
+r = subprocess.run(_dk('docker exec -i atlas-postgres psql -U postgres -d atlas_restore -q -v ON_ERROR_STOP=1'), input=r.stdout, capture_output=True, text=True, encoding='utf-8', errors='replace')
 log(f'  Restauración: código {r.returncode} {r.stderr[:200]}')
 rest = conteos('atlas_restore')
 log(f'  Conteos original : {ref}')
@@ -116,7 +135,7 @@ psql('drop database if exists atlas_restore', 'postgres')
 
 log('5) Política de respaldo y recuperación documentada en el repositorio')
 hallazgos = subprocess.run(['grep', '-rliE', 'respaldo|backup|pg_dump|restore', 'CodigoFuenteA', '--include=*.md', '--include=*.yml', '--include=*.sh', '--include=*.json', '--include=Dockerfile', '--exclude-dir=node_modules'],
-                           capture_output=True, text=True, cwd=REPO).stdout.strip()
+                           capture_output=True, text=True, encoding='utf-8', errors='replace', cwd=REPO).stdout.strip()
 log('  Archivos de CodigoFuenteA que mencionan respaldo/backup: ' + (hallazgos or 'ninguno'))
 chk('Existe un documento de política de respaldo y recuperación', bool(hallazgos), 'no hay procedimiento ni automatización de respaldo en el repositorio' if not hallazgos else hallazgos)
 log('6) Presupuesto de indisponibilidad del 99,5 % mensual: 30 días × 24 h × 0,5 % = 3,6 h')
@@ -132,5 +151,5 @@ fn = EV / 'PT-DIS-001_01_recuperacion_respaldo.txt'
 fn.write_text('\n'.join(head + lines) + '\n', encoding='utf-8')
 (EV / 'resultados_dis.json').write_text(json.dumps({'PT-DIS-001': {
     'titulo': 'Disponibilidad, respaldo y recuperación', 'req': 'NFR-DIS-1, NFR-DIS-2, NFR-SEG-7', 'tipo': 'Disponibilidad / recuperación', 'veredicto': verdict,
-    'criterios': [{'texto': t, 'cumple': o, 'detalle': d} for t, o, d in crit], 'evidencia': f'02-EP3_Informe/Evidencias/ejecucion/{fn.name}', 'fecha': T0.strftime('%Y-%m-%d %H:%M')}},
+    'criterios': [{'texto': t, 'cumple': o, 'detalle': d} for t, o, d in crit], 'evidencia': f'{EV_REL}/{fn.name}', 'fecha': T0.strftime('%Y-%m-%d %H:%M')}},
     ensure_ascii=False, indent=2), encoding='utf-8')

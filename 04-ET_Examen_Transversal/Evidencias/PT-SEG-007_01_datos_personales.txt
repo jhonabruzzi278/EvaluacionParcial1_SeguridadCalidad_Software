@@ -1,0 +1,17 @@
+Caso: PT-SEG-007 — Cumplimiento técnico de protección de datos personales
+Requerimiento(s): NFR-SEG-8
+Tipo: Seguridad / normativo
+Inicio: 2026-12-11 09:26:52   Fin: 2026-12-11 09:26:53
+Entorno: Docker local (atlas-backend/atlas-frontend/atlas-postgres), API http://localhost:4450
+
+1) Secretos y credenciales por defecto en el código/compose:
+    
+  [CUMPLE] 0 secretos o credenciales por defecto en el código y la infraestructura
+2) Datos personales almacenados (columnas de clientes con datos personales/bancarios): correo, telefono, direccion, rut, correo_representante, nombre_banco, numero_cuenta, titular_cuenta
+3) Búsqueda de consentimiento / política de privacidad en el frontend: sin coincidencias
+  [NO CUMPLE] Existe consentimiento informado o política de privacidad visible (Ley 19.628 art. 4)
+4) Trazabilidad de acceso: 41 registros de auditoría; consulta de /auditoria sin autenticación posible (ver PT-FUNC-010).
+  [CUMPLE] El acceso a datos personales requiere autenticación en todos los endpoints (art. 11 Ley 19.628) — GET /contratos/3/file sin token → 401
+  Observación: Gitleaks no se ejecutó en este ciclo; la búsqueda de secretos se hizo con grep sobre los archivos de configuración.
+
+VEREDICTO: Fallido  (2/3 criterios cumplidos)

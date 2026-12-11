@@ -1,0 +1,605 @@
+{
+  "PT-FUNC-001": {
+    "titulo": "Flujo completo de contrato con documento adjunto",
+    "req": "RF-5.1, RF-5.2, RF-5.3, RB-3",
+    "tipo": "Funcional E2E",
+    "veredicto": "Fallido",
+    "criterios": [
+      {
+        "texto": "Contrato creado con 201 y asociado a un único cliente (RB-3)",
+        "cumple": true,
+        "detalle": ""
+      },
+      {
+        "texto": "El archivo descargado es idéntico al subido (mismo hash sha256)",
+        "cumple": true,
+        "detalle": ""
+      },
+      {
+        "texto": "Subida y descarga completadas en ≤ 10 s",
+        "cumple": true,
+        "detalle": "subida 15 ms + descarga 29 ms"
+      },
+      {
+        "texto": "Solo se aceptan PDF, DOC, PPT, JPG y PNG: macro.exe devuelve 4xx",
+        "cumple": false,
+        "detalle": "HTTP 201: el ejecutable fue aceptado"
+      },
+      {
+        "texto": "Existe y se aplica un límite de tamaño de archivo (400/413)",
+        "cumple": false,
+        "detalle": "HTTP 201: archivo de 30 MB aceptado"
+      },
+      {
+        "texto": "El documento se guarda en almacenamiento interno y la BD guarda solo la referencia (RF-5.3)",
+        "cumple": false,
+        "detalle": "el binario se guarda dentro de la BD (bytea, 700015 bytes)"
+      },
+      {
+        "texto": "Cliente inexistente → error 4xx con mensaje controlado y sin contrato huérfano",
+        "cumple": true,
+        "detalle": "HTTP 404 con err.message expuesto"
+      },
+      {
+        "texto": "Registro de auditoría de la creación del contrato (RF-6.1)",
+        "cumple": true,
+        "detalle": ""
+      }
+    ],
+    "observaciones": [],
+    "evidencia": "04-ET_Examen_Transversal/Evidencias/PT-FUNC-001_01_flujo_contrato.txt",
+    "fecha": "2026-12-11 09:25"
+  },
+  "PT-FUNC-002": {
+    "titulo": "Autenticación y emisión de JWT",
+    "req": "RF-1.1",
+    "tipo": "Funcional",
+    "veredicto": "Aprobado",
+    "criterios": [
+      {
+        "texto": "Login válido responde 200 con JWT",
+        "cumple": true,
+        "detalle": ""
+      },
+      {
+        "texto": "El JWT incluye expiración (exp)",
+        "cumple": true,
+        "detalle": "exp=1796999160"
+      },
+      {
+        "texto": "100 % de credenciales inválidas rechazadas con 401",
+        "cumple": true,
+        "detalle": "401/401/400"
+      }
+    ],
+    "observaciones": [
+      "Latencia del login medida: 4255 ms (el ERS exige < 300 ms; ver PT-PERF-001)."
+    ],
+    "evidencia": "04-ET_Examen_Transversal/Evidencias/PT-FUNC-002_01_login.txt",
+    "fecha": "2026-12-11 09:25"
+  },
+  "PT-FUNC-003": {
+    "titulo": "Cierre de sesión y revocación de token",
+    "req": "RF-1.2",
+    "tipo": "Funcional / seguridad",
+    "veredicto": "Fallido",
+    "criterios": [
+      {
+        "texto": "Existe una operación de cierre de sesión en el servidor",
+        "cumple": false,
+        "detalle": "logout -> 404"
+      },
+      {
+        "texto": "El token queda revocado: 401 tras el logout",
+        "cumple": false,
+        "detalle": "respuesta 200: el token sigue válido hasta su expiración (7200 s)"
+      }
+    ],
+    "observaciones": [],
+    "evidencia": "04-ET_Examen_Transversal/Evidencias/PT-FUNC-003_01_logout.txt",
+    "fecha": "2026-12-11 09:26"
+  },
+  "PT-FUNC-004": {
+    "titulo": "Registro de usuario y unicidad de correo",
+    "req": "RF-2.1, RB-1",
+    "tipo": "Funcional",
+    "veredicto": "Aprobado",
+    "criterios": [
+      {
+        "texto": "Alta con correo nuevo → 201",
+        "cumple": true,
+        "detalle": ""
+      },
+      {
+        "texto": "0 correos principales duplicados en la base de datos",
+        "cumple": true,
+        "detalle": "filas con ese correo: 1"
+      },
+      {
+        "texto": "Un correo no puede existir en dos empresas como correo principal (RB-1)",
+        "cumple": true,
+        "detalle": "201/500"
+      }
+    ],
+    "observaciones": [
+      "El duplicado se rechaza por la restricción UNIQUE de la BD, pero la API responde 500 y expone err.message (defecto de manejo de errores; ver PT-SEG-006)."
+    ],
+    "evidencia": "04-ET_Examen_Transversal/Evidencias/PT-FUNC-004_01_registro_correo.txt",
+    "fecha": "2026-12-11 09:26"
+  },
+  "PT-FUNC-005": {
+    "titulo": "Creación de empresa y rol administrador por defecto",
+    "req": "RF-2.2, RF-2.3",
+    "tipo": "Funcional",
+    "veredicto": "Aprobado",
+    "criterios": [
+      {
+        "texto": "Empresa y usuario creados (201)",
+        "cumple": true,
+        "detalle": ""
+      },
+      {
+        "texto": "El primer usuario de la empresa obtiene rol administrador (rol_id 1)",
+        "cumple": true,
+        "detalle": "1|administrador"
+      },
+      {
+        "texto": "El usuario creado puede iniciar sesión y recibe empresaId en el token",
+        "cumple": true,
+        "detalle": "{\"usuarioId\": \"6\", \"nombreUsuario\": \"qa_adm_1796991945\", \"empresaUsuarioId\": \"4\", \"empresaId\": \"5\", \"rolId\": \"1\", \"rol\": \"administrador\", \"iat\": 1796991987, \"exp\": 1796999187}"
+      }
+    ],
+    "observaciones": [],
+    "evidencia": "04-ET_Examen_Transversal/Evidencias/PT-FUNC-005_01_empresa_rol.txt",
+    "fecha": "2026-12-11 09:26"
+  },
+  "PT-FUNC-006": {
+    "titulo": "Alta, edición y baja de usuarios con rol",
+    "req": "RF-3.1, RF-3.3",
+    "tipo": "Funcional",
+    "veredicto": "Aprobado",
+    "criterios": [
+      {
+        "texto": "Admin crea usuarios con rol administrador (1) y editor (2)",
+        "cumple": true,
+        "detalle": ""
+      },
+      {
+        "texto": "El administrador puede modificar el rol",
+        "cumple": true,
+        "detalle": ""
+      },
+      {
+        "texto": "El administrador puede eliminar el vínculo",
+        "cumple": true,
+        "detalle": ""
+      },
+      {
+        "texto": "Las operaciones quedan registradas en auditoría",
+        "cumple": true,
+        "detalle": ""
+      }
+    ],
+    "observaciones": [],
+    "evidencia": "04-ET_Examen_Transversal/Evidencias/PT-FUNC-006_01_usuarios_rol.txt",
+    "fecha": "2026-12-11 09:26"
+  },
+  "PT-FUNC-007": {
+    "titulo": "Creación de cliente y validaciones",
+    "req": "RF-4.1, RF-4.3",
+    "tipo": "Funcional",
+    "veredicto": "Fallido",
+    "criterios": [
+      {
+        "texto": "Datos válidos → 201",
+        "cumple": true,
+        "detalle": ""
+      },
+      {
+        "texto": "100 % de las entradas inválidas rechazadas con 400 y mensaje",
+        "cumple": false,
+        "detalle": "0/4 rechazadas"
+      }
+    ],
+    "observaciones": [],
+    "evidencia": "04-ET_Examen_Transversal/Evidencias/PT-FUNC-007_01_cliente_validaciones.txt",
+    "fecha": "2026-12-11 09:26"
+  },
+  "PT-FUNC-008": {
+    "titulo": "Listar, filtrar, editar y eliminar clientes",
+    "req": "RF-4.2",
+    "tipo": "Funcional",
+    "veredicto": "Fallido",
+    "criterios": [
+      {
+        "texto": "El listado admite paginación (limit=2 devuelve ≤ 2 elementos)",
+        "cumple": false,
+        "detalle": "devolvió 12"
+      },
+      {
+        "texto": "El filtro por nombre devuelve el cliente buscado",
+        "cumple": true,
+        "detalle": ""
+      },
+      {
+        "texto": "Edición correcta (200)",
+        "cumple": true,
+        "detalle": ""
+      },
+      {
+        "texto": "Eliminación lógica: el registro sigue en la BD con marca de baja",
+        "cumple": false,
+        "detalle": "el registro fue borrado físicamente"
+      }
+    ],
+    "observaciones": [],
+    "evidencia": "04-ET_Examen_Transversal/Evidencias/PT-FUNC-008_01_clientes_crud.txt",
+    "fecha": "2026-12-11 09:26"
+  },
+  "PT-FUNC-009": {
+    "titulo": "Estado del contrato y enlace compartido",
+    "req": "RF-5.4, RF-5.5",
+    "tipo": "Funcional / seguridad",
+    "veredicto": "Fallido",
+    "criterios": [
+      {
+        "texto": "El estado por fechas distingue contratos por vencer y expirados",
+        "cumple": true,
+        "detalle": "ids {'vencido': '7', 'por_vencer': '8', 'vigente': '9'}"
+      },
+      {
+        "texto": "Existe una función para generar y revocar un enlace compartido (RF-5.5)",
+        "cumple": false,
+        "detalle": "rutas probadas → [404, 404, 404, 404]; en openapi.json: ninguna"
+      }
+    ],
+    "observaciones": [],
+    "evidencia": "04-ET_Examen_Transversal/Evidencias/PT-FUNC-009_01_estado_enlace.txt",
+    "fecha": "2026-12-11 09:26"
+  },
+  "PT-FUNC-010": {
+    "titulo": "Registro de auditoría de acciones críticas",
+    "req": "RF-6.1",
+    "tipo": "Funcional",
+    "veredicto": "Fallido",
+    "criterios": [
+      {
+        "texto": "Se audita: crear cliente",
+        "cumple": true,
+        "detalle": ""
+      },
+      {
+        "texto": "Se audita: editar cliente",
+        "cumple": true,
+        "detalle": ""
+      },
+      {
+        "texto": "Se audita: crear contrato / subir documento",
+        "cumple": true,
+        "detalle": ""
+      },
+      {
+        "texto": "Se audita: descargar documento",
+        "cumple": false,
+        "detalle": ""
+      },
+      {
+        "texto": "Se audita: eliminar contrato",
+        "cumple": true,
+        "detalle": ""
+      },
+      {
+        "texto": "La auditoría solo es consultable con autenticación",
+        "cumple": true,
+        "detalle": "HTTP 401, 0 registros expuestos"
+      }
+    ],
+    "observaciones": [],
+    "evidencia": "04-ET_Examen_Transversal/Evidencias/PT-FUNC-010_01_auditoria.txt",
+    "fecha": "2026-12-11 09:26"
+  },
+  "PT-SEG-001": {
+    "titulo": "Hashing de contraseñas y política de contraseñas",
+    "req": "NFR-SEG-2; restricción ERS §2.4",
+    "tipo": "Seguridad (SAST + BD + API)",
+    "veredicto": "Aprobado",
+    "criterios": [
+      {
+        "texto": "La dependencia y las llamadas de hashing existen en el backend",
+        "cumple": true,
+        "detalle": ""
+      },
+      {
+        "texto": "100 % de los registros tienen hash bcrypt ($2a$/$2b$/$2y$)",
+        "cumple": true,
+        "detalle": "6/6"
+      },
+      {
+        "texto": "El backend rechaza las contraseñas que incumplen la política (≥ 12, mayúscula, minúscula, número y símbolo)",
+        "cumple": true,
+        "detalle": "{'débil \"abc\"': 400, 'sin símbolo': 400, 'conforme': 201}"
+      },
+      {
+        "texto": "La contraseña almacenada no es legible (hash con sal)",
+        "cumple": true,
+        "detalle": "valor en BD: $2b$12$JtBXpX/uObBJxKk9NjwF5O17hHi1qlszEt.xIEi4XQs0jH/QPG.dK"
+      }
+    ],
+    "observaciones": [],
+    "evidencia": "04-ET_Examen_Transversal/Evidencias/PT-SEG-001_01_hash_politica.txt",
+    "fecha": "2026-12-11 09:26"
+  },
+  "PT-SEG-002": {
+    "titulo": "Control de acceso por rol en el backend (RBAC)",
+    "req": "NFR-SEG-4, RF-3.2, RB-4, RB-5",
+    "tipo": "Seguridad (autorización)",
+    "veredicto": "Aprobado",
+    "criterios": [
+      {
+        "texto": "El token incluye el rol del usuario",
+        "cumple": true,
+        "detalle": "campos: ['usuarioId', 'nombreUsuario', 'empresaUsuarioId', 'empresaId', 'rolId', 'rol', 'iat', 'exp']"
+      },
+      {
+        "texto": "0 operaciones de escritura exitosas con rol editor",
+        "cumple": true,
+        "detalle": "0/7 escrituras exitosas"
+      },
+      {
+        "texto": "Las escrituras del editor se deniegan con 403",
+        "cumple": true,
+        "detalle": "códigos obtenidos: [403, 403, 403, 403, 403, 403, 403]"
+      },
+      {
+        "texto": "100 % de las operaciones permitidas para el administrador",
+        "cumple": true,
+        "detalle": ""
+      }
+    ],
+    "observaciones": [
+      "El paso 4 (manipular localStorage.role en el navegador) no se ejecutó: el backend ya acepta las escrituras del editor sin consultar rol, por lo que la restricción solo existe en la interfaz."
+    ],
+    "evidencia": "04-ET_Examen_Transversal/Evidencias/PT-SEG-002_01_rbac.txt",
+    "fecha": "2026-12-11 09:26"
+  },
+  "PT-SEG-003": {
+    "titulo": "TLS y redirección HTTP→HTTPS",
+    "req": "NFR-SEG-1",
+    "tipo": "Seguridad (configuración)",
+    "veredicto": "Fallido",
+    "criterios": [
+      {
+        "texto": "El tráfico HTTP es redirigido a HTTPS (301/308)",
+        "cumple": false,
+        "detalle": ""
+      },
+      {
+        "texto": "El frontend responde por TLS ≥ 1.2",
+        "cumple": false,
+        "detalle": ""
+      },
+      {
+        "texto": "La API responde por TLS ≥ 1.2",
+        "cumple": false,
+        "detalle": ""
+      }
+    ],
+    "observaciones": [],
+    "evidencia": "04-ET_Examen_Transversal/Evidencias/PT-SEG-003_01_tls.txt",
+    "fecha": "2026-12-11 09:26"
+  },
+  "PT-SEG-004": {
+    "titulo": "Cifrado de datos sensibles en reposo",
+    "req": "NFR-SEG-3",
+    "tipo": "Seguridad (BD)",
+    "veredicto": "Fallido",
+    "criterios": [
+      {
+        "texto": "numero_cuenta no es legible en la base de datos (cifrado en reposo)",
+        "cumple": false,
+        "detalle": "valor leído directamente: Banco Ficticio|123456789012|Titular Ficticio"
+      }
+    ],
+    "observaciones": [],
+    "evidencia": "04-ET_Examen_Transversal/Evidencias/PT-SEG-004_01_cifrado_reposo.txt",
+    "fecha": "2026-12-11 09:26"
+  },
+  "PT-SEG-005": {
+    "titulo": "Inyección SQL, XSS, CSRF y validación de entrada",
+    "req": "NFR-SEG-5",
+    "tipo": "Seguridad (DAST manual)",
+    "veredicto": "Fallido",
+    "criterios": [
+      {
+        "texto": "SQL Injection en búsqueda: sin datos extra ni error SQL (consultas parametrizadas)",
+        "cumple": true,
+        "detalle": ""
+      },
+      {
+        "texto": "Inyección en el login rechazada (401)",
+        "cumple": true,
+        "detalle": ""
+      },
+      {
+        "texto": "La entrada con HTML/JS se sanea o codifica en el servidor",
+        "cumple": false,
+        "detalle": "el payload se almacena y devuelve sin modificar (la mitigación depende solo del escapado de React)"
+      },
+      {
+        "texto": "100 % de las entradas inválidas rechazadas por el servidor (4xx)",
+        "cumple": false,
+        "detalle": "1/3"
+      },
+      {
+        "texto": "Cabeceras de seguridad mínimas presentes (CSP, X-Content-Type-Options, HSTS)",
+        "cumple": false,
+        "detalle": "faltan: content-security-policy, x-content-type-options, strict-transport-security"
+      },
+      {
+        "texto": "CORS restringido a orígenes autorizados",
+        "cumple": false,
+        "detalle": "Access-Control-Allow-Origin: *"
+      },
+      {
+        "texto": "No se divulga la tecnología del servidor (X-Powered-By)",
+        "cumple": false,
+        "detalle": "X-Powered-By: Express"
+      },
+      {
+        "texto": "Existe limitación de intentos de autenticación (429 o bloqueo)",
+        "cumple": false,
+        "detalle": "respuestas: [401]"
+      }
+    ],
+    "observaciones": [
+      "OWASP ZAP baseline no se ejecutó en este ciclo; las verificaciones DAST se hicieron manualmente con peticiones HTTP."
+    ],
+    "evidencia": "04-ET_Examen_Transversal/Evidencias/PT-SEG-005_01_inyeccion_xss.txt",
+    "fecha": "2026-12-11 09:26"
+  },
+  "PT-SEG-006": {
+    "titulo": "Gestión segura de errores y logs",
+    "req": "NFR-SEG-6",
+    "tipo": "Seguridad",
+    "veredicto": "Fallido",
+    "criterios": [
+      {
+        "texto": "0 respuestas con detalle interno (err.message, SQL, rutas, stack)",
+        "cumple": false,
+        "detalle": "2/5 respuestas exponen detalles internos"
+      },
+      {
+        "texto": "Los logs no contienen contraseñas ni secretos",
+        "cumple": true,
+        "detalle": ""
+      }
+    ],
+    "observaciones": [],
+    "evidencia": "04-ET_Examen_Transversal/Evidencias/PT-SEG-006_01_errores_logs.txt",
+    "fecha": "2026-12-11 09:26"
+  },
+  "PT-SEG-007": {
+    "titulo": "Cumplimiento técnico de protección de datos personales",
+    "req": "NFR-SEG-8",
+    "tipo": "Seguridad / normativo",
+    "veredicto": "Fallido",
+    "criterios": [
+      {
+        "texto": "0 secretos o credenciales por defecto en el código y la infraestructura",
+        "cumple": true,
+        "detalle": ""
+      },
+      {
+        "texto": "Existe consentimiento informado o política de privacidad visible (Ley 19.628 art. 4)",
+        "cumple": false,
+        "detalle": ""
+      },
+      {
+        "texto": "El acceso a datos personales requiere autenticación en todos los endpoints (art. 11 Ley 19.628)",
+        "cumple": true,
+        "detalle": "GET /contratos/3/file sin token → 401"
+      }
+    ],
+    "observaciones": [
+      "Gitleaks no se ejecutó en este ciclo; la búsqueda de secretos se hizo con grep sobre los archivos de configuración."
+    ],
+    "evidencia": "04-ET_Examen_Transversal/Evidencias/PT-SEG-007_01_datos_personales.txt",
+    "fecha": "2026-12-11 09:26"
+  },
+  "PT-SEG-008": {
+    "titulo": "Sesión JWT: expiración, firma y secreto",
+    "req": "NFR-SEG-9",
+    "tipo": "Seguridad (sesión)",
+    "veredicto": "Aprobado",
+    "criterios": [
+      {
+        "texto": "El secreto JWT es robusto y no es un valor por defecto público",
+        "cumple": true,
+        "detalle": "valor: <JWT_SECRET local de 64 caracteres hex, redactado>"
+      },
+      {
+        "texto": "Un token firmado con el secreto por defecto es rechazado",
+        "cumple": true,
+        "detalle": "HTTP 401"
+      },
+      {
+        "texto": "Un token con firma alterada es rechazado",
+        "cumple": true,
+        "detalle": ""
+      },
+      {
+        "texto": "Un token con alg=none es rechazado",
+        "cumple": true,
+        "detalle": ""
+      },
+      {
+        "texto": "Un token expirado es rechazado",
+        "cumple": true,
+        "detalle": ""
+      },
+      {
+        "texto": "El tiempo de vida del token es acotado (≤ 2 h)",
+        "cumple": true,
+        "detalle": "7200 s"
+      }
+    ],
+    "observaciones": [],
+    "evidencia": "04-ET_Examen_Transversal/Evidencias/PT-SEG-008_01_jwt.txt",
+    "fecha": "2026-12-11 09:26"
+  },
+  "PT-SEG-009": {
+    "titulo": "Aislamiento entre empresas (IDOR)",
+    "req": "RB-2",
+    "tipo": "Seguridad (autorización)",
+    "veredicto": "Aprobado",
+    "criterios": [
+      {
+        "texto": "0 recursos de otra empresa accesibles o modificables",
+        "cumple": true,
+        "detalle": "0/9 accesos permitidos"
+      }
+    ],
+    "observaciones": [],
+    "evidencia": "04-ET_Examen_Transversal/Evidencias/PT-SEG-009_01_aislamiento.txt",
+    "fecha": "2026-12-11 09:26"
+  },
+  "PT-FUNC-011": {
+    "titulo": "Colección OpenAPI: cobertura de endpoints",
+    "req": "§3.1.2 ERS",
+    "tipo": "Funcional (API)",
+    "veredicto": "Aprobado",
+    "criterios": [
+      {
+        "texto": "≥ 80 % de los endpoints del backend cubiertos",
+        "cumple": true,
+        "detalle": "100 % (38/38)"
+      }
+    ],
+    "observaciones": [
+      "Se ejecutó con un cliente HTTP propio sobre openapi.json (equivalente a la colección Newman); no se evaluó contrato de respuesta campo a campo."
+    ],
+    "evidencia": "04-ET_Examen_Transversal/Evidencias/PT-FUNC-011_01_openapi.txt",
+    "fecha": "2026-12-11 09:26"
+  },
+  "_cobertura_endpoints": {
+    "total": 38,
+    "cubiertos": 38,
+    "pct": 100.0
+  },
+  "PT-PERF-004": {
+    "titulo": "Subida y descarga de documentos ≤ 10 s",
+    "req": "Criterio de aceptación de RF-5",
+    "tipo": "Rendimiento",
+    "veredicto": "Aprobado",
+    "criterios": [
+      {
+        "texto": "100 % de las operaciones de subida y descarga de un PDF de 5 MB ≤ 10 s",
+        "cumple": true,
+        "detalle": "máximos: subida 77 ms, descarga 91 ms (entorno local)"
+      }
+    ],
+    "observaciones": [],
+    "evidencia": "04-ET_Examen_Transversal/Evidencias/PT-PERF-004_01_documentos.txt",
+    "fecha": "2026-12-11 09:27"
+  }
+}

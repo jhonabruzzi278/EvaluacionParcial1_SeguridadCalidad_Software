@@ -1,0 +1,14 @@
+Caso: PT-FUNC-003 — Cierre de sesión y revocación de token
+Requerimiento(s): RF-1.2
+Tipo: Funcional / seguridad
+Inicio: 2026-12-11 09:26:12   Fin: 2026-12-11 09:26:21
+Entorno: Docker local (atlas-backend/atlas-frontend/atlas-postgres), API http://localhost:4450
+
+  POST /autenticacion/logout -> HTTP 404 (20 ms) <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <title>Error</title> </head
+  GET /autenticacion/logout -> HTTP 404 (3 ms) <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <title>Error</title> </head
+  POST /autenticacion/refresh -> HTTP 404 (4 ms) <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <title>Error</title> </head
+  [NO CUMPLE] Existe una operación de cierre de sesión en el servidor — logout -> 404
+  GET /clientes -> HTTP 200 (4008 ms) (reutilizar el token tras "cerrar sesión")
+  [NO CUMPLE] El token queda revocado: 401 tras el logout — respuesta 200: el token sigue válido hasta su expiración (7200 s)
+
+VEREDICTO: Fallido  (0/2 criterios cumplidos)

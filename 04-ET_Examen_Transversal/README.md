@@ -1,32 +1,60 @@
-# ET — Examen Transversal · ISY1102-003V
+# ET — Evaluación Final Transversal · ISY1102-003V
 
-Seguridad y Calidad en el Desarrollo de Software · **40 % de la nota semestral**
+Seguridad y Calidad en el Desarrollo de Software · **40 % de la nota semestral** (informe grupal 8 % + presentación individual 32 %)
 
 | | |
 |---|---|
-| **Modalidad** | Encargo y presentación, **grupal**, 15 minutos de exposición |
-| **Fecha** | Jueves 17 de diciembre de 2026 |
-| **Horario** | 19:00 – 22:30 hrs |
-| **Sala** | LPC-1 |
-| **Plazo de entrega de insumos** | 17-12-2026, 23:59 hrs |
+| **Fecha / hora / sala** | Jueves 17-dic-2026 · 19:00–22:30 · LPC-1 |
+| **Presentación** | **10 min por grupo + 5 min de preguntas**; participan los tres (nota individual) |
+| **Entrega** | AVA, apartado «examen transversal», hasta el 17-dic a las 23:59 |
+| **Nombre del informe** | `ET_SECCION_GRUPO_X.pdf` → `ET_003V_GRUPO_<n>.pdf` |
+| **Formato del informe** | Títulos Arial 14, cuerpo Arial 11, interlineado 1,5, márgenes normales, portada con nombre completo, carrera, sección, docente y fecha |
 
-*Fuente: aviso del docente. La pauta de evaluación del ET todavía no está en el repo: guardarla aquí como `Pauta_ET.pdf` y revisar sus indicadores antes de armar los insumos.*
+Análisis completo de la pauta, indicadores y brechas: [`00_Analisis_Pauta_ET.md`](00_Analisis_Pauta_ET.md).
 
-## Insumos a entregar
+## Contenido de esta carpeta
 
-| # | Insumo | Carpeta | Estado |
-|---|---|---|---|
-| 1 | Presentación PPT | `Presentacion/` | ⬜ pendiente |
-| 2 | Informe de ejecución actualizada del plan de pruebas | `Informe_Ejecucion_Actualizada/` | ⬜ pendiente |
-| 3 | Documento de presentación o defensa del plan de pruebas efectuado | `Defensa/` | ⬜ pendiente |
+| Carpeta | Qué hay | Estado |
+|---|---|---|
+| `Pautas/` | Pauta del encargo, pauta de la presentación y guía Docker del ET (PDF del docente) | listo |
+| `Informe/` | `generar_informe.py` → `ET_003V_GRUPO_X_BORRADOR.pdf` (9 apartados, 25 págs.), diagrama de controles automatizados y capturas | **borrador completo**; faltan las partes que dependen del ERS y del código del ET |
+| `Presentacion/` | `generar_presentacion.py` → `ET_Presentacion_Atlas.pptx` (12 láminas, notas del orador, 10 min) | listo para ensayar |
+| `Defensa/` | `documento_defensa.md` y su PDF: guion cronometrado, trazabilidad, 24 preguntas con respuesta, datos clave | listo |
+| `Evidencias/` | Un `.txt` por caso, `resultados_ejecucion.json`, `resumen_ejecucion.md`, `gate_resultado.txt`, ZAP, Gitleaks, Semgrep y Trivy | ejecución sobre la versión corregida de Atlas del equipo |
 
-## Qué se puede reutilizar
+## Qué falta (depende de material que no está en el repo)
 
-- **Plan de pruebas:** `../00-Comun/Matrices/matriz_trazabilidad.md` (30 casos, 42 requerimientos).
-- **Ejecución anterior (EP3):** `../02-EP3_Informe/Evidencias/` y `../02-EP3_Informe/Entrega/EP3_ISY1102_Informe_Atlas.docx` (10 casos priorizados: 1 aprobado, 9 fallidos, 12 incidentes).
-- **Scripts y herramientas:** `../00-Comun/Herramientas/` (ejecutar_api/ui/dis, k6, SonarQube, ZAP, etc.).
-- **Guion y estructura de defensa:** `../03-EP4_Presentacion/guion_defensa.md`.
+1. **ERS nuevo del ET** (funcionalidades nuevas, alcances, casos de uso y arquitectura actualizada): completa §1, §2 y el diseño de casos nuevos de §4. En el informe aparecen como recuadros **PENDIENTE**.
+2. **`CodigoFuenteETA.zip`**: el código a evaluar lo entrega el docente. Hay que descomprimirlo fuera de `CodigoFuenteA/`, levantarlo con la guía Docker (`docker-compose up -d`; puertos de ejemplo 3333 / 4444 / 15442) y volver a ejecutar. Las cifras del informe y de la presentación se leen de `Evidencias/`, así que se regeneran solas.
+3. **Apellidos completos** de los tres integrantes y **número de grupo** (para el nombre del PDF).
 
-## Ojo al re-ejecutar las pruebas
+## Cómo regenerar todo
 
-Los scripts de `00-Comun/Herramientas/ejecucion/` escriben en `02-EP3_Informe/Evidencias/ejecucion/`. Si se vuelven a correr para el ET **sobrescriben la evidencia de EP3**. Antes de re-ejecutar, apuntar la salida a una carpeta propia del ET (p. ej. `Informe_Ejecucion_Actualizada/evidencias/`) o hacer un respaldo.
+```powershell
+# 1) Levantar Atlas y ejecutar (ver sección 7 del informe y 00-Comun/Herramientas/)
+$env:ATLAS_EV_DIR = "04-ET_Examen_Transversal/Evidencias"
+python 00-Comun/Herramientas/ejecucion/ejecutar_api.py
+python 00-Comun/Herramientas/ejecucion/consolidar.py
+
+# 2) Generar los entregables
+python 04-ET_Examen_Transversal/Informe/generar_informe.py            # borrador con recuadros PENDIENTE
+$env:ET_FINAL = "1"; python 04-ET_Examen_Transversal/Informe/generar_informe.py   # versión final: ET_003V_GRUPO_X.pdf
+python 04-ET_Examen_Transversal/Presentacion/generar_presentacion.py
+python 04-ET_Examen_Transversal/Defensa/generar_pdf.py
+```
+
+Requiere Google Chrome (impresión a PDF), `python-pptx` y `matplotlib`. Los scripts de ejecución escriben en la carpeta de `ATLAS_EV_DIR`; sin esa variable escriben en la evidencia de EP3.
+
+## Resultado actual (versión corregida de Atlas)
+
+30 casos: **11 aprobados · 13 fallidos · 6 no ejecutados** (EP3: 7 · 20 · 3). Los 4 incidentes críticos quedaron cerrados y el gate resulta **APROBADO**. Abiertos: TLS, cifrado de datos bancarios, cabeceras de seguridad, validación de archivos, retardo artificial de 4 s, paginación y respaldo; ZAP agrega una alerta alta sobre la versión de nginx.
+
+## Calendario hasta la entrega
+
+| Fecha | Qué |
+|---|---|
+| 12-dic | Incorporar ERS y código del ET; ejecutar sobre esa versión |
+| 13–14-dic | Completar §1, §2, §4 y conclusiones; regenerar con `ET_FINAL=1` |
+| 15-dic | Revisión cruzada del informe y de la presentación |
+| 16-dic | Ensayo cronometrado (10 min + 5 min de preguntas) con los tres |
+| 17-dic | Subir informe, PPT y documento de defensa antes de las 23:59; presentar a las 19:00 |

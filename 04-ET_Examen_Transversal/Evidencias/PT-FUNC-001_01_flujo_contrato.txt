@@ -1,0 +1,24 @@
+Caso: PT-FUNC-001 — Flujo completo de contrato con documento adjunto
+Requerimiento(s): RF-5.1, RF-5.2, RF-5.3, RB-3
+Tipo: Funcional E2E
+Inicio: 2026-12-11 09:25:54   Fin: 2026-12-11 09:25:56
+Entorno: Docker local (atlas-backend/atlas-frontend/atlas-postgres), API http://localhost:4450
+
+  POST /clientes -> HTTP 201 (8 ms) cliente_id=4
+  POST /contratos -> HTTP 201 (15 ms) contrato_id=4 cliente_id=4 (subida contrato.pdf 683 KB)
+  [CUMPLE] Contrato creado con 201 y asociado a un único cliente (RB-3)
+  GET /contratos/4/file -> HTTP 200 (29 ms) sha256 original=098a9a87f3d9dbeb… descargado=098a9a87f3d9dbeb…
+  [CUMPLE] El archivo descargado es idéntico al subido (mismo hash sha256)
+  [CUMPLE] Subida y descarga completadas en ≤ 10 s — subida 15 ms + descarga 29 ms
+  POST /contratos -> HTTP 201 (11 ms) (archivo macro.exe)
+  [NO CUMPLE] Solo se aceptan PDF, DOC, PPT, JPG y PNG: macro.exe devuelve 4xx — HTTP 201: el ejecutable fue aceptado
+  POST /contratos -> HTTP 201 (295 ms) (archivo de 30 MB)
+  [NO CUMPLE] Existe y se aplica un límite de tamaño de archivo (400/413) — HTTP 201: archivo de 30 MB aceptado
+  BD documentos_contrato (contract_id|bytes): 4|700015
+  [NO CUMPLE] El documento se guarda en almacenamiento interno y la BD guarda solo la referencia (RF-5.3) — el binario se guarda dentro de la BD (bytea, 700015 bytes)
+  POST /contratos -> HTTP 404 (25 ms) (cliente inexistente) {"error":"Cliente no encontrado"}
+  [CUMPLE] Cliente inexistente → error 4xx con mensaje controlado y sin contrato huérfano — HTTP 404 con err.message expuesto
+  Auditoría: CONTRATOS_CREAR: creó contrato grande para cliente 4
+  [CUMPLE] Registro de auditoría de la creación del contrato (RF-6.1)
+
+VEREDICTO: Fallido  (5/8 criterios cumplidos)

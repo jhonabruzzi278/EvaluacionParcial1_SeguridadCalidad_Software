@@ -1,0 +1,70 @@
+Caso: PT-PERF-001 — Tiempo de respuesta de operaciones CRUD (NFR-PERF-1)
+Herramienta: k6 v2.3.0, script 00-Comun/Herramientas/k6/crud_latencia.js
+Carga: 20 usuarios virtuales durante 2 min (CRUD) + 30 logins secuenciales. Entorno: Docker local.
+
+RESUMEN POR ENDPOINT (p95 frente al umbral de 300 ms):
+  GET /clientes                p95 =   4146.5 ms   avg =   4028.1 ms   max =   4292.3 ms
+  POST /clientes               p95 =     54.9 ms   avg =     21.1 ms   max =    292.7 ms
+  PUT /clientes                p95 =     35.2 ms   avg =     15.0 ms   max =    209.6 ms
+  DELETE /clientes             p95 =     43.1 ms   avg =     20.9 ms   max =    277.9 ms
+  POST /autenticacion/login    p95 =   4285.9 ms   avg =   4256.5 ms   max =   4306.6 ms
+
+SALIDA DE k6:
+█ THRESHOLDS 
+
+    http_req_duration{name:DELETE /clientes}
+    ✓ 'p(95)<300' p(95)=43.14ms
+
+    http_req_duration{name:GET /clientes}
+    ✗ 'p(95)<300' p(95)=4.14s
+
+    http_req_duration{name:POST /clientes}
+    ✓ 'p(95)<300' p(95)=54.94ms
+
+    http_req_duration{name:POST /login}
+    ✗ 'p(95)<300' p(95)=4.28s
+
+    http_req_duration{name:PUT /clientes}
+    ✓ 'p(95)<300' p(95)=35.2ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 510     3.864197/s
+    checks_succeeded...: 100.00% 510 out of 510
+    checks_failed......: 0.00%   0 out of 510
+
+    ✓ crear 201
+    ✓ login 200
+
+    HTTP
+    http_req_duration..............: avg=1.07s   min=3.32ms med=16.06ms max=4.3s     p(90)=4s      p(95)=4.05s  
+      { expected_response:true }...: avg=1.07s   min=3.32ms med=16.06ms max=4.3s     p(90)=4s      p(95)=4.05s  
+      { name:DELETE /clientes }....: avg=20.93ms min=3.32ms med=8.28ms  max=277.91ms p(90)=30.84ms p(95)=43.14ms
+      { name:GET /clientes }.......: avg=4.02s   min=4s     med=4s      max=4.29s    p(90)=4.08s   p(95)=4.14s  
+      { name:POST /clientes }......: avg=21.06ms min=3.58ms med=11.29ms max=292.72ms p(90)=33.31ms p(95)=54.94ms
+      { name:POST /login }.........: avg=4.25s   min=4.23s  med=4.25s   max=4.3s     p(90)=4.28s   p(95)=4.28s  
+      { name:PUT /clientes }.......: avg=14.99ms min=3.46ms med=10.92ms max=209.61ms p(90)=30.04ms p(95)=35.2ms 
+    http_req_failed................: 0.00%  0 out of 1951
+    http_reqs......................: 1951   14.782449/s
+
+    EXECUTION
+    iteration_duration.............: avg=5.03s   min=4.23s  med=5.03s   max=5.41s    p(90)=5.23s   p(95)=5.35s  
+    iterations.....................: 510    3.864197/s
+    vus............................: 1      min=0         max=21
+    vus_max........................: 21     min=21        max=21
+
+    NETWORK
+    data_received..................: 2.4 MB 18 kB/s
+    data_sent......................: 921 kB 7.0 kB/s
+
+
+
+
+running (2m12.0s), 00/21 VUs, 510 complete and 0 interrupted iterations
+crud  ✓ [ 100% ] 20 VUs  2m0s         
+login ✓ [ 100% ] 1 VUs   2m07.7s/5m0s  30/30 iters, 30 per VU
+time="2026-12-11T12:30:18Z" level=error msg="thresholds on metrics 'http_req_duration{name:GET /clientes}, http_req_duration{name:POST /login}' have been crossed"

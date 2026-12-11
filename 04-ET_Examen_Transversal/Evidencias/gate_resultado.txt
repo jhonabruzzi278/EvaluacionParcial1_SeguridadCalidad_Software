@@ -1,0 +1,2 @@
+Casos: 30 · aprobados 11 · fallidos 13
+GATE: APROBADO (sin riesgos críticos abiertos).

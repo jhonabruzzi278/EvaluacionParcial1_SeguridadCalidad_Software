@@ -1,0 +1,34 @@
+Caso: PT-SEG-001 — Hashing de contraseñas y política de contraseñas
+Requerimiento(s): NFR-SEG-2; restricción ERS §2.4
+Tipo: Seguridad (SAST + BD + API)
+Inicio: 2026-12-11 09:26:34   Fin: 2026-12-11 09:26:35
+Entorno: Docker local (atlas-backend/atlas-frontend/atlas-postgres), API http://localhost:4450
+
+1) SAST: búsqueda de bcrypt/argon2/scrypt en backend → "C:/jonathan/EvaluacionParcial1_SeguridadCalidad_Software/CodigoFuenteA/BACKEND/src/middleware/password.js:2:const bcrypt = require("bcryptjs");
+C:/jonathan/EvaluacionParcial1_SeguridadCalidad_Software/CodigoFuenteA/BACKEND/src/middleware/password.js:17:const hashPassword = (password) => bcrypt.hash(password, COSTO);
+C:/jonathan/EvaluacionParcial1_SeguridadCalidad_Software/CodigoFuenteA/BACKEND/src/middleware/password.js:18:const compararPassword = (password, hash) => bcrypt.compare(password, hash);
+C:/jonathan/EvaluacionParcial1_SeguridadCalidad_Software/CodigoFuenteA/BACKEND/src/middleware/password.js:19:const esHashBcrypt = (valor) => /^\$2[aby]\$/.test(valor || "");
+C:/jonathan/EvaluacionParcial1_SeguridadCalidad_Software/CodigoFuenteA/BACKEND/src/middleware/password.js:21:module.exports = { validarPolitica, hashPassword, compararPassword, esHashBcrypt };
+C:/jonathan/EvaluacionParcial1_SeguridadCalidad_Software/CodigoFuenteA/BACKEND/src/migraciones.js:2:// se convierten a hash bcrypt. Es idempotente: no toca las filas que ya tienen hash.
+C:/jonathan/EvaluacionParcial1_SeguridadCalidad_Software/CodigoFuenteA/BACKEND/src/migraciones.js:4:const { hashPassword, esHashBcrypt } = require("./middleware/password");
+C:/jonathan/EvaluacionParcial1_SeguridadCalidad_Software/CodigoFuenteA/BACKEND/src/migraciones.js:10:    if (esHashBcrypt(u.contrasena_hash)) continue;
+C:/jonathan/EvaluacionParcial1_SeguridadCalidad_Software/CodigoFuenteA/BACKEND/src/migraciones.js:17:  if (migradas > 0) console.log(`Migradas ${migradas} contraseña(s) a bcrypt`);
+C:/jonathan/EvaluacionParcial1_SeguridadCalidad_Software/CodigoFuenteA/BACKEND/src/routes/auth.js:4:const bcrypt = require("bcryptjs");"
+  [CUMPLE] La dependencia y las llamadas de hashing existen en el backend
+2) Base de datos: SELECT nombre_usuario, contrasena_hash FROM usuarios:
+    admin|$2b$12$YNMKtw.P6xX7R47cF9WB1eZt93A5tSgDqr6jYeQqswBjlk/7iR5pe
+    editor|$2b$12$V1jBx4rI6p0/LIqTZxXRc.AniLjkiqi8nscBFamQL16PW899ZfjEy
+    qa_b_1796991945|$2b$12$JVqCNwp6s0SZzwHIMdQgfOP6BOdZVD0aAAeLIeMRDqE4O165Gzr2K
+    qa_u1_1796991945|$2b$12$GXpxv/ZE0wN1BJjFYbzFQeVqCJz44w1kkcEWMmsyYC4F9GGI8MFLy
+    qa_adm_1796991945|$2b$12$x9bpx4R4DoYICaukGih2mOeK6IgpH1694Q2oeiFY0pSTN1rMJLsDG
+    qa_ed_1796991945_1|$2b$12$kFBSIIx1ZUXr/3hcd77MjOupIFMfEW4CK7m1EaPnbryo7wOjuR1.K
+  [CUMPLE] 100 % de los registros tienen hash bcrypt ($2a$/$2b$/$2y$) — 6/6
+3) Política de contraseñas: alta con tres contraseñas
+  POST /usuarios -> HTTP 400 (24 ms) (débil "abc")
+  POST /usuarios -> HTTP 400 (15 ms) (sin símbolo)
+  POST /usuarios -> HTTP 201 (252 ms) (conforme)
+  [CUMPLE] El backend rechaza las contraseñas que incumplen la política (≥ 12, mayúscula, minúscula, número y símbolo) — {'débil "abc"': 400, 'sin símbolo': 400, 'conforme': 201}
+4) Valor almacenado para la contraseña conforme: "$2b$12$JtBXpX/uObBJxKk9NjwF5O17hHi1qlszEt.xIEi4XQs0jH/QPG.dK"
+  [CUMPLE] La contraseña almacenada no es legible (hash con sal) — valor en BD: $2b$12$JtBXpX/uObBJxKk9NjwF5O17hHi1qlszEt.xIEi4XQs0jH/QPG.dK
+
+VEREDICTO: Aprobado  (4/4 criterios cumplidos)

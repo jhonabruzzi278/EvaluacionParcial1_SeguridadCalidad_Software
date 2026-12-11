@@ -1,0 +1,17 @@
+Caso: PT-FUNC-008 — Listar, filtrar, editar y eliminar clientes
+Requerimiento(s): RF-4.2
+Tipo: Funcional
+Inicio: 2026-12-11 09:26:28   Fin: 2026-12-11 09:26:33
+Entorno: Docker local (atlas-backend/atlas-frontend/atlas-postgres), API http://localhost:4450
+
+  GET /clientes?page=1&limit=2 -> HTTP 200 (4023 ms) (elementos devueltos: 12)
+  [NO CUMPLE] El listado admite paginación (limit=2 devuelve ≤ 2 elementos) — devolvió 12
+  GET /clientes/search?name=… -> HTTP 200 (16 ms) [{"id":"11","nombre":"Lista 1796991945 1","correo":"lst1_1796991945@atlasfake.com","telefono":null,"
+  [CUMPLE] El filtro por nombre devuelve el cliente buscado
+  PUT /clientes/10 -> HTTP 200 (31 ms) 
+  [CUMPLE] Edición correcta (200)
+  DELETE /clientes/12 -> HTTP 200 (6 ms) {"deleted":true}
+  Filas con id=12 tras DELETE: 0
+  [NO CUMPLE] Eliminación lógica: el registro sigue en la BD con marca de baja — el registro fue borrado físicamente
+
+VEREDICTO: Fallido  (2/4 criterios cumplidos)

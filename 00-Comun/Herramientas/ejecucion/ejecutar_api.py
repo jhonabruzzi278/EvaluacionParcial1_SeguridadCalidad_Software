@@ -14,6 +14,7 @@ import hmac
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import threading
@@ -25,8 +26,24 @@ import uuid
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
-EV = REPO / '02-EP3_Informe/Evidencias' / 'ejecucion'
+# Carpeta de salida (relativa a la raíz del repo). Para el ET: ATLAS_EV_DIR=04-ET_Examen_Transversal/Evidencias
+EV_REL = os.environ.get('ATLAS_EV_DIR', '02-EP3_Informe/Evidencias/ejecucion').replace('\\', '/')
+EV = REPO / EV_REL
 EV.mkdir(parents=True, exist_ok=True)
+
+
+def _bash():
+    """bash para ejecutar los comandos. En Windows se usa Git Bash (el 'bash' de System32 es WSL y no sirve)."""
+    for c in (os.environ.get('BASH_EXE'), r'C:\Program Files\Git\bin\bash.exe', shutil.which('bash')):
+        if c and os.path.exists(c) and 'system32' not in c.lower():
+            return c
+    return 'bash'
+
+
+def _dk(cmd):
+    """Argumentos para ejecutar un comando docker. 'sg docker -c' solo existe en Linux (grupo docker);
+    en otros sistemas se ejecuta con bash directamente."""
+    return ['sg', 'docker', '-c', cmd] if shutil.which('sg') else [_bash(), '-c', cmd]
 API = os.environ.get('API', 'http://localhost:4450')
 SUF = str(int(time.time()))
 RESULTS = {}
@@ -85,13 +102,13 @@ def multipart(fields, files):
 
 
 def db(sql):
-    r = subprocess.run(['sg', 'docker', '-c', f'docker exec atlas-postgres psql -U postgres -d atlas -At -F "|" -c "{sql}"'],
-                       capture_output=True, text=True)
+    r = subprocess.run(_dk(f'docker exec atlas-postgres psql -U postgres -d atlas -At -F "|" -c "{sql}"'),
+                       capture_output=True, text=True, encoding='utf-8', errors='replace')
     return (r.stdout + r.stderr).strip()
 
 
 def sh(cmd, timeout=120):
-    r = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=timeout)
+    r = subprocess.run([_bash(), '-c', cmd] if os.name == 'nt' else cmd, shell=(os.name != 'nt'), capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=timeout)
     return (r.stdout + r.stderr).strip()
 
 
@@ -129,7 +146,7 @@ class Case:
         fn.write_text('\n'.join(head + self.lines) + '\n', encoding='utf-8')
         RESULTS[self.cid] = {'titulo': self.titulo, 'req': self.req, 'tipo': self.tipo, 'veredicto': verdict,
                              'criterios': [{'texto': t, 'cumple': o, 'detalle': d} for t, o, d in self.crit],
-                             'observaciones': self.obs, 'evidencia': f'02-EP3_Informe/Evidencias/ejecucion/{fn.name}',
+                             'observaciones': self.obs, 'evidencia': f'{EV_REL}/{fn.name}',
                              'fecha': self.t0.strftime('%Y-%m-%d %H:%M')}
         print(f'{self.cid:12s} {verdict:10s} {sum(1 for c in self.crit if c[1])}/{len(self.crit)}')
 
@@ -435,7 +452,7 @@ def func011():
 def seg001():
     L = Case('PT-SEG-001', 'Hashing de contraseñas y política de contraseñas', 'NFR-SEG-2; restricción ERS §2.4', 'Seguridad (SAST + BD + API)', 'hash_politica')
     pk = (REPO / 'CodigoFuenteA/BACKEND/package.json').read_text()
-    code = sh(f'grep -rniE "bcrypt|argon2|scrypt" {REPO}/CodigoFuenteA/BACKEND/src {REPO}/CodigoFuenteA/BACKEND/package.json | head')
+    code = sh(f'grep -rniE "bcrypt|argon2|scrypt" {REPO.as_posix()}/CodigoFuenteA/BACKEND/src {REPO.as_posix()}/CodigoFuenteA/BACKEND/package.json | head')
     L.log(f'1) SAST: búsqueda de bcrypt/argon2/scrypt en backend → "{code or "sin coincidencias"}"')
     L.chk('La dependencia y las llamadas de hashing existen en el backend', 'bcrypt' in pk.lower() or bool(code))
     out = db('select nombre_usuario, contrasena_hash from usuarios order by id limit 6')
@@ -510,7 +527,7 @@ def seg003():
     L.log('2) curl -k https://localhost:3350/ →\n    ' + https_f.replace('\n', '\n    '))
     https_a = sh('curl -skI -m 5 https://localhost:4450/ 2>&1 | head -2')
     L.log('3) curl -k https://localhost:4450/ →\n    ' + (https_a or '(sin respuesta TLS)').replace('\n', '\n    '))
-    ng = sh(f'grep -nE "listen|ssl" {REPO}/CodigoFuenteA/FRONTEND/nginx.conf')
+    ng = sh(f'grep -nE "listen|ssl" {REPO.as_posix()}/CodigoFuenteA/FRONTEND/nginx.conf')
     L.log('4) nginx.conf:\n    ' + ng.replace('\n', '\n    '))
     L.chk('El tráfico HTTP es redirigido a HTTPS (301/308)', ' 301 ' in out or ' 308 ' in out or ' 302 ' in out)
     L.chk('El frontend responde por TLS ≥ 1.2', 'HTTP/' in https_f and '200' in https_f)
@@ -591,7 +608,7 @@ def seg006():
         leaks += fuga
         L.req_(m, p, s, ms, f'({etq}) {"FUGA " if fuga else ""}{txt[:140].replace(chr(10), " ")}')
     L.chk('0 respuestas con detalle interno (err.message, SQL, rutas, stack)', leaks == 0, f'{leaks}/{len(casos)} respuestas exponen detalles internos')
-    logs = sh('sg docker -c "docker logs --tail 40 atlas-backend 2>&1" | grep -iE "password|secret|token" | head -5')
+    logs = sh('docker logs --tail 40 atlas-backend 2>&1 | grep -iE "password|secret|token" | head -5')
     L.log('  Búsqueda de secretos en los logs del backend (últimas 40 líneas): ' + (logs or 'sin coincidencias'))
     L.chk('Los logs no contienen contraseñas ni secretos', not logs)
     L.done()
@@ -599,11 +616,11 @@ def seg006():
 
 def seg007():
     L = Case('PT-SEG-007', 'Cumplimiento técnico de protección de datos personales', 'NFR-SEG-8', 'Seguridad / normativo', 'datos_personales')
-    sec = sh(f'cd {REPO} && grep -nE "alone15|POSTGRES_PASSWORD:-postgres|your-secret-key|\\"inseguro\\"" CodigoFuenteA/BACKEND/src/db.js CodigoFuenteA/docker-compose.yml CodigoFuenteA/BACKEND/src/routes/auth.js | head -12')
+    sec = sh(f'cd {REPO.as_posix()} && grep -nE "alone15|POSTGRES_PASSWORD:-postgres|your-secret-key|\\"inseguro\\"" CodigoFuenteA/BACKEND/src/db.js CodigoFuenteA/docker-compose.yml CodigoFuenteA/BACKEND/src/routes/auth.js | head -12')
     L.log('1) Secretos y credenciales por defecto en el código/compose:\n    ' + sec.replace('\n', '\n    '))
     L.chk('0 secretos o credenciales por defecto en el código y la infraestructura', not sec)
     L.log('2) Datos personales almacenados (columnas de clientes con datos personales/bancarios): ' + db("select string_agg(column_name,', ') from information_schema.columns where table_name='clientes' and column_name in ('rut','correo','telefono','direccion','numero_cuenta','nombre_banco','titular_cuenta','correo_representante')"))
-    cons = sh(f'grep -rniE "consentimiento|politica de privacidad|privacidad|eliminar.*datos" {REPO}/CodigoFuenteA/FRONTEND/src | head -3')
+    cons = sh(f'grep -rniE "consentimiento|politica de privacidad|privacidad|eliminar.*datos" {REPO.as_posix()}/CodigoFuenteA/FRONTEND/src | head -3')
     L.log('3) Búsqueda de consentimiento / política de privacidad en el frontend: ' + (cons or 'sin coincidencias'))
     L.chk('Existe consentimiento informado o política de privacidad visible (Ley 19.628 art. 4)', bool(cons))
     acc = db("select count(*) from auditoria")
@@ -617,7 +634,7 @@ def seg008():
     L = Case('PT-SEG-008', 'Sesión JWT: expiración, firma y secreto', 'NFR-SEG-9', 'Seguridad (sesión)', 'jwt')
     pl = jwt_payload(TA)
     now = int(time.time())
-    env = sh('sg docker -c "docker exec atlas-backend printenv JWT_SECRET"')
+    env = sh('docker exec atlas-backend printenv JWT_SECRET')
     L.log(f'1) JWT_SECRET efectivo en el contenedor del backend: "{env}"')
     L.chk('El secreto JWT es robusto y no es un valor por defecto público', env not in ('your-secret-key-change-in-production', 'inseguro', ''), f'valor: {env}')
     # El atacante no conoce el secreto real: firma con el valor por defecto publicado en el docker-compose.

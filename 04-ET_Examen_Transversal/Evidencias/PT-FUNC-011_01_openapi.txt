@@ -1,0 +1,12 @@
+Caso: PT-FUNC-011 — Colección OpenAPI: cobertura de endpoints
+Requerimiento(s): §3.1.2 ERS
+Tipo: Funcional (API)
+Inicio: 2026-12-11 09:26:54   Fin: 2026-12-11 09:27:07
+Entorno: Docker local (atlas-backend/atlas-frontend/atlas-postgres), API http://localhost:4450
+
+  Operaciones en openapi.json: 38; ejercitadas: 38 (100 %)
+  No ejercitadas: ninguna
+  [CUMPLE] ≥ 80 % de los endpoints del backend cubiertos — 100 % (38/38)
+  Observación: Se ejecutó con un cliente HTTP propio sobre openapi.json (equivalente a la colección Newman); no se evaluó contrato de respuesta campo a campo.
+
+VEREDICTO: Aprobado  (1/1 criterios cumplidos)

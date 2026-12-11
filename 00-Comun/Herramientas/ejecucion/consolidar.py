@@ -2,12 +2,15 @@
 """Consolida los resultados de ejecución (API, UI, k6, ZAP, DIS) en resultados_ejecucion.json y resumen_ejecucion.md."""
 import datetime
 import json
+import os
 import re
 import urllib.request
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
-EV = REPO / '02-EP3_Informe/Evidencias' / 'ejecucion'
+# Carpeta de salida (relativa a la raíz del repo). Para el ET: ATLAS_EV_DIR=04-ET_Examen_Transversal/Evidencias
+EV_REL = os.environ.get('ATLAS_EV_DIR', '02-EP3_Informe/Evidencias/ejecucion').replace('\\', '/')
+EV = REPO / EV_REL
 R = {}
 for f in ('resultados_api.json', 'resultados_ui.json', 'resultados_dis.json'):
     p = EV / f
@@ -33,7 +36,7 @@ def rec(cid, titulo, req, tipo, slug, crit, notas=None, fecha=None):
     ev = [c for c in crit if c['cumple'] is not None]
     v = 'Aprobado' if ev and all(c['cumple'] for c in ev) else 'Fallido'
     R[cid] = {'titulo': titulo, 'req': req, 'tipo': tipo, 'veredicto': v, 'criterios': crit, 'observaciones': notas or [],
-              'evidencia': f'02-EP3_Informe/Evidencias/ejecucion/{slug}', 'fecha': fecha or datetime.date.today().isoformat()}
+              'evidencia': f'{EV_REL}/{slug}', 'fecha': fecha or datetime.date.today().isoformat()}
 
 
 # ---------------- PT-PERF-001 (k6 20 VU)

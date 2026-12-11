@@ -20,7 +20,9 @@ from pathlib import Path
 import websockets
 
 REPO = Path(__file__).resolve().parents[3]
-EV = REPO / '02-EP3_Informe/Evidencias' / 'ejecucion'
+# Carpeta de salida (relativa a la raíz del repo). Para el ET: ATLAS_EV_DIR=04-ET_Examen_Transversal/Evidencias
+EV_REL = os.environ.get('ATLAS_EV_DIR', '02-EP3_Informe/Evidencias/ejecucion').replace('\\', '/')
+EV = REPO / EV_REL
 EV.mkdir(parents=True, exist_ok=True)
 WEB, API = 'http://localhost:3350', 'http://localhost:4450'
 QA = Path(os.environ['QA_DIR'])
@@ -54,7 +56,7 @@ class Case:
         fn.write_text('\n'.join(head + self.lines) + '\n', encoding='utf-8')
         RESULTS[self.cid] = {'titulo': self.titulo, 'req': self.req, 'tipo': self.tipo, 'veredicto': verdict,
                              'criterios': [{'texto': t, 'cumple': o, 'detalle': d} for t, o, d in self.crit],
-                             'evidencia': f'02-EP3_Informe/Evidencias/ejecucion/{fn.name}', 'fecha': self.t0.strftime('%Y-%m-%d %H:%M')}
+                             'evidencia': f'{EV_REL}/{fn.name}', 'fecha': self.t0.strftime('%Y-%m-%d %H:%M')}
         print(f'{self.cid:12s} {verdict}')
 
 
