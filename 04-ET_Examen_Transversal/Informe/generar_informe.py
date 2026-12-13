@@ -134,14 +134,22 @@ def captura_log(caso_slug, nombre, max_lineas=26):
 
 
 # ---------------------------------------------------------------- contenido
+def cortes(doc):
+    """Permite partir solo las cadenas muy largas (hashes, rutas), sin cortar palabras normales."""
+    partes = re.split(r'(<style>.*?</style>|<pre.*?</pre>|<[^>]+>|&#?\w+;)', doc, flags=re.S)
+    for i in range(0, len(partes), 2):
+        partes[i] = re.sub(r'\S{24,}', lambda m: '<wbr>'.join(m.group(0)[j:j + 16] for j in range(0, len(m.group(0)), 16)), partes[i])
+    return ''.join(partes)
+
+
 CSS = """
 @page { size: A4; margin: 2.54cm; @bottom-center { content: counter(page); font: 10pt Arial; } }
-body { font: 11pt/1.5 Arial, Helvetica, sans-serif; text-align: justify; color: #000; }
+body { margin: 0; font: 11pt/1.5 Arial, Helvetica, sans-serif; text-align: justify; color: #000; }
 h1, h2, h3 { font-family: Arial, Helvetica, sans-serif; font-size: 14pt; font-weight: bold; line-height: 1.3; margin: 18pt 0 8pt; page-break-after: avoid; text-align: left; }
 h3 { font-weight: normal; font-style: italic; }
 p { margin: 0 0 8pt; }
 table { border-collapse: collapse; width: 100%; margin: 6pt 0 12pt; font-size: 10pt; line-height: 1.25; text-align: left; page-break-inside: auto; }
-th, td { border: 0.6pt solid #555; padding: 3pt 4pt; vertical-align: top; }
+th, td { border: 0.6pt solid #555; padding: 3pt 4pt; vertical-align: top; overflow-wrap: break-word; }
 th { background: #dbeee9; }
 tr { page-break-inside: avoid; }
 figure { margin: 8pt 0 12pt; text-align: center; page-break-inside: avoid; }
@@ -155,7 +163,7 @@ figcaption { font-size: 9.5pt; font-style: italic; text-align: center; }
 .salto { page-break-before: always; }
 ul, ol { margin: 0 0 8pt; padding-left: 20pt; }
 pre { font: 8.5pt/1.3 Consolas, 'Courier New', monospace; background: #f4f4f4; border: 0.6pt solid #bbb; padding: 5pt 7pt; text-align: left; white-space: pre-wrap; page-break-inside: avoid; }
-code { font: 9.5pt Consolas, 'Courier New', monospace; }
+code { font: 9.5pt Consolas, 'Courier New', monospace; overflow-wrap: break-word; }
 """
 
 
@@ -203,7 +211,7 @@ def s1():
 <p>El cumplimiento legal y normativo es parte del proceso de desarrollo y no un trámite posterior. Marco aplicable a Atlas:</p>
 {tabla(['Norma', 'Disposición relevante', 'Ejemplo en Atlas'], [
     ['Ley 19.628 (vida privada y datos personales)', 'Art. 11: deber de cuidado de los datos; art. 4: consentimiento.', 'Contraseñas almacenadas en texto plano en la versión anterior vulneraban el deber de cuidado; hoy se verifican con bcrypt (PT-SEG-001).'],
-    ['Ley 21.719 (nueva ley de protección de datos)', 'Principios de licitud, proporcionalidad y seguridad; Agencia de Protección de Datos Personales.', 'Orienta la minimización y el cifrado de datos bancarios (PT-SEG-004). Verificar su fecha de entrada en vigor en el texto oficial antes de citarla como exigible.'],
+    ['Ley 21.719 (nueva ley de protección de datos)', 'Principios de licitud, proporcionalidad y seguridad; Agencia de Protección de Datos Personales.', 'Orienta la minimización y el cifrado de datos bancarios (PT-SEG-004). Publicada el 13-dic-2024; su entrada en vigor se postergó al 15 de octubre de 2027 (Ley 21.855, D.O. 23-nov-2026). Hoy rige la Ley 19.628.'],
     ['Ley 21.459 (delitos informáticos)', 'Sanciona el acceso ilícito a sistemas.', 'Límite ético de las pruebas: solo el entorno Docker local entregado, con datos ficticios.'],
     ['Ley 20.422 (inclusión)', 'Accesibilidad universal.', 'Requisito de adultos mayores (NFR-USAB-1), evaluado con WCAG 2.1 AA.'],
     ['OWASP Top 10 2021 / ASVS', 'Catálogo de riesgos y controles de seguridad.', 'Clasificación de cada incidente (A01 control de acceso, A02 criptografía, A05 configuración, A07 autenticación).'],
@@ -271,13 +279,13 @@ def s3():
 <h2>3.2 Tipos de prueba y su propósito</h2>
 <p>Las pruebas se clasifican según cuatro criterios. <b>Por objetivo:</b> las <i>funcionales</i> verifican qué hace el sistema (flujos, validaciones, reglas de negocio) y las <i>no funcionales</i> verifican cómo lo hace (seguridad, rendimiento, usabilidad, compatibilidad, disponibilidad); ambas importan porque un sistema que cumple sus funciones pero filtra datos o es inaccesible incumple su finalidad y la norma. <b>Por técnica:</b> caja negra (API y pantallas sin mirar el código), caja blanca (SAST sobre el código) y caja gris (scripts que conocen el modelo de roles y empresas). <b>Por ejecución:</b> estáticas (sin ejecutar el sistema: Semgrep, SonarQube, Trivy, Gitleaks) y dinámicas (con el sistema en marcha: ZAP, k6, scripts). <b>Por nivel:</b> el repositorio de Atlas no incluye pruebas unitarias ni de integración (su <code>package.json</code> solo define <code>start</code> y <code>dev</code>), por lo que las pruebas de este plan son de sistema y de aceptación sobre el sistema desplegado; incorporar pruebas unitarias es la mejora M11.</p>
 {tabla(['Tipo', 'Propósito', 'Origen (requerimiento / norma)', 'Casos', 'Herramienta'], [
-    ['Funcional', 'Verificar que cada función cumple lo especificado (flujos, validaciones, reglas de negocio).', 'RF-1.1 a 6.1; RB-1, 3', 'PT-FUNC-001 a 011', 'Script de API (Python), OpenAPI'],
+    ['Funcional', 'Verificar que cada función cumple lo especificado (flujos, validaciones, reglas de negocio).', 'RF-1.1 a 6.1; RB-1, 3', 'PT-FUNC-001 a 013', 'Script de API (Python), OpenAPI'],
     ['Regresión', 'Comprobar que los incidentes corregidos no reaparecen y que lo corregido no rompe lo existente.', 'Incidentes INC-01 a 12', 'Casos P1 en cada ciclo', 'Gate automatizado'],
     ['Seguridad (caja negra / DAST)', 'Atacar el sistema en ejecución: inyección, XSS, cabeceras, CORS, fuerza bruta, IDOR.', 'NFR-SEG-4, 5, 9; RB-2; OWASP Top 10', 'PT-SEG-002, 005, 008, 009', 'OWASP ZAP, scripts de API'],
     ['Seguridad (caja blanca / SAST y SCA)', 'Detectar defectos y dependencias vulnerables leyendo el código y los manifiestos.', 'NFR-SEG-2, 8; OWASP A06; ISO 27001 A.8.28', 'PT-SEG-001, 007', 'Semgrep, SonarQube, Trivy, Gitleaks'],
     ['Normativa', 'Evidenciar el cumplimiento técnico de protección de datos personales.', 'Ley 19.628; Ley 21.719', 'PT-SEG-004, 007', 'Revisión de BD y código'],
     ['Rendimiento (carga y estrés)', 'Medir tiempos de respuesta y comportamiento con 20 y 200 usuarios concurrentes.', 'NFR-PERF-1, 3', 'PT-PERF-001 a 004', 'k6'],
-    ['Usabilidad y accesibilidad', 'Verificar legibilidad, contraste y flujos para adultos mayores.', 'NFR-USAB-1 a 4; Ley 20.422; WCAG 2.1 AA', 'PT-USAB-001 a 003', 'axe-core, Lighthouse'],
+    ['Usabilidad y accesibilidad', 'Verificar legibilidad, contraste y flujos para adultos mayores.', 'NFR-USAB-1 a 4; Ley 20.422; WCAG 2.1 AA', 'PT-USAB-001 a 004', 'axe-core, Lighthouse'],
     ['Compatibilidad', 'Verificar el funcionamiento en distintos dispositivos y navegadores.', 'NFR-COMPAT-1, 2', 'PT-COMP-001, 002', 'Chrome (emulación de viewport)'],
     ['Disponibilidad y recuperación', 'Verificar reinicio automático, respaldo y restauración de datos.', 'NFR-DIS-1, 2; NFR-SEG-7; ISO 27001 A.8.13', 'PT-DIS-001', 'Docker, pg_dump']])}
 <h2>3.3 Herramientas de seguridad y su función</h2>
@@ -305,8 +313,8 @@ def s3():
     ['Software de prueba', 'Python 3, k6, Semgrep, Gitleaks, Trivy, OWASP ZAP, SonarQube Community (contenedores Docker).'],
     ['Documentos', 'ERS v2.0, pauta del ET, matriz de trazabilidad (30 casos base / 42 requerimientos), guía de levantamiento Docker.']])}
 {tabla(['Fecha', 'Actividad', 'Responsable'], [
-    ['11-dic', 'Corrección aplicada y re-ejecución del plan completo; consolidación y gate.', 'Equipo'],
-    ['12-dic', 'Incorporar ERS y código fuente del ET; ajustar casos y ejecutar sobre esa versión.', 'Equipo'],
+    ['11-dic', 'Re-ejecución del plan completo sobre la versión corregida; consolidación y gate.', 'Equipo'],
+    ['12-dic', 'Incorporar el ERS v2.0, ajustar los casos y ejecutarlos sobre la versión disponible de Atlas.', 'Equipo'],
     ['13–14-dic', 'Análisis de hallazgos, redacción del informe y de las propuestas de mejora.', 'Equipo'],
     ['15-dic', 'Revisión cruzada del informe y de la presentación.', 'Equipo'],
     ['16-dic', 'Ensayo cronometrado de la presentación (10 min + 5 min de preguntas).', 'Equipo'],
@@ -475,7 +483,7 @@ def s7():
     ['M3', 'Agregar cabeceras de seguridad (CSP, X-Content-Type-Options, anti-clickjacking, Referrer-Policy), restringir CORS a orígenes autorizados, ocultar X-Powered-By y la versión de nginx; fijar la imagen base.', 'PT-SEG-005; ZAP', 'OWASP A05', 'Alta'],
     ['M4', 'Validar tipo y tamaño de archivo, guardar los documentos fuera de la base de datos y auditar también las descargas.', 'INC-06, INC-05', 'RF-5.2, 5.3; RF-6.1', 'Alta'],
     ['M5', 'Eliminar el retardo artificial de 4 s y medir de nuevo con k6 hasta cumplir p95 < 300 ms.', 'INC-07', 'ISO/IEC 25010 eficiencia', 'Alta'],
-    ['M6', 'Límite de intentos de autenticación y revocación de tokens en el cierre de sesión.', 'PT-SEG-005, PT-FUNC-003', 'OWASP A07', 'Media'],
+    ['M6', 'Límite de peticiones por IP en el inicio de sesión y revocación de tokens al cerrar sesión (el bloqueo por cuenta es M13).', 'PT-SEG-005, PT-FUNC-003', 'OWASP A07', 'Media'],
     ['M7', 'Paginación del listado y eliminación lógica de clientes; manejo de errores sin detalle interno.', 'INC-09; PT-SEG-006', 'RF-4.2; OWASP A09', 'Media'],
     ['M8', 'Publicar política de privacidad y consentimiento; documentar la gestión de derechos de los titulares.', 'PT-SEG-007', 'Ley 19.628 art. 4; Ley 21.719', 'Media'],
     ['M9', 'Corregir la accesibilidad (nombres en botones, contraste, objetivos táctiles ≥ 44 px) y evaluar con adultos mayores.', 'INC-10', 'Ley 20.422; WCAG 2.1 AA', 'Media'],
@@ -490,7 +498,7 @@ def s7():
 {tabla(['Tipo', 'Actividad', 'Frecuencia / plazo', 'Control automatizado', 'Estándar'], [
     ['Correctivo', 'Corregir incidentes según criticidad: críticos en 48 h, graves en 7 días, moderados en 30 días; cada corrección se cierra con su caso de regresión.', 'Por incidente', 'Gate (gate.py) y pipeline de CI', 'ISO 27001 A.8.8; ISO/IEC 14764'],
     ['Preventivo', 'Actualizar dependencias e imágenes base, rotar secretos y claves, escanear secretos, SAST y SCA.', 'Dependabot semanal (npm) y mensual (Docker y Actions); escaneos en cada push o PR; rotación trimestral', 'Dependabot, Gitleaks, Semgrep, Trivy', 'ISO 27001 A.8.8, A.8.28; OWASP A06'],
-    ['Adaptativo', 'Adecuar el sistema a cambios del entorno: normativa (Ley 21.719), versiones de navegadores y de Node.js, ventanas de mantenimiento y migraciones seguras (NFR-DIS-2).', 'Semestral y ante cambios normativos', 'Pruebas de compatibilidad y de migración', 'ISO 27001 A.8.32; NFR-DIS-2'],
+    ['Adaptativo', 'Adecuar el sistema a cambios del entorno: normativa (Ley 21.719, que rige desde el 15 de octubre de 2027), versiones de navegadores y de Node.js, ventanas de mantenimiento y migraciones seguras (NFR-DIS-2).', 'Semestral y ante cambios normativos', 'Pruebas de compatibilidad y de migración', 'ISO 27001 A.8.32; NFR-DIS-2'],
     ['Perfectivo', 'Mejorar rendimiento, accesibilidad y usabilidad según métricas.', 'Por iteración', 'k6, Lighthouse, axe', 'ISO/IEC 25010'],
     ['Continuidad', 'Respaldo diario de la base, prueba de restauración mensual y registro de resultados; objetivo propuesto: RPO ≤ 24 h y RTO ≤ 2 h, coherente con la disponibilidad del 99,5 % (3,6 h al mes).', 'Diario / mensual', 'Prueba de restauración automatizada (PT-DIS-001)', 'ISO 27001 A.8.13; NFR-DIS-1']])}
 <h3>Análisis del plan frente a calidad, seguridad y cumplimiento</h3>
@@ -518,8 +526,8 @@ def s8():
 <h1>8. Conclusiones sobre calidad, seguridad y cumplimiento normativo</h1>
 <p><b>Calidad.</b> Con respecto a ISO/IEC 25010, la <i>seguridad funcional</i> mejoró de forma sustancial: los casos aprobados pasaron de {cuenta(O, 'Aprobado')} a {cuenta(N, 'Aprobado')} de 30. La <i>eficiencia</i> sigue incumpliendo el umbral del ERS (p95 de 4 s frente a 300 ms) por un retardo artificial en el código, aunque el sistema soporta 200 usuarios concurrentes sin fallos. La <i>usabilidad</i> y la <i>compatibilidad</i> se re-evaluaron y siguen incumpliendo: accesibilidad Lighthouse de 89 a 96 según la página (umbral 90), botones sin nombre, contraste insuficiente y un menú lateral que ocupa 239 px en pantallas móviles de 360 a 390 px.</p>
 <p><b>Seguridad.</b> Los cuatro riesgos críticos de la iteración anterior (contraseñas en texto plano, ausencia de control de rol, falta de aislamiento entre empresas y secreto JWT por defecto) están cerrados y verificados con casos de regresión. Los escáneres de secretos, SAST y dependencias no reportan hallazgos. Persisten brechas de severidad grave o inferior: comunicación sin TLS, datos bancarios sin cifrar en reposo, cabeceras de seguridad ausentes, validación insuficiente de archivos y un hallazgo alto de ZAP sobre la versión de nginx.</p>
-<p><b>Cumplimiento normativo.</b> Se cumple el deber de cuidado en lo relativo al almacenamiento de credenciales y al control de acceso (Ley 19.628 art. 11), pero el cumplimiento sigue incompleto en cifrado de datos bancarios, comunicación segura, política de privacidad y consentimiento, y procedimiento de respaldo. En accesibilidad (Ley 20.422) no hay evidencia suficiente.</p>
-<p><b>Decisión.</b> Con los críticos cerrados el gate de liberación no bloquea, pero se recomienda una <b>liberación condicionada</b>: antes de operar con datos reales deben resolverse TLS, cifrado en reposo y cabeceras de seguridad (M1 a M3) y la validación de archivos (M4). Las pruebas automatizadas permiten repetir esta verificación en cada cambio y sostener la calidad en el tiempo mediante el plan de mantenimiento propuesto.</p>
+<p><b>Cumplimiento normativo.</b> Se cumple el deber de cuidado en lo relativo al almacenamiento de credenciales y al control de acceso (Ley 19.628 art. 11), pero el cumplimiento sigue incompleto en cifrado de datos bancarios, comunicación segura, política de privacidad y consentimiento, y procedimiento de respaldo. En accesibilidad (Ley 20.422) el cumplimiento es insuficiente: PT-USAB-001 y PT-USAB-004 resultan fallidos.</p>
+<p><b>Decisión.</b> Con los críticos cerrados el gate de liberación no bloquea, pero se recomienda una <b>liberación condicionada</b>: antes de operar con datos reales deben resolverse TLS, cifrado en reposo y cabeceras de seguridad (M1 a M3) la validación de archivos (M4) y el bloqueo de la cuenta tras intentos fallidos (M13). Las pruebas automatizadas permiten repetir esta verificación en cada cambio y sostener la calidad en el tiempo mediante el plan de mantenimiento propuesto.</p>
 <p><b>Limitaciones.</b> La ejecución se hizo sobre la versión disponible del equipo, no sobre un código distinto publicado por el docente. Sin pruebas con usuarios reales (PT-USAB-002 y 003), sin compatibilidad en otros navegadores (PT-COMP-002) y SonarQube sin repetir. Las pruebas se realizaron solo en el entorno local, con datos ficticios, conforme a la Ley 21.459.</p>
 <p><b>Frente al ERS v2.0.</b> La versión evaluada no implementa el bloqueo temporal tras 5 intentos fallidos (RF-1.3) ni acepta varios documentos por contrato (RF-5.2), y sus formularios no muestran errores por campo (NFR-USAB-4). Son brechas de conformidad con el ERS vigente y se priorizan en las mejoras M13, M14 y M15.</p>
 """
@@ -538,18 +546,18 @@ def s9():
 <h2>Anexo C. Fragmentos de código</h2>
 <p><b>C.1 Criterio de salida (<code>automatizacion/gate.py</code>).</b> Si algún caso P1 no está Aprobado, el programa termina con código 1 e imprime «GATE: RECHAZADO». En esta ejecución imprime «GATE: APROBADO (sin riesgos críticos abiertos)».</p>
 {codigo(extracto(GATE_PY, 'P1 = {', '}'))}
-<p><b>C.2 Autenticación y autorización del backend (<code>CodigoFuenteA/BACKEND/src/middleware/auth.js</code>).</b> Corrige INC-01 (rol exigido en toda escritura) e INC-04 (secreto obligatorio y robusto, solo HS256).</p>
+<p style="text-align:left"><b>C.2 Autenticación y autorización del backend (<code>CodigoFuenteA/BACKEND/src/middleware/auth.js</code>).</b> Corrige INC-01 (rol exigido en toda escritura) e INC-04 (secreto obligatorio y robusto, solo HS256).</p>
 {codigo(extracto(AUTH_JS, 'const JWT_SECRET', 'expiresIn: "2h" });\n}'))}
 {codigo(extracto(AUTH_JS, 'function requireAdminForWrites', '  });\n}'))}
 <h2>Anexo D. Referencias</h2>
 <ul>
-<li>Ley 19.628 sobre protección de la vida privada; Ley 21.719 que regula la protección y el tratamiento de los datos personales; Ley 21.459 sobre delitos informáticos; Ley 20.422 sobre igualdad de oportunidades e inclusión de personas con discapacidad.</li>
+<li>Ley 19.628 sobre protección de la vida privada; Ley 21.719 que regula la protección y el tratamiento de los datos personales; Ley 21.855, que posterga la vigencia de la anterior al 15 de octubre de 2027; Ley 21.459 sobre delitos informáticos; Ley 20.422 sobre igualdad de oportunidades e inclusión de personas con discapacidad.</li>
 <li>ISO/IEC 25010:2011, modelo de calidad del producto; ISO/IEC 27001:2022, Anexo A; ISO/IEC 14764, mantenimiento del software; ISO/IEC/IEEE 12207, procesos del ciclo de vida.</li>
 <li>OWASP Top 10 (2021) y OWASP ASVS; WCAG 2.1 nivel AA.</li>
 <li>Documento de especificación de requerimientos (ERS) de Atlas, versión 2.0 del 24 de junio de 2026 (CreaLab SpA); versión 1.1 del 13 de abril de 2026; pauta de la Evaluación Final Transversal ISY1102.</li>
 </ul>
 <h2>Anexo E. Evidencias en el repositorio</h2>
-<p>Carpeta <code>04-ET_Examen_Transversal/Evidencias/</code>: un archivo de texto por caso, <code>resultados_ejecucion.json</code>, <code>resumen_ejecucion.md</code>, <code>gate_resultado.txt</code>, informes de ZAP (<code>zap/</code>) y de Gitleaks, Semgrep y Trivy (<code>estatico/herramientas/</code>).</p>
+<p style="text-align:left">Carpeta <code>04-ET_Examen_Transversal/Evidencias/</code>: un archivo de texto por caso, <code>resultados_ejecucion.json</code>, <code>resumen_ejecucion.md</code>, <code>gate_resultado.txt</code>, informes de ZAP (<code>zap/</code>) y de Gitleaks, Semgrep y Trivy (<code>estatico/herramientas/</code>).</p>
 """
 
 
@@ -560,7 +568,7 @@ def main():
     cuerpo = portada() + indice() + s1() + s2() + s3() + s4() + s5() + s6() + s7() + s8() + s9()
     doc = f'<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>ET — Atlas</title><style>{CSS}</style></head><body>{cuerpo}</body></html>'
     src = HERE / '_informe_et.html'
-    src.write_text(doc, encoding='utf-8')
+    src.write_text(cortes(doc), encoding='utf-8')
     nombre = 'ET_003V_GRUPO_X.pdf' if FINAL else 'ET_003V_GRUPO_X_BORRADOR.pdf'
     out = HERE / nombre
     r = subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--no-pdf-header-footer', f'--print-to-pdf={out}', src.as_uri()],

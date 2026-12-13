@@ -54,6 +54,7 @@ El texto de cada lámina está en las **notas del orador** del PowerPoint.
 - **¿Qué versión de Atlas probaron?** La del semestre (`CodigoFuenteA`) con nuestras correcciones, porque en AVA no se publicó otro código.
 - **Si el gate está aprobado, ¿se puede liberar?** No sin condiciones: el gate solo mide los riesgos críticos.
 - **¿Por qué hay casos sin ejecutar?** Dos requieren adultos mayores reales y uno requiere otros navegadores. No ejecutado no es aprobado.
+- **¿Está vigente la Ley 21.719?** Todavía no: se postergó al 15 de octubre de 2027 (Ley 21.855). Hoy rige la Ley 19.628.
 - **¿Por qué los casos del ERS v2.0 fallan?** Porque la versión evaluada no implementa esos requerimientos; son hallazgos.
 
 Ante una pregunta que no sepan, respondan lo que sí se probó y dónde está la evidencia. No inventen cifras.

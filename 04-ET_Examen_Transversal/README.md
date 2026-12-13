@@ -17,9 +17,9 @@ Análisis completo de la pauta, indicadores y brechas: [`00_Analisis_Pauta_ET.md
 | Carpeta | Qué hay | Estado |
 |---|---|---|
 | `Pautas/` | Pauta del encargo, pauta de la presentación y guía Docker del ET (PDF del docente) | listo |
-| `Informe/` | `generar_informe.py` → **`ET_003V_GRUPO_X.pdf`** (9 apartados, 34 págs.), diagrama de controles automatizados y capturas | **final**; listo para subir |
+| `Informe/` | `generar_informe.py` → **`ET_003V_GRUPO_X.pdf`** (9 apartados, 36 págs.), diagrama de controles automatizados y capturas | **final**; listo para subir |
 | `Presentacion/` | `generar_presentacion.py` → `ET_Presentacion_Atlas.pptx` (13 láminas, notas del orador, 10 min) | listo para ensayar |
-| `Defensa/` | `documento_defensa.md` y su PDF: guion cronometrado, trazabilidad, 27 preguntas con respuesta, datos clave | listo |
+| `Defensa/` | `documento_presentacion.md` → PDF que se sube a AVA; `documento_defensa.md`: preguntas y respuestas para estudiar (solo equipo); `guia_de_estudio.md` | listo |
 | `Evidencias/` | Un `.txt` por caso (30 del plan + 3 casos nuevos PT-NEW + 2 del ERS v2.0), `resultados_ejecucion.json`, `resumen_ejecucion.md`, `gate_resultado.txt`, ZAP, Gitleaks, Semgrep y Trivy | ejecución sobre la versión corregida de Atlas del equipo |
 
 ## Qué falta

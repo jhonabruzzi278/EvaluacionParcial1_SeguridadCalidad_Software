@@ -1,6 +1,6 @@
 # Auditoría de cumplimiento de la rúbrica del ET
 
-Se contrastó cada indicador de las pautas (`Pautas/ET_Pauta_Encargo_384771413.pdf` y `Pautas/ET_Pauta_Presentacion_384771418.pdf`) con el borrador del informe (`Informe/ET_003V_GRUPO_X.pdf`, 34 páginas), la presentación (`Presentacion/ET_Presentacion_Atlas.pptx`, 13 láminas) y el documento de defensa.
+Se contrastó cada indicador de las pautas (`Pautas/ET_Pauta_Encargo_384771413.pdf` y `Pautas/ET_Pauta_Presentacion_384771418.pdf`) con el borrador del informe (`Informe/ET_003V_GRUPO_X.pdf`, 36 páginas), la presentación (`Presentacion/ET_Presentacion_Atlas.pptx`, 13 láminas) y el documento de defensa.
 
 **Escala usada:** *Cumple* = el contenido cubre todos los aspectos del nivel «Muy buen desempeño». *Cumple con reserva* = cubierto, pero con un punto que depende de material que aún no está en el repo. *Pendiente* = no se puede cubrir todavía.
 Esta auditoría mide cobertura de la rúbrica, no predice la nota: la evaluación de la presentación es individual y depende de la exposición y las respuestas.
@@ -21,15 +21,15 @@ Esta auditoría mide cobertura de la rúbrica, no predice la nota: la evaluació
 
 | # | Apartado exigido | Dónde | Estado |
 |---|---|---|---|
-| 1 | Introducción y contexto (empresa, objetivos, arquitectura) | §1, p. 3–6; §1.5 cambios del ERS v2.0 y arquitectura actualizada (p. 5) | Cumple |
-| 2 | Clasificación de requerimientos (funcionales, no funcionales, seguridad, normativos) | §2, p. 6–7: 42 requerimientos del ERS v2.0 | Cumple |
-| 3 | Ajustes del plan (estrategia, tipos de prueba, criterios de aceptación, herramientas) | §3, p. 7–11, con los reajustes del ERS v2.0 | Cumple |
-| 4 | Diseño de casos (entradas, salidas esperadas, resultados), casos **nuevos** | §4, p. 11–19: 3 casos nuevos de las correcciones, 3 casos del ERS v2.0 y 9 del plan actualizados, todos con entradas, esperado y obtenido | Cumple |
+| 1 | Introducción y contexto (empresa, objetivos, arquitectura) | §1, p. 3–6; §1.5 cambios del ERS v2.0 y arquitectura actualizada (p. 6) | Cumple |
+| 2 | Clasificación de requerimientos (funcionales, no funcionales, seguridad, normativos) | §2, p. 6–8: 42 requerimientos del ERS v2.0 | Cumple |
+| 3 | Ajustes del plan (estrategia, tipos de prueba, criterios de aceptación, herramientas) | §3, p. 8–12, con los reajustes del ERS v2.0 | Cumple |
+| 4 | Diseño de casos (entradas, salidas esperadas, resultados), casos **nuevos** | §4, p. 12–19: 3 casos nuevos de las correcciones, 3 casos del ERS v2.0 y 9 del plan actualizados, todos con entradas, esperado y obtenido | Cumple |
 | 5 | Ejecución (pruebas diseñadas y automatizadas, registro de resultados) | §5, p. 19–20; pipeline y scripts | Cumple con reserva: sobre `CodigoFuenteA`, declarado en §5.3 |
-| 6 | Resultados, evidencias y capturas (análisis de hallazgos) | §6, p. 20–27: resultados por caso, 7 figuras, herramientas, rendimiento, interfaz e incidentes | Cumple |
-| 7 | Propuesta de mejora | §7, p. 27–30: 15 mejoras priorizadas y plan de mantenimiento | Cumple |
-| 8 | Conclusiones sobre calidad, seguridad y cumplimiento normativo | §8, p. 30–31, incluye conformidad frente al ERS v2.0 | Cumple |
-| 9 | Anexos (referencias, fragmentos de código, evidencias) | §9, p. 31–34: matriz de 36 casos, reproducción, fragmentos de código, referencias y evidencias | Cumple |
+| 6 | Resultados, evidencias y capturas (análisis de hallazgos) | §6, p. 21–29: resultados por caso, 7 figuras, herramientas, rendimiento, interfaz e incidentes | Cumple |
+| 7 | Propuesta de mejora | §7, p. 29–32: 15 mejoras priorizadas y plan de mantenimiento | Cumple |
+| 8 | Conclusiones sobre calidad, seguridad y cumplimiento normativo | §8, p. 32–33, incluye conformidad frente al ERS v2.0 | Cumple |
+| 9 | Anexos (referencias, fragmentos de código, evidencias) | §9, p. 33–36: matriz de 36 casos, reproducción, fragmentos de código, referencias y evidencias | Cumple |
 
 ## 3. Indicadores del informe (grupal, 8 %)
 
@@ -37,10 +37,10 @@ Esta auditoría mide cobertura de la rúbrica, no predice la nota: la evaluació
 |---|---|---|---|---|
 | IE1 | 12 % | Identificar con claridad y precisión el cumplimiento legal y normativo, explicando su rol en el proceso de desarrollo, con ejemplos pertinentes | §1.3 (p. 4–5): tabla de 6 normas con ejemplo en Atlas y tabla del cumplimiento **en cada fase del ciclo de vida**; §2.1 requerimientos con fundamento normativo | Cumple |
 | IE3 | 14 % | Importancia de la calidad, la seguridad y el cumplimiento legal, con ejemplos y lenguaje técnico | §1.3 (p. 5): relación calidad → vulnerabilidad → incumplimiento legal con el caso del control de roles; modelo ISO/IEC 25010 | Cumple |
-| IE5 | 19 % | Clasificar y describir **todos** los tipos de prueba, justificando propósito y aplicación | §3.2 (p. 7–8): clasificación por objetivo, técnica, ejecución y nivel; tabla de 9 tipos con propósito, origen, casos y herramienta | Cumple |
+| IE5 | 19 % | Clasificar y describir **todos** los tipos de prueba, justificando propósito y aplicación | §3.2 (p. 8–9): clasificación por objetivo, técnica, ejecución y nivel; tabla de 9 tipos con propósito, origen, casos y herramienta | Cumple |
 | IE7 | **24 %** | Plan con introducción, alcance, objetivos, estrategia, recursos y cronograma, con coherencia y vinculación a requerimientos y normas | §3.1 (introducción, alcance, objetivos, estrategia, cobertura 42/42), §3.4 criterios, §3.5 recursos y cronograma, §3.6 reajustes, Anexo A (trazabilidad) | Cumple: reajustado con el ERS v2.0 (§3.6 y §1.5) |
-| IE9 | 19 % | Enfoques y herramientas de seguridad, función en la detección de vulnerabilidades, con ejemplos | §3.3 (p. 9): 7 herramientas con enfoque, qué detecta, **ejemplo real en Atlas** y norma; §6.3 resultados; Figuras 5 y 6 | Cumple |
-| IE11 | 12 % | Analizar planes de mantenimiento relacionados con la continuidad de calidad, seguridad y cumplimiento en el ciclo de vida | §7.2 (p. 27–29): 5 tipos con frecuencia, control y estándar; análisis por dimensión; fases del ciclo de vida; roles; evaluación de fortalezas y limitaciones | Cumple con reserva: plazos, RPO y RTO son propuestas del equipo |
+| IE9 | 19 % | Enfoques y herramientas de seguridad, función en la detección de vulnerabilidades, con ejemplos | §3.3 (p. 10): 7 herramientas con enfoque, qué detecta, **ejemplo real en Atlas** y norma; §6.3 resultados; Figuras 5 y 6 | Cumple |
+| IE11 | 12 % | Analizar planes de mantenimiento relacionados con la continuidad de calidad, seguridad y cumplimiento en el ciclo de vida | §7.2 (p. 30–32): 5 tipos con frecuencia, control y estándar; análisis por dimensión; fases del ciclo de vida; roles; evaluación de fortalezas y limitaciones | Cumple con reserva: plazos, RPO y RTO son propuestas del equipo |
 
 ## 4. Contenidos obligatorios de la presentación
 
@@ -91,3 +91,13 @@ Lo que la rúbrica premia en la presentación y que el material no puede asegura
 ## 8. Incorporación del ERS v2.0
 
 El ERS v2.0 (24-jun-2026) se recibió después de la primera auditoría. Se incorporó así: sección 1.5 del informe con los 5 cambios y la arquitectura actualizada; clasificación de requerimientos actualizada (RF-1.3 nuevo, RF-5.5 retirado, NFR-USAB-4 modificado); reajustes del plan; casos PT-FUNC-012 (RF-1.3), PT-FUNC-013 (RF-5.2) y PT-USAB-004 (NFR-USAB-4) ejecutados sobre `CodigoFuenteA` (los tres Fallidos, hallazgos); mejoras M13, M14 y M15; y los cambios reflejados en la presentación y el documento de defensa. Detalle de la comparación con la v1.1: `ERS_v2_cambios.md`.
+
+## Segunda revisión de los archivos a subir (13-dic)
+
+Fallas encontradas en la versión anterior y corregidas:
+
+- El cuerpo salía a 10,6 pt y los títulos a 13,4 pt porque Chrome reducía la página. Ahora miden 11 y 14 pt, con márgenes de 2,54 cm.
+- El cronograma decía que se incorporó código fuente del ET, que no se publicó.
+- El informe tenía una nota interna sobre verificar la vigencia de la Ley 21.719. La vigencia se postergó al 15-oct-2027 (Ley 21.855).
+- La conclusión y la lámina de incidentes no coincidían con el resto (accesibilidad y nginx), y las mejoras previas a operar diferían entre informe y láminas.
+- El documento de defensa que se subía era la hoja de estudio. Se reemplazó por un documento formal (`Defensa/documento_presentacion.md`); las preguntas y respuestas quedan solo para el equipo.

@@ -143,7 +143,7 @@ bullets(s, 0.6, 1.4, 6.3, 5.4, [
     'Arquitectura: React + nginx · API Node/Express · PostgreSQL · Docker Compose',
     'ERS v2.0 (jun-2026): bloqueo de intentos (RF-1.3) y varios documentos por contrato (RF-5.2)'], size=19)
 caja(s, 7.3, 1.5, 5.5, 2.5, 'Calidad (ISO/IEC 25010)', ['Seguridad, fiabilidad, eficiencia, usabilidad, compatibilidad y mantenibilidad: se verifican en todo el ciclo de vida.', 'Éxito del proyecto: menos retrabajo, confianza de las pymes y sin sanciones.'], size=18)
-caja(s, 7.3, 4.2, 5.5, 2.5, 'Cumplimiento legal como parte del proceso', ['Ley 19.628 (art. 11) · Ley 21.719 · Ley 21.459 · Ley 20.422', 'Ej.: contraseñas en texto plano = incumplir el deber de cuidado.'], size=18)
+caja(s, 7.3, 4.2, 5.5, 2.5, 'Cumplimiento legal como parte del proceso', ['Ley 19.628 (art. 11) · Ley 21.459 · Ley 20.422 · Ley 21.719 (rige en oct-2027)', 'Ej.: contraseñas en texto plano = incumplir el deber de cuidado.'], size=18)
 
 # ------------------------------------------------------------------ 3 estrategia
 s = slide('2. Reajustes en la estrategia y enfoque del plan de pruebas', 'Estrategia', 'Victor Silva',
@@ -246,13 +246,13 @@ s = slide('4. Incidentes funcionales, no funcionales, normativos y legales', 'In
           'Nuevo: ZAP reporta nginx con vulnerabilidades conocidas; se contrasta con el aviso del proveedor.')
 caja(s, 0.5, 1.4, 3.0, 5.3, 'Funcionales', ['INC-06 archivos sin validar; binarios en la BD', 'INC-09 sin paginación; borrado físico', 'INC-05 descargas sin auditar (parcial)', 'ERS v2.0: un solo documento por contrato (RF-5.2)', 'Sin cierre de sesión en servidor'], size=17)
 caja(s, 3.65, 1.4, 3.0, 5.3, 'No funcionales', ['INC-07 retardo artificial: p95 4,1 s vs 300 ms', 'INC-10 accesibilidad: Lighthouse 89; menú móvil de 239 px', 'ERS v2.0: sin mensajes por campo (NFR-USAB-4)', 'Sin respaldo documentado (PT-DIS-001)'], size=17)
-caja(s, 6.8, 1.4, 3.0, 5.3, 'Seguridad', ['Cerrados: INC-01 a 04 y INC-08', 'Abiertos: sin TLS, cabeceras, CORS abierto', 'ERS v2.0: sin bloqueo de intentos (RF-1.3)', 'Nuevo: nginx con CVE (ZAP)'], size=17)
+caja(s, 6.8, 1.4, 3.0, 5.3, 'Seguridad', ['Cerrados: INC-01 a 04 y INC-08', 'Abiertos: sin TLS, cabeceras, CORS abierto', 'ERS v2.0: sin bloqueo de intentos (RF-1.3)', 'Por verificar: nginx (alerta de ZAP)'], size=17)
 caja(s, 9.95, 1.4, 2.9, 5.3, 'Normativos y legales', ['Datos bancarios legibles y sin TLS: Ley 19.628 art. 11', 'Sin política de privacidad: art. 4', 'Accesibilidad insuficiente: Ley 20.422'], size=17)
 
 # ------------------------------------------------------------------ 10 mejoras
 s = slide('5. Propuestas de mejora', 'Mejoras', 'Darlette Morales',
           '[8:55–9:20] Mejoras priorizadas con su norma: M1 TLS y HSTS; M2 cifrar datos bancarios en reposo; M3 cabeceras de seguridad y CORS restringido; M4 validar archivos y sacarlos de la BD; M5 quitar el retardo de 4 s; '
-          'M13 bloqueo de cuenta tras 5 intentos (RF-1.3), M14 varios documentos por contrato (RF-5.2) y M15 errores por campo en los formularios (NFR-USAB-4); M11 incorporar pruebas unitarias (Atlas no tiene) y M12 encadenar la publicación de imágenes al gate, que hoy no depende de él. Prioridad alta: M1 a M5. Cada una se vincula a un incidente y a una norma.')
+          'M13 bloqueo de cuenta tras 5 intentos (RF-1.3), M14 varios documentos por contrato (RF-5.2) y M15 errores por campo en los formularios (NFR-USAB-4); M11 incorporar pruebas unitarias (Atlas no tiene) y M12 encadenar la publicación de imágenes al gate, que hoy no depende de él. Prioridad alta: M1 a M5 y M13; antes de usar datos reales, M1 a M4 y M13. Cada una se vincula a un incidente y a una norma.')
 filas = [('#', 'Mejora', 'Incidente', 'Norma', 'Prioridad'),
          ('M1', 'TLS 1.2+, redirección HTTPS y HSTS', 'PT-SEG-003', 'Ley 19.628; OWASP A02', 'Alta'),
          ('M2', 'Cifrar datos bancarios en reposo', 'PT-SEG-004', 'Ley 19.628; Ley 21.719', 'Alta'),
@@ -263,7 +263,7 @@ filas = [('#', 'Mejora', 'Incidente', 'Norma', 'Prioridad'),
          ('M11', 'Pruebas unitarias e integración en el repositorio y en CI', 'Sin pruebas', 'ISO/IEC 25010; ISO 27001 A.8.29', 'Media'),
          ('M12', 'Encadenar la publicación de imágenes al gate', 'Gate sin efecto en CD', 'ISO 27001 A.8.32', 'Media')]
 tabla_ppt(s, filas, 0.5, 1.35, 12.3, 5.0, (0.8, 4.5, 2.4, 3.2, 1.4), size=14)
-txt(s, 0.5, 6.45, 12.3, 0.5, 'Prioridad alta: resolver M1 a M5 y M13 antes de operar con datos reales.', 17, True, TEAL)
+txt(s, 0.5, 6.35, 12.3, 0.7, ['Antes de operar con datos reales: M1 a M4 y M13.', 'Además (M6 a M10, M14 y M15): sesión, paginación, privacidad, accesibilidad, respaldo, varios documentos y errores por campo.'], 14, True, TEAL)
 
 # ------------------------------------------------------------------ 11 mantenimiento
 s = slide('Plan de mantenimiento: calidad, seguridad y cumplimiento en el tiempo', 'Mejoras', 'Darlette Morales',
@@ -274,7 +274,7 @@ s = slide('Plan de mantenimiento: calidad, seguridad y cumplimiento en el tiempo
 filas = [('Tipo', 'Actividad', 'Estándar'),
          ('Correctivo', 'Críticos en 48 h, graves en 7 días; cada corrección con su caso de regresión', 'ISO 27001 A.8.8; ISO/IEC 14764'),
          ('Preventivo', 'Dependabot semanal; Gitleaks, Semgrep y Trivy en cada push; rotación de secretos', 'ISO 27001 A.8.8, A.8.28'),
-         ('Adaptativo', 'Cambios normativos (Ley 21.719), versiones de Node y navegadores', 'ISO 27001 A.8.32'),
+         ('Adaptativo', 'Cambios normativos (Ley 21.719, oct-2027), versiones de Node y navegadores', 'ISO 27001 A.8.32'),
          ('Perfectivo', 'Rendimiento y accesibilidad medidos con k6, Lighthouse y axe', 'ISO/IEC 25010'),
          ('Continuidad', 'Respaldo diario y restauración probada cada mes (RPO 24 h, RTO 2 h propuestos)', 'ISO 27001 A.8.13; NFR-DIS-1')]
 tabla_ppt(s, filas, 0.5, 1.35, 12.3, 3.5, (2.0, 6.9, 3.4), size=14)
@@ -289,7 +289,7 @@ s = slide('6. Conclusión: calidad, seguridad y cumplimiento normativo', 'Conclu
 caja(s, 0.6, 1.5, 4.0, 3.6, 'Calidad', ['Casos aprobados: 7 → 11 de 30', 'Rendimiento aún incumple (4 s vs 300 ms)', 'Soporta 200 usuarios sin fallos'], size=19)
 caja(s, 4.75, 1.5, 4.0, 3.6, 'Seguridad', ['4 críticos cerrados y verificados', 'Gitleaks, Semgrep y Trivy sin hallazgos', 'Pendiente: TLS, cifrado, cabeceras'], size=19)
 caja(s, 8.9, 1.5, 3.9, 3.6, 'Cumplimiento normativo', ['Deber de cuidado: credenciales y acceso, cumplido', 'Pendiente: datos bancarios, TLS, privacidad', 'Accesibilidad insuficiente (Ley 20.422)'], size=19)
-txt(s, 0.6, 5.5, 12.2, 1.4, 'Recomendación: liberación condicionada. Resolver M1 a M4 antes de operar con datos reales; las pruebas automatizadas repiten esta verificación en cada cambio.', 20, True, TEAL)
+txt(s, 0.6, 5.5, 12.2, 1.4, 'Recomendación: liberación condicionada. Resolver M1 a M4 y M13 antes de operar con datos reales; las pruebas automatizadas repiten esta verificación en cada cambio.', 20, True, TEAL)
 
 # ------------------------------------------------------------------ 12 cierre
 N_SLIDES += 1

@@ -22,7 +22,7 @@ Integrantes: Victor Silva · Jonathan Guerra · Darlette Morales
 | 6:40–7:40 | 7 Trazabilidad | Darlette | Una cadena completa: NFR-SEG-4 / RB-4 → PT-SEG-002 → el editor intenta 7 escrituras → EP3: 6 de 7 exitosas; ET: 0 de 7 (403) → evidencia → INC-01 cerrado → OWASP A01. Mostrar también un caso que falla (PT-SEG-003). | IE8 |
 | 7:40–8:15 | 8 Resultados | Darlette | 30 casos: EP3 7 aprobados, 20 fallidos, 3 no ejecutados; ET 11, 16 y 3. Gate aprobado: los 4 críticos pasaron. Aclarar los 3 no ejecutados (requieren personas u otros navegadores). | IE8 |
 | 8:15–8:55 | 9 Incidentes | Darlette | Agrupar: funcionales, no funcionales, seguridad, normativos y legales. Cerrados: INC-01 a 04 y 08. Abiertos: archivos, retardo de 4 s, TLS, cifrado de datos bancarios, cabeceras. Nuevo: nginx (ZAP). | IE4 / IE8 |
-| 8:55–9:20 | 10 Mejoras | Darlette | M1 a M5 (prioridad alta) con su incidente y su norma; M11 pruebas unitarias (Atlas no tiene) y M12 encadenar la publicación al gate. | IE12 |
+| 8:55–9:20 | 10 Mejoras | Darlette | M1 a M5 y M13 (prioridad alta) con su incidente y su norma; M11 pruebas unitarias (Atlas no tiene) y M12 encadenar la publicación al gate. | IE12 |
 | 9:20–9:45 | 11 Plan de mantenimiento | Darlette | Cuatro tipos según ISO/IEC 14764: correctivo (críticos en 48 h con regresión), preventivo (Dependabot y escaneos en cada push), adaptativo (Ley 21.719) y perfectivo; respaldo diario con restauración probada (ISO 27001 A.8.13). Se mide con tiempo de remediación y vulnerabilidades abiertas. Los plazos son propuestas del equipo. | IE12 |
 | 9:45–10:00 | 12 Conclusión | Darlette | Los 4 críticos cerrados y verificados; aún no apto para datos reales sin TLS, cifrado y cabeceras: liberación condicionada. | IE2 / IE4 |
 | 10:00–15:00 | 13 Preguntas | Quien reciba la pregunta | Responder en 30–45 s; si es de otra parte, igual se responde. | todos |
@@ -101,7 +101,7 @@ Las notas del orador están dentro del PowerPoint (vista «Notas»).
 
 **Normativa**
 
-26. *¿Qué norma chilena aplica a los datos bancarios?* Ley 19.628 art. 11 (deber de cuidado) y, con su vigencia verificada, la Ley 21.719. Hoy el número de cuenta es legible en la base: queda como mejora M2.
+26. *¿Qué norma chilena aplica a los datos bancarios?* Ley 19.628 art. 11 (deber de cuidado), que es la vigente. La Ley 21.719 la modifica, pero la Ley 21.855 postergó su entrada en vigor al 15 de octubre de 2027. Hoy el número de cuenta es legible en la base: queda como mejora M2.
 27. *¿Qué límites éticos tuvieron las pruebas?* Solo el entorno Docker local, con datos ficticios, sin explotar nada fuera del alcance (Ley 21.459).
 
 ## 5. Datos para memorizar
