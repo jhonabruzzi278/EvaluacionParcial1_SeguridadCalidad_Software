@@ -84,7 +84,7 @@ Aviso del docente: jueves **17-dic-2026**, 19:00–22:30, sala **LPC-1**; insumo
 
 - **Lo ejecutado hasta ahora fue sobre nuestro `CodigoFuenteA` corregido, no sobre el código del docente.** Sirve como ensayo y como base de arneses, pero el informe final debe reportar la ejecución sobre `CodigoFuenteETA`.
 - El ERS v2.0 está incorporado y sus casos, ejecutados. El código del docente (`CodigoFuenteETA`) no se publicó en AVA: se evaluó `CodigoFuenteA`, y el informe lo declara. Riesgo: que el docente esperara ver la versión con los cambios; mitigación: los casos del ERS v2.0 miden justamente esos cambios y salen como hallazgos.
-- Los nombres de los integrantes quedan como figuran en el repo (Victor Silva, Jonathan Guerra, Darlette Morales), por indicación del equipo. El número de grupo para el nombre del PDF (`ET_003V_GRUPO_X.pdf`) sigue sin confirmar.
+- Los nombres de los integrantes quedan como figuran en el repo (Victor Silva, Jonathan Guerra, Darlette Morales), por indicación del equipo. El PDF se entrega como `ET_003V_GRUPO_X.pdf`, sin número de grupo, por decisión del equipo.
 - Citar la Ley 21.719 solo con su fecha de entrada en vigor verificada.
 
 ## 8. Checklist de entrega (17-dic-2026, 23:59)

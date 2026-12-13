@@ -4,6 +4,7 @@ import html
 import os
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -56,9 +57,11 @@ def convert(md):
     return '\n'.join(out)
 
 
-md = (HERE / 'documento_defensa.md').read_text(encoding='utf-8')
+# Uso opcional: python generar_pdf.py entrada.md salida.pdf
+entrada = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else HERE / 'documento_defensa.md'
+md = entrada.read_text(encoding='utf-8')
 src = HERE / '_defensa.html'
 src.write_text(f'<!DOCTYPE html><html lang="es"><meta charset="utf-8"><style>{CSS}</style><body>{convert(md)}</body></html>', encoding='utf-8')
-out = HERE / 'ET_Defensa_Plan_de_Pruebas.pdf'
+out = Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else HERE / 'ET_Defensa_Plan_de_Pruebas.pdf'
 subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--no-pdf-header-footer', f'--print-to-pdf={out}', src.as_uri()], capture_output=True)
 print('Generado:', out, out.stat().st_size // 1024, 'KB')

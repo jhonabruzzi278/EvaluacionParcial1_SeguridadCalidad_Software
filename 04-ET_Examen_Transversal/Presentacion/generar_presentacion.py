@@ -131,7 +131,7 @@ s.notes_slide.notes_text_frame.text = ('[0:00–0:15] Presentación del grupo. A
                                        'Cada integrante expone un tercio y responde preguntas de cualquier parte.')
 
 # ------------------------------------------------------------------ 2 introducción
-s = slide('1. Introducción: el sistema y por qué importa la calidad', 'Introducción', 'Integrante 1',
+s = slide('1. Introducción: el sistema y por qué importa la calidad', 'Introducción', 'Victor Silva',
           '[0:15–1:15] Atlas es una plataforma de CreaLab para pymes en Chile; guarda RUT, direcciones, contratos y datos financieros. '
           'Calidad = que el sistema haga lo especificado, sea seguro, rápido y accesible; no es una etapa final. Ejemplo concreto: en la versión anterior las contraseñas '
           'estaban en texto plano; no era solo un bug, era incumplir el deber de cuidado del art. 11 de la Ley 19.628. Esta iteración repite el control sobre la versión corregida y sobre los cambios del ERS v2.0 del 24 de junio de 2026: bloqueo de la cuenta tras 5 intentos fallidos, varios documentos por contrato y validaciones directas en los campos.')
@@ -146,7 +146,7 @@ caja(s, 7.3, 1.5, 5.5, 2.5, 'Calidad (ISO/IEC 25010)', ['Seguridad, fiabilidad, 
 caja(s, 7.3, 4.2, 5.5, 2.5, 'Cumplimiento legal como parte del proceso', ['Ley 19.628 (art. 11) · Ley 21.719 · Ley 21.459 · Ley 20.422', 'Ej.: contraseñas en texto plano = incumplir el deber de cuidado.'], size=18)
 
 # ------------------------------------------------------------------ 3 estrategia
-s = slide('2. Reajustes en la estrategia y enfoque del plan de pruebas', 'Estrategia', 'Integrante 1',
+s = slide('2. Reajustes en la estrategia y enfoque del plan de pruebas', 'Estrategia', 'Victor Silva',
           '[1:15–3:15] Qué cambió respecto de EP3: (1) regresión de cada incidente corregido, (2) automatización completa y repetible, (3) un criterio de salida automático: el gate. '
           'Justificación de seguridad: Atlas maneja datos personales, por eso los casos de autenticación, autorización, aislamiento y sesión son P1 y bloquean la liberación. '
           'Justificación normativa: cada caso nace de un requerimiento del ERS y de una norma (Ley 19.628, OWASP, ISO 27001). Estrategia basada en riesgo: se prueba primero lo que más daño causa.')
@@ -160,7 +160,7 @@ bullets(s, 0.6, 4.3, 12.2, 2.6, [
     'Cada caso se vincula a un requerimiento del ERS y a una norma'], size=18)
 
 # ------------------------------------------------------------------ 4 tipos de prueba
-s = slide('3. Reajustes de las pruebas: tipos, origen e impacto', 'Pruebas', 'Integrante 2',
+s = slide('3. Reajustes de las pruebas: tipos, origen e impacto', 'Pruebas', 'Jonathan Guerra',
           '[3:15–5:00] Para cada tipo: de dónde sale (origen) y qué pasa si falla (impacto). Funcional: RF del ERS; impacto: el usuario no puede operar. Seguridad: NFR-SEG, RB y OWASP; impacto: fuga de datos '
           'personales y sanciones. Rendimiento: NFR-PERF; impacto: pérdida de usuarios; vimos p95 de 4 s frente a 300 ms. Usabilidad: NFR-USAB y Ley 20.422; impacto: se excluye a adultos mayores. '
           'Disponibilidad: NFR-DIS; impacto: pérdida de datos sin respaldo. Regresión: incidentes de EP3; impacto: reintroducir fallas ya corregidas. Distinguir hallazgo estático (hipótesis) de vulnerabilidad confirmada (prueba dinámica).')
@@ -175,7 +175,7 @@ tabla_ppt(s, filas, 0.5, 1.45, 12.3, 4.4, (2.9, 3.1, 3.2, 3.1), size=15)
 txt(s, 0.6, 6.15, 12.1, 0.8, 'Un hallazgo estático es una hipótesis; la prueba dinámica lo confirma o lo descarta.', 17, True, TEAL)
 
 # ------------------------------------------------------------------ 5 herramientas
-s = slide('Enfoques y herramientas de pruebas de seguridad', 'Pruebas', 'Integrante 2',
+s = slide('Enfoques y herramientas de pruebas de seguridad', 'Pruebas', 'Jonathan Guerra',
           '[5:00–6:00] Cada herramienta responde una pregunta distinta. Gitleaks: ¿hay secretos en el código? Semgrep y SonarQube (SAST): ¿hay patrones inseguros leyendo el código? Trivy (SCA): ¿las dependencias '
           'e imágenes tienen CVE? ZAP (DAST): ¿qué se ve mal desde afuera, cabeceras, CORS? Scripts de API: RBAC, IDOR, JWT, política de contraseñas. k6: carga. Son complementarias: SAST tiene falsos positivos, DAST solo ve lo expuesto. '
           'Resultado: Semgrep 2→0, Trivy 15→0, Gitleaks 0; ZAP encontró una alerta alta nueva sobre la versión de nginx.')
@@ -187,7 +187,7 @@ for i, (t, l) in enumerate(cols):
 txt(s, 0.6, 5.5, 12.1, 1.2, 'Los enfoques se complementan: el SAST ve el código pero da falsos positivos; el DAST confirma si es explotable; el SCA cubre el código de terceros.', 18, True, TEAL)
 
 # ------------------------------------------------------------------ 6 diagrama
-s = slide('Controles de seguridad automatizados en el ciclo de desarrollo', 'Pruebas', 'Integrante 2',
+s = slide('Controles de seguridad automatizados en el ciclo de desarrollo', 'Pruebas', 'Jonathan Guerra',
           '[6:00–6:40] El pipeline ejecuta, en cada cambio, secretos, SAST, SCA, entorno efímero, pruebas de API, DAST, carga y finalmente el gate. Cada etapa verifica una norma. '
           'Si un caso P1 no pasa, el job falla y el cambio queda rechazado (código de salida 1); hoy la publicación de imágenes no depende del gate y encadenarla es la mejora M12. Está definido en GitHub Actions (ci-cd.yml y devsecops.yml) y como script local que mide el tiempo de cada etapa.')
 img = HERE.parent / 'Informe/img/diagrama_controles_automatizados.png'
@@ -195,7 +195,7 @@ s.shapes.add_picture(str(img), Inches(0.7), Inches(1.4), width=Inches(11.9))
 txt(s, 0.7, 6.0, 12, 0.9, 'Mismo flujo en GitHub Actions y en el script local; el gate rechaza el cambio si falla un caso P1.', 17, True, TEAL)
 
 # ------------------------------------------------------------------ 7 ejecución y trazabilidad
-s = slide('Ejecución de pruebas y trazabilidad con los requerimientos', 'Pruebas', 'Integrante 2',
+s = slide('Ejecución de pruebas y trazabilidad con los requerimientos', 'Pruebas', 'Darlette Morales',
           '[6:40–7:40] Recorrer una cadena completa con un caso: requerimiento RB-4 / NFR-SEG-4 (un editor solo lee) → caso PT-SEG-002 → se inicia sesión como editor y se intentan 7 escrituras → '
           'en EP3 el editor ejecutaba 6 de 7 y creaba un administrador; ahora 0 de 7 (todas 403) → evidencia en el archivo del caso → incidente INC-01 cerrado → norma: OWASP A01. '
           'Mostrar también un caso que sigue fallando (PT-SEG-003, TLS) para evidenciar que se informan los fallidos.')
@@ -213,7 +213,7 @@ bullets(s, 0.6, 4.2, 12.1, 2.8, [
     'Datos ficticios y solo entorno local (Ley 21.459)'], size=17)
 
 # ------------------------------------------------------------------ 8 resultados
-s = slide('Resultados de la ejecución: EP3 frente a ET', 'Incidentes', 'Integrante 3',
+s = slide('Resultados de la ejecución: EP3 frente a ET', 'Incidentes', 'Darlette Morales',
           f'[7:40–8:15] De 30 casos: EP3 {cnt(O, "Aprobado")} aprobados, {cnt(O, "Fallido")} fallidos y {cnt(O, "No ejecutado")} no ejecutados; ET {cnt(N, "Aprobado")}, {cnt(N, "Fallido")} y {cnt(N, "No ejecutado")}. '
           'Los 4 críticos (SEG-001, 002, 008 y 009) pasaron a Aprobado y el gate resulta APROBADO. Los 3 casos de interfaz se ejecutaron y siguen fallando. Además hubo 3 casos nuevos de las correcciones (aprobados) y 3 del ERS v2.0 (fallidos): en total 36 casos, 14 aprobados, 19 fallidos y 3 no ejecutados. Aclarar que 3 casos no se ejecutaron porque requieren personas (USAB-002 y 003) u otros navegadores (COMP-002). '
           'No se esconde: no ejecutado no es aprobado.')
@@ -240,7 +240,7 @@ caja(s, 8.2, 1.5, 4.6, 2.3, 'Gate de liberación', ['Antes: RECHAZADO (4 crític
 caja(s, 8.2, 4.0, 4.6, 2.7, 'No ejecutados (3)', ['USAB-002 y 003: requieren personas', 'COMP-002: otros navegadores', 'No ejecutado ≠ aprobado'], size=18)
 
 # ------------------------------------------------------------------ 9 incidentes
-s = slide('4. Incidentes funcionales, no funcionales, normativos y legales', 'Incidentes', 'Integrante 3',
+s = slide('4. Incidentes funcionales, no funcionales, normativos y legales', 'Incidentes', 'Darlette Morales',
           '[8:15–8:55] Agrupar por tipo. Cerrados: los 4 críticos (INC-01 a 04) y las credenciales por defecto (INC-08). Abiertos funcionales: archivos sin validación y guardados en la BD (INC-06), sin paginación y borrado físico (INC-09), '
           'auditoría sin registrar descargas (INC-05 parcial). No funcional: retardo artificial de 4 s (INC-07). Normativos y legales: datos bancarios legibles en la BD y sin TLS (Ley 19.628 art. 11), sin política de privacidad (art. 4), accesibilidad insuficiente (Ley 20.422). '
           'Nuevo: ZAP reporta nginx con vulnerabilidades conocidas; se contrasta con el aviso del proveedor.')
@@ -250,7 +250,7 @@ caja(s, 6.8, 1.4, 3.0, 5.3, 'Seguridad', ['Cerrados: INC-01 a 04 y INC-08', 'Abi
 caja(s, 9.95, 1.4, 2.9, 5.3, 'Normativos y legales', ['Datos bancarios legibles y sin TLS: Ley 19.628 art. 11', 'Sin política de privacidad: art. 4', 'Accesibilidad insuficiente: Ley 20.422'], size=17)
 
 # ------------------------------------------------------------------ 10 mejoras
-s = slide('5. Propuestas de mejora', 'Mejoras', 'Integrante 3',
+s = slide('5. Propuestas de mejora', 'Mejoras', 'Darlette Morales',
           '[8:55–9:20] Mejoras priorizadas con su norma: M1 TLS y HSTS; M2 cifrar datos bancarios en reposo; M3 cabeceras de seguridad y CORS restringido; M4 validar archivos y sacarlos de la BD; M5 quitar el retardo de 4 s; '
           'M13 bloqueo de cuenta tras 5 intentos (RF-1.3), M14 varios documentos por contrato (RF-5.2) y M15 errores por campo en los formularios (NFR-USAB-4); M11 incorporar pruebas unitarias (Atlas no tiene) y M12 encadenar la publicación de imágenes al gate, que hoy no depende de él. Prioridad alta: M1 a M5. Cada una se vincula a un incidente y a una norma.')
 filas = [('#', 'Mejora', 'Incidente', 'Norma', 'Prioridad'),
@@ -266,7 +266,7 @@ tabla_ppt(s, filas, 0.5, 1.35, 12.3, 5.0, (0.8, 4.5, 2.4, 3.2, 1.4), size=14)
 txt(s, 0.5, 6.45, 12.3, 0.5, 'Prioridad alta: resolver M1 a M5 y M13 antes de operar con datos reales.', 17, True, TEAL)
 
 # ------------------------------------------------------------------ 11 mantenimiento
-s = slide('Plan de mantenimiento: calidad, seguridad y cumplimiento en el tiempo', 'Mejoras', 'Integrante 3',
+s = slide('Plan de mantenimiento: calidad, seguridad y cumplimiento en el tiempo', 'Mejoras', 'Darlette Morales',
           '[9:20–9:45] El mantenimiento preserva calidad, seguridad y cumplimiento durante todo el ciclo de vida. Cuatro tipos según ISO/IEC 14764: correctivo (críticos en 48 h, cada corrección con su caso de regresión), '
           'preventivo (Dependabot semanal en npm, escaneos de secretos, SAST y SCA en cada push, rotación trimestral de secretos), adaptativo (cambios normativos como la Ley 21.719, versiones de Node y navegadores) y perfectivo '
           '(rendimiento y accesibilidad con k6 y axe). Continuidad: respaldo diario y restauración probada cada mes, ISO 27001 A.8.13; objetivo propuesto RPO 24 h y RTO 2 h, coherente con 99,5 % de disponibilidad. '
@@ -283,7 +283,7 @@ caja(s, 4.65, 5.05, 4.0, 1.85, 'Seguridad', ['Vulnerabilidades abiertas por seve
 caja(s, 8.8, 5.05, 4.0, 1.85, 'Cumplimiento', ['Revisión semestral del marco legal y restauración probada'], size=14)
 
 # ------------------------------------------------------------------ 11 conclusión
-s = slide('6. Conclusión: calidad, seguridad y cumplimiento normativo', 'Conclusión', 'Integrante 3',
+s = slide('6. Conclusión: calidad, seguridad y cumplimiento normativo', 'Conclusión', 'Darlette Morales',
           '[9:45–10:00] Mensaje final: los 4 riesgos críticos están cerrados y verificados con regresión; el sistema aún no está listo para datos reales sin resolver TLS, cifrado en reposo y cabeceras. '
           'Recomendación: liberación condicionada. La automatización permite repetir la verificación en cada cambio. Cerrar invitando a preguntas.')
 caja(s, 0.6, 1.5, 4.0, 3.6, 'Calidad', ['Casos aprobados: 7 → 11 de 30', 'Rendimiento aún incumple (4 s vs 300 ms)', 'Soporta 200 usuarios sin fallos'], size=19)

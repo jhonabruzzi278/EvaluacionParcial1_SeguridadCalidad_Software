@@ -14,7 +14,7 @@ Esta auditoría mide cobertura de la rúbrica, no predice la nota: la evaluació
 | Márgenes normales | Cumple | 2,54 cm en A4 |
 | Portada: nombre completo de cada integrante, carrera, sección, docente, fecha | Cumple | Están los cinco datos; los nombres figuran como los definió el equipo (Victor Silva, Jonathan Guerra, Darlette Morales) |
 | Lenguaje formal técnico | Cumple | Redacción en tercera persona, términos normativos y de ingeniería de software |
-| Formato PDF `ET_SECCION_GRUPO_X.pdf` | Cumple con reserva | El PDF se llama `ET_003V_GRUPO_X.pdf`; **hay que cambiar la X por el número de grupo** |
+| Formato PDF `ET_SECCION_GRUPO_X.pdf` | Cumple con reserva | El PDF se llama `ET_003V_GRUPO_X.pdf`: sección 003V y sin número de grupo, por decisión del equipo |
 | Entrega en AVA, apartado «examen transversal» | Pendiente | Acción del equipo, hasta el 17-dic 23:59 |
 
 ## 2. Los 9 apartados obligatorios del informe
@@ -48,7 +48,7 @@ Esta auditoría mide cobertura de la rúbrica, no predice la nota: la evaluació
 |---|---|---|---|---|
 | 1 | Introducción | 1–2 | Integrante 1 | 0:00–1:15 |
 | 2 | Reajustes en la estrategia y enfoque del plan | 3 | Integrante 1 | 1:15–3:15 |
-| 3 | Reajustes de las pruebas efectuadas | 4–7 | Integrante 2 | 3:15–7:40 |
+| 3 | Reajustes de las pruebas efectuadas | 4–7 | Integrantes 2 y 3 | 3:15–7:40 |
 | 4 | Incidentes funcionales, no funcionales, normativos y legales | 8–9 | Integrante 3 | 7:40–8:55 |
 | 5 | Resumen de las propuestas de mejora | 10–11 | Integrante 3 | 8:55–9:45 |
 | 6 | Conclusión de calidad, seguridad y cumplimiento normativo | 12 | Integrante 3 | 9:45–10:00 |
@@ -83,7 +83,7 @@ Lo que la rúbrica premia en la presentación y que el material no puede asegura
 | Brecha | Impacto en la rúbrica | Qué hace falta |
 |---|---|---|
 | `CodigoFuenteETA.zip` no publicado en AVA | Apartado 5; IE8. El docente podría esperar la versión con los cambios | El equipo decidió usar `CodigoFuenteA`; está declarado en §5.3 y en las limitaciones. Los casos del ERS v2.0 miden los cambios y salen como hallazgos. Si el docente lo publica, se vuelve a ejecutar |
-| Número de grupo | Aspectos formales (nombre del PDF) | Renombrar `ET_003V_GRUPO_X.pdf` |
+| Número de grupo en el nombre del PDF | Aspectos formales (nombre del PDF) | Decisión del equipo: se entrega sin número; si el docente lo exige, renombrar el archivo |
 | SonarQube no repetido; PT-USAB-002, 003 y PT-COMP-002 sin ejecutar | Apartado 6 | Opcional; están declarados como limitaciones |
 | Pruebas con adultos mayores reales | PT-USAB-001 queda «no evaluado» en un criterio | No disponible; declarado |
 | Ensayo cronometrado con los tres | IE2 a IE12 (nota individual) | 10 min + 5 min de preguntas, con cronómetro |

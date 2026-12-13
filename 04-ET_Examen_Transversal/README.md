@@ -7,7 +7,7 @@ Seguridad y Calidad en el Desarrollo de Software · **40 % de la nota semestral*
 | **Fecha / hora / sala** | Jueves 17-dic-2026 · 19:00–22:30 · LPC-1 |
 | **Presentación** | **10 min por grupo + 5 min de preguntas**; participan los tres (nota individual) |
 | **Entrega** | AVA, apartado «examen transversal», hasta el 17-dic a las 23:59 |
-| **Nombre del informe** | `ET_SECCION_GRUPO_X.pdf` → `ET_003V_GRUPO_<n>.pdf` |
+| **Nombre del informe** | `ET_SECCION_GRUPO_X.pdf` → se entrega como `ET_003V_GRUPO_X.pdf`, sin número de grupo, por decisión del equipo |
 | **Formato del informe** | Títulos Arial 14, cuerpo Arial 11, interlineado 1,5, márgenes normales, portada con nombre completo, carrera, sección, docente y fecha |
 
 Análisis completo de la pauta, indicadores y brechas: [`00_Analisis_Pauta_ET.md`](00_Analisis_Pauta_ET.md). **Auditoría indicador por indicador contra la rúbrica:** [`Auditoria_Rubrica_ET.md`](Auditoria_Rubrica_ET.md).
@@ -17,14 +17,14 @@ Análisis completo de la pauta, indicadores y brechas: [`00_Analisis_Pauta_ET.md
 | Carpeta | Qué hay | Estado |
 |---|---|---|
 | `Pautas/` | Pauta del encargo, pauta de la presentación y guía Docker del ET (PDF del docente) | listo |
-| `Informe/` | `generar_informe.py` → **`ET_003V_GRUPO_X.pdf`** (9 apartados, 34 págs.), diagrama de controles automatizados y capturas | **final**; solo falta cambiar la X por el número de grupo |
+| `Informe/` | `generar_informe.py` → **`ET_003V_GRUPO_X.pdf`** (9 apartados, 34 págs.), diagrama de controles automatizados y capturas | **final**; listo para subir |
 | `Presentacion/` | `generar_presentacion.py` → `ET_Presentacion_Atlas.pptx` (13 láminas, notas del orador, 10 min) | listo para ensayar |
 | `Defensa/` | `documento_defensa.md` y su PDF: guion cronometrado, trazabilidad, 27 preguntas con respuesta, datos clave | listo |
 | `Evidencias/` | Un `.txt` por caso (30 del plan + 3 casos nuevos PT-NEW + 2 del ERS v2.0), `resultados_ejecucion.json`, `resumen_ejecucion.md`, `gate_resultado.txt`, ZAP, Gitleaks, Semgrep y Trivy | ejecución sobre la versión corregida de Atlas del equipo |
 
 ## Qué falta
 
-1. **Número de grupo**: renombrar `Informe/ET_003V_GRUPO_X.pdf` a `ET_003V_GRUPO_<n>.pdf` antes de subirlo a AVA. Los nombres de los integrantes se dejan como están, por indicación del equipo.
+1. **Nombre del PDF**: se entrega como `ET_003V_GRUPO_X.pdf`, sin número de grupo, por decisión del equipo. Los nombres de los integrantes se dejan como están.
 2. **Ensayo cronometrado** de la presentación (10 min + 5 min de preguntas) con los tres.
 3. **Subir a AVA** (apartado «examen transversal», hasta el 17-dic 23:59): el informe PDF, el PPT y el documento de defensa.
 
